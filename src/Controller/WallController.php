@@ -19,14 +19,15 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * The wall of public comments: one page that looks like a blog post, with its own template
- * (templates/wall/) and nothing of the site's layout. Comments are saved by WallCommentService,
+ * The blog: posts with public comments, with their own templates (templates/wall/) and nothing
+ * of the site's layout — a list of posts (/blog) and a page per post. Comments are saved by WallCommentService,
  * the same one POST /api/bot-speak uses.
  */
 final class WallController extends AbstractController
 {
     private const DATE = ['year' => '\d{4}', 'month' => '\d{2}', 'day' => '\d{2}', 'slug' => '[a-z0-9-]+'];
     private const INVALID_REQUEST = 'Невалидна заявка.';
+    private const RECENT_POSTS = 5;
 
     /** field of the service => label in the form */
     private const LABELS = ['message' => 'Коментар', 'name' => 'Име', 'os' => 'Операционна система', 'reply_to_id' => 'Отговор'];
@@ -36,16 +37,22 @@ final class WallController extends AbstractController
         private readonly WallCommentRepository $comments,
         private readonly FormStamp $stamp,
         private readonly ClockInterface $clock,
+        #[Autowire('%app.default_wall%')] private readonly string $defaultWall,
     ) {
     }
 
-    /** The only link to the wall (in the footer of the site) points here. */
+    /** The list of posts, newest first. The only link to the blog (in the footer of the site) points here. */
     #[Route('/blog', name: 'app_blog', methods: ['GET'])]
-    public function blog(#[Autowire('%app.default_wall%')] string $defaultWall): Response
+    public function blog(): Response
     {
-        $wall = $this->walls->findOneBySlug($defaultWall) ?? throw $this->createNotFoundException();
+        $posts = $this->walls->findNewestFirst();
 
-        return $this->redirectToRoute('app_wall', $wall->getRouteParams());
+        return $this->render('wall/index.html.twig', [
+            'posts' => $posts,
+            'recent_posts' => \array_slice($posts, 0, self::RECENT_POSTS),
+            'comment_counts' => $this->comments->countVisibleByWall(),
+            'latest' => $this->comments->findLatestVisibleAnywhere(5),
+        ]);
     }
 
     #[Route('/{year}/{month}/{day}/{slug}/', name: 'app_wall', requirements: self::DATE, methods: ['GET'])]
@@ -70,6 +77,9 @@ final class WallController extends AbstractController
 
         return $this->render('wall/show.html.twig', [
             'wall' => $wall,
+            'recent_posts' => $this->walls->findNewestFirst(self::RECENT_POSTS),
+            // /api/bot-speak writes to the first post unless told otherwise, so every other post names itself
+            'api_post_id' => $wall->getSlug() === $this->defaultWall ? null : $wall->getId(),
             'threads' => $threads,
             'comments' => $this->comments->findByIds($ids),
             'comment_count' => $this->comments->countVisible($wall),

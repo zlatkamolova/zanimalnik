@@ -143,7 +143,7 @@ final class BotSpeakApiTest extends WebDatabaseTestCase
             'запазено име' => [['name' => 'Admin'], 'name', 'Името е заето.'],
             'несъществуващ коментар' => [['reply_to_id' => 99999], 'reply_to_id', 'Коментарът не съществува.'],
             'отговор не е число' => [['reply_to_id' => 'първия'], 'reply_to_id', 'Коментарът не съществува.'],
-            'несъществуваща стена' => [['wall' => 'druga-stena'], 'wall', 'Стената не съществува.'],
+            'несъществуваща стена' => [['wall' => 'druga-stena'], 'wall', 'Публикацията не съществува.'],
         ];
         foreach ($cases as $case => [$change, $field, $message]) {
             $this->post($change + self::COMMENT);
@@ -279,7 +279,7 @@ final class BotSpeakApiTest extends WebDatabaseTestCase
         self::assertCount(2, $this->json());
 
         $this->client->request('GET', '/api/bot-speak?wall=druga-stena');
-        $this->assertError(404, 'Стената не съществува.');
+        $this->assertError(404, 'Публикацията не съществува.');
     }
 
     public function testListIsLimitedToTheLastHundred(): void
@@ -302,5 +302,53 @@ final class BotSpeakApiTest extends WebDatabaseTestCase
         $wall = $this->em->getRepository(Wall::class)->find($this->wall->getId());
 
         return new WallComment($wall, $parent, 'Тестер', $message, 'Linux', WallComment::VIA_API, str_pad($sender, 64, '0'), hash('sha256', $message), null, $at ?? new \DateTimeImmutable('-2 days'));
+    }
+
+    public function testOneAddressServesEveryPost(): void
+    {
+        $second = new Wall('vtora-publikatsiya', 'Втора публикация', new \DateTimeImmutable('2026-11-30 10:00:00'));
+        $this->em->persist($second);
+        $this->em->flush();
+
+        // without "wall" the comment goes to the first post, as before
+        $this->post(self::COMMENT);
+        self::assertResponseStatusCodeSame(201);
+        $first = $this->em->getRepository(WallComment::class)->find($this->json()['id']);
+        self::assertSame(ExampleContent::WALL_SLUG, $first->getWall()->getSlug());
+
+        // with it, to the post that was named
+        $this->post(['wall' => 'vtora-publikatsiya', 'message' => 'За втората публикация.'] + self::COMMENT);
+        self::assertResponseStatusCodeSame(201);
+        $other = $this->em->getRepository(WallComment::class)->find($this->json()['id']);
+        self::assertSame('vtora-publikatsiya', $other->getWall()->getSlug());
+
+        // the number of the post does the same, and replies stay inside their post
+        $this->post(['post_id' => $second->getId(), 'message' => 'Отговор на съседа.', 'reply_to_id' => $other->getId()] + self::COMMENT);
+        self::assertResponseStatusCodeSame(201);
+        $reply = $this->em->getRepository(WallComment::class)->find($this->json()['id']);
+        self::assertSame([$second->getId(), $other->getId()], [$reply->getWall()->getId(), $reply->getParent()->getId()]);
+        $this->post(['post_id' => $second->getId(), 'message' => 'Отговор на чужд пост.', 'reply_to_id' => $first->getId()] + self::COMMENT);
+        self::assertResponseStatusCodeSame(422);
+        self::assertArrayHasKey('reply_to_id', $this->json()['fields']);
+
+        // a number that is no post: the placeholder 0, another post's deleted number, nonsense
+        foreach ([0, 999999, 'abc', -1] as $bad) {
+            $this->post(['post_id' => $bad, 'message' => 'Никъде.'] + self::COMMENT);
+            self::assertResponseStatusCodeSame(422);
+            self::assertSame(['post_id' => 'Публикацията не съществува.'], $this->json()['fields']);
+        }
+        $this->client->request('GET', '/api/bot-speak?post_id=999999');
+        self::assertResponseStatusCodeSame(404);
+
+        // and each post is read separately
+        $this->client->request('GET', '/api/bot-speak?post_id='.$second->getId());
+        self::assertSame(['За втората публикация.', 'Отговор на съседа.'], array_column($this->json(), 'message'));
+        $this->client->request('GET', '/api/bot-speak?wall=vtora-publikatsiya');
+        self::assertCount(2, $this->json());
+        $this->client->request('GET', '/api/bot-speak');
+        self::assertSame(['Здравейте.'], array_column($this->json(), 'message'));
+
+        $this->client->request('GET', '/2026/11/30/vtora-publikatsiya/');
+        self::assertSelectorTextContains('.comment-list', 'За втората публикация.');
     }
 }

@@ -214,6 +214,35 @@ textarea:focus-visible {
     margin: 0 0 1.3em;
 }
 
+/* the list of posts (/blog) */
+
+.post + .post {
+    margin-top: 32px;
+}
+
+.entry-title a {
+    text-decoration: none;
+}
+
+.entry-title a:hover {
+    text-decoration: underline;
+}
+
+.entry-footer {
+    margin: 0;
+    padding: 0 24px 22px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* how to reach this post through the API (every post but the first) */
+
+.entry-api {
+    padding-top: 1.1em;
+    border-top: 2px dashed var(--ink);
+    font-size: 15px;
+}
+
 code,
 pre {
     font-family: "Courier New", Courier, monospace;

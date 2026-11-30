@@ -5,14 +5,18 @@ namespace App\Entity;
 use App\Repository\WallRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * A page with public comments that looks like a single blog post (see docs/stena-zadanie.md).
- * The text of the post lives in templates/wall/posts/{slug}.html.twig.
+ * A page with public comments that looks like a blog post (see docs/stena-zadanie.md).
+ * There may be any number of them; the admin writes them in "Публикации в блога".
+ * The address (/2026/11/27/slug/) is made of the publishing date and the slug, so neither changes after creation.
  */
 #[ORM\Entity(repositoryClass: WallRepository::class)]
 #[ORM\Table(name: 'walls')]
-class Wall implements \Stringable
+#[UniqueEntity('slug', message: 'Вече има публикация с този адрес.')]
+class Wall implements \Stringable, SluggableInterface
 {
     public const TIMEZONE = 'Europe/Sofia';
 
@@ -22,10 +26,18 @@ class Wall implements \Stringable
     private ?int $id = null;
 
     #[ORM\Column(length: 100, unique: true)]
-    private string $slug;
+    #[Assert\Length(max: 100, maxMessage: 'Адресът е твърде дълъг (най-много {{ limit }} знака).')]
+    #[Assert\Regex('/^[a-z0-9]+(-[a-z0-9]+)*$/', message: 'Само малки латински букви, цифри и тирета.')]
+    private ?string $slug;
 
     #[ORM\Column(length: 160)]
+    #[Assert\NotBlank(message: 'Напишете заглавие.')]
+    #[Assert\Length(max: 160, maxMessage: 'Заглавието е твърде дълго (най-много {{ limit }} знака).')]
     private string $title;
+
+    /** Rich text from the admin; sanitized when rendered (app.blog_post). */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $body = null;
 
     /** Part of the address (/2026/11/27/slug/); never changes after the first day. */
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
@@ -34,11 +46,12 @@ class Wall implements \Stringable
     #[ORM\Column(options: ['default' => true])]
     private bool $isOpen = true;
 
-    public function __construct(string $slug, string $title, \DateTimeImmutable $publishedAt)
+    /** Without a slug it is made from the title when the post is saved; without a date the post is published now. */
+    public function __construct(?string $slug = null, string $title = '', ?\DateTimeImmutable $publishedAt = null)
     {
         $this->slug = $slug;
         $this->title = $title;
-        $this->publishedAt = $publishedAt;
+        $this->publishedAt = $publishedAt ?? new \DateTimeImmutable();
     }
 
     public function __toString(): string
@@ -51,14 +64,47 @@ class Wall implements \Stringable
         return $this->id;
     }
 
-    public function getSlug(): string
+    public function getSlug(): ?string
     {
         return $this->slug;
+    }
+
+    public function setSlug(?string $slug): static
+    {
+        $slug = trim((string) $slug);
+        $this->slug = '' === $slug ? null : $slug;
+
+        return $this;
+    }
+
+    public function getSlugSource(): string
+    {
+        return $this->title;
     }
 
     public function getTitle(): string
     {
         return $this->title;
+    }
+
+    public function setTitle(?string $title): static
+    {
+        $this->title = trim((string) $title);
+
+        return $this;
+    }
+
+    public function getBody(): ?string
+    {
+        return $this->body;
+    }
+
+    public function setBody(?string $body): static
+    {
+        $body = trim((string) $body);
+        $this->body = '' === $body ? null : $body;
+
+        return $this;
     }
 
     public function getPublishedAt(): \DateTimeImmutable
@@ -87,6 +133,6 @@ class Wall implements \Stringable
     {
         $date = $this->publishedAt->setTimezone(new \DateTimeZone(self::TIMEZONE));
 
-        return ['year' => $date->format('Y'), 'month' => $date->format('m'), 'day' => $date->format('d'), 'slug' => $this->slug];
+        return ['year' => $date->format('Y'), 'month' => $date->format('m'), 'day' => $date->format('d'), 'slug' => (string) $this->slug];
     }
 }

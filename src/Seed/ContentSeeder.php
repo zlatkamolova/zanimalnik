@@ -138,6 +138,7 @@ final class ContentSeeder
         }
 
         $wall = new Wall(ExampleContent::WALL_SLUG, ExampleContent::WALL_TITLE, new \DateTimeImmutable(ExampleContent::WALL_PUBLISHED_AT));
+        $wall->setBody(ExampleContent::WALL_BODY);
         $this->em->persist($wall);
 
         foreach (ExampleContent::WALL_COMMENTS as $data) {

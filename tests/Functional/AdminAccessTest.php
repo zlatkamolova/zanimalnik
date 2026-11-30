@@ -26,6 +26,9 @@ final class AdminAccessTest extends WebDatabaseTestCase
         yield 'текстове' => ['/admin/setting'];
         yield 'потребители' => ['/admin/user'];
         yield 'публични бележки' => ['/admin/journal-note'];
+        yield 'публикации в блога' => ['/admin/wall'];
+        yield 'нова публикация' => ['/admin/wall/new'];
+        yield 'коментари в блога' => ['/admin/wall-comment'];
         yield 'предизвикателства' => ['/admin/daily-challenges'];
     }
 
