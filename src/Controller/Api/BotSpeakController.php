@@ -15,7 +15,10 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * JSON API of the wall of public comments. No session, no cookies, no CORS headers.
+ * JSON API of the blog's public comments. No session, no cookies, no CORS headers.
+ * One address for every post: "post_id" (the number of the post) in the JSON of a POST or in the
+ * query of a GET says which one; "wall" with the slug of the post does the same. Without either
+ * the comment goes to the first post (app.default_wall), as it always has.
  * Comments are saved by WallCommentService, the same one the form uses.
  */
 #[AsController]
@@ -23,6 +26,7 @@ final class BotSpeakController
 {
     public const MAX_BODY = 4096;
     private const LIST_SIZE = 100;
+    private const NO_SUCH_POST = 'Публикацията не съществува.';
 
     public function __construct(
         private readonly WallRepository $walls,
@@ -48,9 +52,9 @@ final class BotSpeakController
             return $this->json(['error' => 'Невалиден JSON.'], 400);
         }
 
-        $wall = $this->wall($data['wall'] ?? null);
+        $wall = $this->wall($data['post_id'] ?? null, $data['wall'] ?? null);
         if (!$wall) {
-            return $this->json(['error' => WallCommentService::INVALID, 'fields' => ['wall' => 'Стената не съществува.']], 422);
+            return $this->json(['error' => WallCommentService::INVALID, 'fields' => [isset($data['post_id']) ? 'post_id' : 'wall' => self::NO_SUCH_POST]], 422);
         }
 
         try {
@@ -70,9 +74,9 @@ final class BotSpeakController
     #[Route('/api/bot-speak', name: 'app_api_bot_speak_list', methods: ['GET'])]
     public function list(Request $request): JsonResponse
     {
-        $wall = $this->wall($request->query->get('wall'));
+        $wall = $this->wall($request->query->get('post_id'), $request->query->get('wall'));
         if (!$wall) {
-            return $this->json(['error' => 'Стената не съществува.'], 404);
+            return $this->json(['error' => self::NO_SUCH_POST], 404);
         }
 
         return $this->json(array_map(static fn (WallComment $comment) => [
@@ -85,8 +89,13 @@ final class BotSpeakController
         ], array_reverse($this->comments->findLatestVisible($wall, self::LIST_SIZE))));
     }
 
-    private function wall(mixed $slug): ?Wall
+    /** The post a request is about: by its number, else by its slug, else the first post. */
+    private function wall(mixed $id, mixed $slug): ?Wall
     {
+        if (null !== $id) {
+            // 7 or "7"; anything else (0, -1, 1.5, "abc", a list) is no post
+            return (\is_int($id) || (\is_string($id) && ctype_digit($id))) && $id > 0 ? $this->walls->find((int) $id) : null;
+        }
         $slug ??= $this->defaultWall;
 
         return \is_string($slug) ? $this->walls->findOneBySlug($slug) : null;

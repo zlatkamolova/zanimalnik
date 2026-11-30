@@ -139,6 +139,41 @@ class WallCommentRepository extends ServiceEntityRepository
             ->execute();
     }
 
+    /**
+     * The newest visible comments of every post together, for the list of posts.
+     *
+     * @return list<WallComment>
+     */
+    public function findLatestVisibleAnywhere(int $limit): array
+    {
+        return $this->createQueryBuilder('c')
+            ->addSelect('w')
+            ->innerJoin('c.wall', 'w')
+            ->leftJoin('c.parent', 'p')
+            ->andWhere('c.isHidden = false')
+            ->andWhere('p.id IS NULL OR p.isHidden = false')
+            ->orderBy('c.createdAt', 'DESC')
+            ->addOrderBy('c.id', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /** Visible comments per post. @return array<int, int> wall id => count */
+    public function countVisibleByWall(): array
+    {
+        $rows = $this->createQueryBuilder('c')
+            ->select('IDENTITY(c.wall) AS wall', 'COUNT(c.id) AS n')
+            ->leftJoin('c.parent', 'p')
+            ->andWhere('c.isHidden = false')
+            ->andWhere('p.id IS NULL OR p.isHidden = false')
+            ->groupBy('c.wall')
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_map(intval(...), array_column($rows, 'n', 'wall'));
+    }
+
     private function visible(Wall $wall): QueryBuilder
     {
         return $this->createQueryBuilder('c')

@@ -1,0 +1,40 @@
+{# The widgets next to a post and next to the list of posts. Needs: recent_posts, latest (comments). #}
+        <aside class="widget-area">
+            <section class="widget">
+                <h2 class="widget-title">Последни публикации</h2>
+                <ul>
+                    {% for post in recent_posts %}
+                        <li><a href="{{ path('app_wall', post.routeParams) }}">{{ post.title }}</a></li>
+                    {% endfor %}
+                </ul>
+            </section>
+            {% if latest %}
+                <section class="widget">
+                    <h2 class="widget-title">Последни коментари</h2>
+                    <ul>
+                        {% for latest_comment in latest %}
+                            <li>{{ latest_comment.name }} за <a href="{{ path('app_wall', latest_comment.wall.routeParams) }}">{{ latest_comment.wall.title }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endif %}
+            <section class="widget">
+                <h2 class="widget-title">Архив</h2>
+                <ul>
+                    {% set months = [] %}
+                    {% for post in recent_posts %}
+                        {% set month = post.publishedAt|format_datetime(pattern='LLLL y', locale='bg', timezone='Europe/Sofia')|capitalize %}
+                        {% if month not in months %}
+                            {% set months = months|merge([month]) %}
+                            <li><a href="{{ path('app_blog') }}">{{ month }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+            </section>
+            <section class="widget">
+                <h2 class="widget-title">Категории</h2>
+                <ul>
+                    <li><a href="{{ path('app_blog') }}">Без категория</a></li>
+                </ul>
+            </section>
+        </aside>

@@ -18,4 +18,10 @@ class WallRepository extends ServiceEntityRepository
     {
         return $this->findOneBy(['slug' => $slug]);
     }
+
+    /** @return list<Wall> */
+    public function findNewestFirst(?int $limit = null): array
+    {
+        return $this->findBy([], ['publishedAt' => 'DESC', 'id' => 'DESC'], $limit);
+    }
 }

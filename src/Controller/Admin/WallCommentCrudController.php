@@ -8,6 +8,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
@@ -15,6 +16,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\BooleanFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
+use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
 
 /**
  * Comments of the wall ("Блог" in the footer of the site): everything that was written,
@@ -52,6 +54,7 @@ final class WallCommentCrudController extends AbstractCrudController
     public function configureFilters(Filters $filters): Filters
     {
         return $filters
+            ->add(EntityFilter::new('wall', 'Публикация'))
             ->add(BooleanFilter::new('isHidden', 'Скрит'))
             ->add(ChoiceFilter::new('via', 'Начин')->setChoices(self::VIA));
     }
@@ -62,6 +65,7 @@ final class WallCommentCrudController extends AbstractCrudController
 
         yield IdField::new('id', '№')->onlyOnIndex();
         yield DateTimeField::new('createdAt', 'Дата')->setFormTypeOptions($readOnly);
+        yield AssociationField::new('wall', 'Публикация')->onlyOnIndex();
         yield TextField::new('name', 'Име')->setFormTypeOptions($readOnly);
         yield TextField::new('message', 'Коментар')->setMaxLength(120)->setFormTypeOptions($readOnly);
         yield TextField::new('os', 'Операционна система')->setFormTypeOptions($readOnly);

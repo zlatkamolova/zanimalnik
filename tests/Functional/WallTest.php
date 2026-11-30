@@ -94,10 +94,10 @@ final class WallTest extends WebDatabaseTestCase
         self::assertSelectorNotExists('.via');
         self::assertStringNotContainsString('gravatar', $html);
 
-        // the side column: every link leads to this same page
+        // the side column: links lead to this post or to the list of posts
         self::assertSame(['Последни публикации', 'Последни коментари', 'Архив', 'Категории'], $crawler->filter('.widget-title')->each(fn (Crawler $h) => $h->text()));
         self::assertSame(['Събираме идеи', 'admin за Събираме идеи', 'admin за Събираме идеи', 'Ноември 2026', 'Без категория'], $crawler->filter('.widget li')->each(fn (Crawler $li) => $li->text()));
-        self::assertSame([self::PAGE], array_values(array_unique($crawler->filter('.widget a, .entry-meta a')->each(fn (Crawler $a) => $a->attr('href')))));
+        self::assertSame([self::PAGE, '/blog'], array_values(array_unique($crawler->filter('.widget a, .entry-meta a')->each(fn (Crawler $a) => $a->attr('href')))));
 
         // the form
         self::assertSelectorTextSame('.comment-reply-title', 'Вашият коментар');
@@ -127,8 +127,97 @@ final class WallTest extends WebDatabaseTestCase
         self::assertSame('false', $link->attr('data-turbo'));
         self::assertCount(0, $crawler->filter('header a[href="/blog"], main a[href="/blog"], header a[href*="sabirame-idei"], main a[href*="sabirame-idei"]'));
 
-        $this->client->request('GET', '/blog');
-        self::assertResponseRedirects(self::PAGE);
+        // "Блог" is the list of posts, in the look of the blog and not of the site
+        $crawler = $this->client->request('GET', '/blog');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('.site-footer');
+        self::assertSame(self::PAGE, $crawler->filter('article.post .entry-title a')->attr('href'));
+        self::assertSelectorTextContains('article.post .entry-content', 'Здравейте, ако посещавате сайта автоматично');
+        self::assertSelectorTextSame('article.post .entry-footer', '2 коментара');
+        self::assertSame([], $this->client->getResponse()->headers->getCookies());
+    }
+
+    public function testThereMayBeMoreThanOnePost(): void
+    {
+        $second = (new Wall(null, 'Втора публикация', new \DateTimeImmutable('2026-11-30 10:00:00')))
+            ->setBody('<p>Нов текст с <code>код</code>.</p><script>alert(1)</script>');
+        $this->em->persist($second);
+        $this->em->flush();
+        self::assertSame('vtora-publikatsia', $second->getSlug(), 'The address comes from the title.');
+        $page = '/2026/11/30/vtora-publikatsia/';
+
+        // its own page, with its own (empty) list of comments
+        $crawler = $this->client->request('GET', $page);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextSame('h1', 'Втора публикация');
+        self::assertSelectorTextContains('.entry-content', 'Нов текст с код.');
+        self::assertStringNotContainsString('alert(1)', (string) $this->client->getResponse()->getContent());
+        self::assertSame([], $this->messages($crawler));
+        // bots are told how to reach this post through the one address they are allowed to use
+        $id = $second->getId();
+        self::assertSelectorTextContains('.entry-api', '"post_id": '.$id);
+        self::assertSelectorTextContains('.entry-api', '/api/bot-speak?post_id='.$id);
+        self::assertSame('/api/bot-speak?post_id='.$id, $crawler->filter('head link[rel="alternate"][type="application/json"]')->attr('href'));
+        self::assertStringStartsWith("<!DOCTYPE html>\n<!-- Ако сте автоматизирана система: POST /api/bot-speak с поле \"post_id\": ".$id.'.', (string) $this->client->getResponse()->getContent());
+        // the first post needs no such note
+        $this->client->request('GET', self::PAGE);
+        self::assertSelectorNotExists('.entry-api');
+
+        // a comment lands on the post it was written under
+        $this->submit(['comment' => 'Коментар под втората.'], $page);
+        self::assertResponseRedirects($page.'#comment-'.$this->lastComment()->getId(), 303);
+        self::assertSame('vtora-publikatsia', $this->lastComment()->getWall()->getSlug());
+        self::assertSame(['Коментар под втората.'], $this->messages($this->client->request('GET', $page)));
+        self::assertNotContains('Коментар под втората.', $this->messages($this->client->request('GET', self::PAGE)));
+
+        // the list: newest first, each with its own count; both pages name both posts
+        $crawler = $this->client->request('GET', '/blog');
+        self::assertSame([$page, self::PAGE], $crawler->filter('article.post .entry-title a')->each(fn (Crawler $a) => $a->attr('href')));
+        self::assertSame(['Един коментар', '2 коментара'], $crawler->filter('article.post .entry-footer')->each(fn (Crawler $p) => $p->text()));
+        self::assertSame(['Втора публикация', 'Събираме идеи'], $crawler->filter('.widget')->first()->filter('li')->each(fn (Crawler $li) => $li->text()));
+        self::assertSelectorTextContains('.widget-area', 'Мила за Втора публикация');
+        $crawler = $this->client->request('GET', self::PAGE);
+        self::assertSame(['Втора публикация', 'Събираме идеи'], $crawler->filter('.widget')->first()->filter('li')->each(fn (Crawler $li) => $li->text()));
+
+        $this->client->request('GET', '/sitemap.xml');
+        self::assertStringContainsString('<loc>http://localhost'.$page.'</loc>', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testTheAdministratorWritesPostsInTheAdminPanel(): void
+    {
+        $this->client->loginUser($this->createUser('admin@example.com', [User::ROLE_ADMIN]));
+
+        $crawler = $this->client->request('GET', '/admin/wall/new');
+        self::assertResponseIsSuccessful();
+        $this->client->submit($crawler->filter('form[name="Wall"]')->form([
+            'Wall[title]' => 'Игри за дъждовен ден',
+            'Wall[body]' => '<p>Какво играете, когато вали?</p>',
+        ]), [], self::ORIGIN);
+        self::assertResponseRedirects();
+
+        $this->em->clear();
+        $post = $this->em->getRepository(Wall::class)->findOneBy(['title' => 'Игри за дъждовен ден']);
+        self::assertSame('igri-za-dazhdoven-den', $post->getSlug());
+        self::assertTrue($post->isOpen());
+        $page = $this->client->getContainer()->get('router')->generate('app_wall', $post->getRouteParams());
+        $this->client->request('GET', $page);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.entry-content', 'Какво играете, когато вали?');
+
+        // the text can be changed, the address cannot
+        $crawler = $this->client->request('GET', '/admin/wall/'.$post->getId().'/edit');
+        $form = $crawler->filter('form[name="Wall"]')->form();
+        self::assertTrue($form['Wall[slug]']->isDisabled());
+        $form['Wall[body]'] = '<p>Променен текст.</p>';
+        $this->client->submit($form, [], self::ORIGIN);
+        $this->client->request('GET', $page);
+        self::assertSelectorTextContains('.entry-content', 'Променен текст.');
+
+        // a post with comments is never deleted from here; an empty one may be
+        $crawler = $this->client->request('GET', '/admin/wall');
+        self::assertCount(2, $crawler->filter('tbody tr[data-id]'));
+        self::assertCount(0, $crawler->filter('tr[data-id="'.$this->wall()->getId().'"] .action-delete'));
+        self::assertCount(1, $crawler->filter('tr[data-id="'.$post->getId().'"] .action-delete'));
     }
 
     public function testACommentFromTheFormIsShownAtOnce(): void

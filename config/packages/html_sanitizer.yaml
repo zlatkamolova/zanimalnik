@@ -25,3 +25,28 @@ framework:
                 force_attributes:
                     a:
                         rel: 'noopener'
+            # Blog posts (admin → Публикации в блога): the same, plus code samples
+            app.blog_post:
+                allow_elements:
+                    p: []
+                    br: []
+                    div: []
+                    h2: []
+                    h3: []
+                    h4: []
+                    strong: []
+                    b: []
+                    em: []
+                    i: []
+                    del: []
+                    blockquote: []
+                    ul: []
+                    ol: []
+                    li: []
+                    pre: []
+                    code: []
+                    a: ['href', 'title']
+                allowed_link_schemes: ['https', 'http', 'mailto']
+                force_attributes:
+                    a:
+                        rel: 'noopener'
