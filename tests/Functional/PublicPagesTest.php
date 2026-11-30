@@ -42,7 +42,7 @@ final class PublicPagesTest extends WebDatabaseTestCase
         self::assertSame('bg', $crawler->filter('html')->attr('lang'));
         self::assertCount(1, $crawler->filter('h1'));
         self::assertNotEmpty($crawler->filter('title')->text());
-        foreach (['meta[name="description"]', 'link[rel="canonical"]', 'meta[property="og:title"]', 'meta[property="og:description"]', 'meta[property="og:url"]'] as $selector) {
+        foreach (['meta[name="description"]', 'link[rel="canonical"]', 'meta[property="og:title"]', 'meta[property="og:description"]', 'meta[property="og:url"]', 'meta[property="og:image"]'] as $selector) {
             self::assertNotEmpty($crawler->filter($selector)->attr('content') ?? $crawler->filter($selector)->attr('href'), $selector);
         }
     }
@@ -159,6 +159,37 @@ final class PublicPagesTest extends WebDatabaseTestCase
         self::assertSelectorTextContains('h1', 'Тази пътека не води наникъде');
         self::assertSelectorExists('a[href="/kuesti"]');
         self::assertSame([], $this->latinWords($crawler));
+        // a page that does not exist has no address of its own and stays out of search engines
+        self::assertSelectorNotExists('link[rel="canonical"]');
+        self::assertSelectorNotExists('meta[property="og:url"]');
+        self::assertSame('noindex', $crawler->filter('meta[name="robots"]')->attr('content'));
+    }
+
+    public function testSharedLinksHaveAPicture(): void
+    {
+        // pages without a picture of their own get the card of the site
+        $crawler = $this->client->request('GET', '/');
+        self::assertMatchesRegularExpression('~^http://localhost/assets/images/share[-.\w]*\.jpg$~', $crawler->filter('meta[property="og:image"]')->attr('content'));
+        self::assertCount(1, $crawler->filter('meta[property="og:image"]'));
+        self::assertSame('1200', $crawler->filter('meta[property="og:image:width"]')->attr('content'));
+
+        self::assertFileExists(static::getContainer()->getParameter('kernel.project_dir').'/public_html/favicon.ico');
+    }
+
+    public function testHomeInvitesVisitorsToKeepAJournal(): void
+    {
+        $crawler = $this->client->request('GET', '/');
+
+        self::assertSelectorTextSame('#journal-title', 'Личен дневник');
+        $section = $crawler->filter('#journal-title')->closest('section');
+        self::assertStringContainsString('Дневникът е само твой', $section->text());
+        self::assertCount(1, $section->filter('a[href="/registratsiya"]'));
+        self::assertCount(1, $section->filter('a[href="/vhod"]'));
+
+        $this->client->loginUser($this->createUser('mila@example.com', ['ROLE_USER']));
+        $section = $this->client->request('GET', '/')->filter('#journal-title')->closest('section');
+        self::assertCount(1, $section->filter('a[href="/dnevnik"]'));
+        self::assertCount(0, $section->filter('a[href="/registratsiya"]'));
     }
 
     public function testEnglishDetectorActuallyCatchesEnglish(): void

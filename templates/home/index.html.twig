@@ -62,6 +62,23 @@
         </ul>
     </section>
 
+    <section class="mx-auto max-w-3xl px-4 py-8 text-center" aria-labelledby="journal-title">
+        <twig:Ornament/>
+        <h2 id="journal-title" class="section-title">Личен дневник</h2>
+        <p class="page-lead">
+            Отбелязвай куестовете, които си изпълнил, и си записвай бележки към тях.
+            Дневникът е само твой — никой друг не го вижда.
+        </p>
+        <p class="mt-6 flex flex-wrap justify-center gap-3">
+            {% if current_user() %}
+                <a href="{{ path('app_journal') }}" class="btn">Към дневника</a>
+            {% else %}
+                <a href="{{ path('app_register') }}" class="btn">Регистрация</a>
+                <a href="{{ path('app_user_login') }}" class="btn btn-outline">Вход</a>
+            {% endif %}
+        </p>
+    </section>
+
     {% if latest is not empty %}
         <section class="mx-auto max-w-6xl px-4 py-8" aria-labelledby="latest-title">
             <twig:Ornament/>
