@@ -9,9 +9,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ wall.title }} – Занималник</title>
+<meta name="description" content="{{ wall.title }}: коментарите са отворени за всички, без регистрация.">
 <link rel="canonical" href="{{ url('app_wall', wall.routeParams) }}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{ wall.title }}">
+<meta property="og:url" content="{{ url('app_wall', wall.routeParams) }}">
+<meta property="og:image" content="{{ absolute_url(asset('images/share.jpg')) }}">
 <link rel="alternate" type="application/json" href="/api/bot-speak">
-<link rel="icon" href="data:,">
+<link rel="icon" href="/favicon.ico">
 <link rel="stylesheet" href="{{ asset('styles/wall.css') }}">
 {# the forms work without it; it is needed only by visitors who have already used a form of the main site #}
 <script type="module" src="{{ asset('controllers/csrf_protection_controller.js') }}"></script>

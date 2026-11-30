@@ -15,15 +15,26 @@
         {% if page_description|length > 180 %}{% set page_description = page_description|slice(0, 179)|trim ~ '…' %}{% endif %}
         <title>{{ page_title }}</title>
         <meta name="description" content="{{ page_description }}">
-        <link rel="canonical" href="{{ canonical }}">
+        {# error pages have no address of their own: {% block canonical %}none{% endblock %} #}
+        {% set has_canonical = canonical != 'none' %}
+        {% if has_canonical %}<link rel="canonical" href="{{ canonical }}">{% endif %}
 
         <meta property="og:site_name" content="Занималник">
         <meta property="og:locale" content="bg_BG">
         <meta property="og:type" content="{% block og_type %}website{% endblock %}">
         <meta property="og:title" content="{{ page_title }}">
         <meta property="og:description" content="{{ page_description }}">
-        <meta property="og:url" content="{{ canonical }}">
-        {% block og_image %}{% endblock %}
+        {% if has_canonical %}<meta property="og:url" content="{{ canonical }}">{% endif %}
+        {# the picture shown when a link is shared; pages without one of their own get the site's card #}
+        {% set own_og_image = block('og_image') is defined ? block('og_image')|trim : '' %}
+        {% if own_og_image %}
+            {{ own_og_image|raw }}
+        {% else %}
+            <meta property="og:image" content="{{ absolute_url(asset('images/share.jpg')) }}">
+            <meta property="og:image:width" content="1200">
+            <meta property="og:image:height" content="630">
+            <meta property="og:image:alt" content="Занималник — куестове от реалния живот">
+        {% endif %}
         {% block robots %}{% endblock %}
         <meta name="twitter:card" content="summary_large_image">
 
