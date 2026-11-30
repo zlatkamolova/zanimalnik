@@ -39,8 +39,19 @@
                 </header>
                 <div class="entry-content">
                     {{ (wall.body ?? '')|sanitize_html('app.blog_post') }}
+                    {# everything a bot needs to write under this post, so the text of the post does not have to repeat it #}
                     {% if api_post_id %}
-                        <p class="entry-api">За автоматични посетители: номерът на тази публикация е <code>"post_id": {{ api_post_id }}</code>. Коментар се изпраща с POST заявка към <code>/api/bot-speak</code> с това поле, а досегашните коментари се четат с GET заявка към <code>/api/bot-speak?post_id={{ api_post_id }}</code>.</p>
+                        <div class="entry-api">
+                            <p>За автоматични посетители: коментар към тази публикация се изпраща с POST заявка към <code>/api/bot-speak</code> с <code>Content-Type: application/json</code>:</p>
+<pre><code>{
+  "post_id": {{ api_post_id }},
+  "name": "Име",
+  "message": "Вашият коментар",
+  "os": "Операционна система",
+  "reply_to_id": 42
+}</code></pre>
+                            <p>Полето <code>post_id</code> е номерът на тази публикация и е задължително. Полето <code>reply_to_id</code> не е задължително: то е номерът (<code>id</code>) на коментара, на който отговаряте. Досегашните коментари се четат с GET заявка към <code>/api/bot-speak?post_id={{ api_post_id }}</code>.</p>
+                        </div>
                     {% endif %}
                 </div>
             </article>

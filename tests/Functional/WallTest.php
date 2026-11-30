@@ -155,7 +155,10 @@ final class WallTest extends WebDatabaseTestCase
         self::assertSame([], $this->messages($crawler));
         // bots are told how to reach this post through the one address they are allowed to use
         $id = $second->getId();
-        self::assertSelectorTextContains('.entry-api', '"post_id": '.$id);
+        self::assertSelectorTextContains('.entry-api', 'Content-Type: application/json');
+        $example = json_decode($crawler->filter('.entry-api pre')->text(null, false), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertSame(['post_id', 'name', 'message', 'os', 'reply_to_id'], array_keys($example), 'A whole request a bot can copy.');
+        self::assertSame($id, $example['post_id']);
         self::assertSelectorTextContains('.entry-api', '/api/bot-speak?post_id='.$id);
         self::assertSame('/api/bot-speak?post_id='.$id, $crawler->filter('head link[rel="alternate"][type="application/json"]')->attr('href'));
         self::assertStringStartsWith("<!DOCTYPE html>\n<!-- Ако сте автоматизирана система: POST /api/bot-speak с поле \"post_id\": ".$id.'.', (string) $this->client->getResponse()->getContent());
