@@ -24,7 +24,8 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final class BotSpeakController
 {
-    public const MAX_BODY = 4096;
+    /** Room for the longest comment even when every Cyrillic letter is sent as \uXXXX (6 bytes each), as many JSON libraries do. */
+    public const MAX_BODY = 16384;
     private const LIST_SIZE = 100;
     private const NO_SUCH_POST = 'Публикацията не съществува.';
 

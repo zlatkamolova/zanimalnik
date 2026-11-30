@@ -33,7 +33,7 @@ final class WallCommentService
     /** field => [shortest, longest, text when outside that range] */
     private const FIELDS = [
         'name' => [2, 40, 'Името трябва да е между 2 и 40 знака.'],
-        'message' => [1, 1000, 'Коментарът трябва да е най-много 1000 знака.'],
+        'message' => [1, 1500, 'Коментарът трябва да е най-много 1500 знака.'],
         'os' => [1, 60, 'Операционната система трябва да е най-много 60 знака.'],
     ];
 
