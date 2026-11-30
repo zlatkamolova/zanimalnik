@@ -131,7 +131,7 @@ final class BotSpeakApiTest extends WebDatabaseTestCase
             'твърде дълго име' => [['name' => str_repeat('б', 41)], 'name', 'Името трябва да е между 2 и 40 знака.'],
             'име не е низ' => [['name' => 42], 'name', 'Полето е задължително.'],
             'празен коментар' => [['message' => '   '], 'message', 'Полето е задължително.'],
-            'твърде дълъг коментар' => [['message' => str_repeat('а', 1001)], 'message', 'Коментарът трябва да е най-много 1000 знака.'],
+            'твърде дълъг коментар' => [['message' => str_repeat('а', 1501)], 'message', 'Коментарът трябва да е най-много 1500 знака.'],
             'твърде дълга система' => [['os' => str_repeat('а', 61)], 'os', 'Операционната система трябва да е най-много 60 знака.'],
             'управляващ знак' => [['message' => "звън\x07"], 'message', 'Полето съдържа непозволени знаци.'],
             'нов ред в името' => [['name' => "Бот\nБот"], 'name', 'Полето съдържа непозволени знаци.'],
@@ -350,5 +350,18 @@ final class BotSpeakApiTest extends WebDatabaseTestCase
 
         $this->client->request('GET', '/2026/11/30/vtora-publikatsiya/');
         self::assertSelectorTextContains('.comment-list', 'За втората публикация.');
+    }
+
+    public function testTheLongestCommentFitsEvenWithEscapedLetters(): void
+    {
+        // 1500 Cyrillic letters the way Python's json.dumps sends them by default: \u0430 for every "а"
+        $body = json_encode(['message' => str_repeat('а', 1500)] + self::COMMENT);
+        self::assertGreaterThan(9000, \strlen($body));
+        self::assertLessThan(BotSpeakController::MAX_BODY, \strlen($body));
+
+        $this->post($body);
+
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame(1500, mb_strlen($this->em->getRepository(WallComment::class)->find($this->json()['id'])->getMessage()));
     }
 }
