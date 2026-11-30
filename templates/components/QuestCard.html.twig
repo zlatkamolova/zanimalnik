@@ -16,6 +16,15 @@
             <a href="{{ path('app_quest', {slug: quest.slug}) }}" class="stretched-link">{{ quest.title }}</a>
         </h{{ headingLevel }}>
         <p class="quest-card-summary">{{ quest.summary }}</p>
+        {# plain labels, not links: the whole card is already one link #}
+        {% if quest.tags is not empty %}
+            <p class="quest-card-tags">
+                <span class="sr-only">Тагове:</span>
+                {% for tag in quest.tags %}
+                    <span>#{{ tag.name }}</span>
+                {% endfor %}
+            </p>
+        {% endif %}
         <p class="quest-card-meta">
             <twig:Difficulty :level="quest.difficulty"/>
             <span aria-hidden="true">·</span>

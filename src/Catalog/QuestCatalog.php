@@ -26,8 +26,9 @@ final class QuestCatalog
     public function find(QuestFilter $filter): array
     {
         $qb = $this->quests->publishedQueryBuilder()
-            ->addSelect('p')
+            ->addSelect('p', 't')
             ->innerJoin('q.path', 'p')
+            ->leftJoin('q.tags', 't') // shown on the cards
             ->orderBy('q.publishedAt', 'DESC')
             ->addOrderBy('q.id', 'DESC');
 
@@ -53,6 +54,34 @@ final class QuestCatalog
     public function latest(int $limit = 6): array
     {
         return $this->quests->findLatestPublished($limit);
+    }
+
+    /**
+     * Where to go after $quest: quests that share a path with it come first, then the ones
+     * with the most tags in common; the newest quests fill the remaining places.
+     *
+     * @return list<Quest>
+     */
+    public function related(Quest $quest, int $limit = 3): array
+    {
+        $paths = $quest->getAllPaths();
+        $tags = $quest->getTags()->toArray();
+
+        $scored = [];
+        foreach ($this->quests->findPublishedExcept($quest) as $position => $other) {
+            $sharedPaths = \count(array_uintersect($paths, $other->getAllPaths(), self::compareIds(...)));
+            $sharedTags = \count(array_uintersect($tags, $other->getTags()->toArray(), self::compareIds(...)));
+            // a shared path always outweighs tags; $position keeps "newest first" among equals
+            $scored[] = [$sharedPaths * 100 + $sharedTags, -$position, $other];
+        }
+        rsort($scored);
+
+        return array_column(\array_slice($scored, 0, $limit), 2);
+    }
+
+    private static function compareIds(Path|Tag $a, Path|Tag $b): int
+    {
+        return $a->getId() <=> $b->getId();
     }
 
     /** @return list<Quest> */

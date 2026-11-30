@@ -14,7 +14,10 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
-/** The visitor's private journal. Everything under /dnevnik needs a login (see security.yaml). */
+/**
+ * The visitor's journal. Everything under /dnevnik needs a login (see security.yaml).
+ * It is private; a note is shown under its quest only when the owner ticks "Покажи бележката под куеста".
+ */
 final class JournalController extends AbstractController
 {
     private const PER_PAGE = 20;

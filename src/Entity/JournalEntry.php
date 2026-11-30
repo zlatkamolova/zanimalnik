@@ -10,11 +10,13 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * One line of a visitor's private journal: "I did this quest on that day" plus a note.
- * The same quest may be logged any number of times. Only the owner ever sees it.
+ * The same quest may be logged any number of times. Only the owner sees it, unless they
+ * choose to show the note under the quest ($isPublic); the admin can take such a note off the site ($isHidden).
  */
 #[ORM\Entity(repositoryClass: JournalEntryRepository::class)]
 #[ORM\Table(name: 'journal_entries')]
 #[ORM\Index(name: 'idx_journal_user_date', columns: ['user_id', 'completed_on'])]
+#[ORM\Index(name: 'idx_journal_public', columns: ['quest_id', 'is_public', 'is_hidden'])]
 #[ORM\HasLifecycleCallbacks]
 class JournalEntry
 {
@@ -47,6 +49,14 @@ class JournalEntry
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     #[Assert\Length(max: 5000, maxMessage: 'Бележката е твърде дълга (най-много {{ limit }} знака).')]
     private ?string $note = null;
+
+    /** The owner's choice: show this note, its date and their name under the quest. */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $isPublic = false;
+
+    /** The admin's switch: a public note that is taken off the site. Only the admin changes it. */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $isHidden = false;
 
     public function __construct(?User $user = null, ?Quest $quest = null)
     {
@@ -108,5 +118,41 @@ class JournalEntry
         $this->note = '' === $note ? null : $note;
 
         return $this;
+    }
+
+    public function isPublic(): bool
+    {
+        return $this->isPublic;
+    }
+
+    public function setIsPublic(bool $isPublic): static
+    {
+        $this->isPublic = $isPublic;
+
+        return $this;
+    }
+
+    public function isHidden(): bool
+    {
+        return $this->isHidden;
+    }
+
+    public function setIsHidden(bool $isHidden): static
+    {
+        $this->isHidden = $isHidden;
+
+        return $this;
+    }
+
+    /** Something to show under the quest: the owner asked for it and there is a note. */
+    public function isOfferedToPublic(): bool
+    {
+        return $this->isPublic && null !== $this->note;
+    }
+
+    /** The name next to a public note. Never the e-mail address. */
+    public function getPublicAuthor(): string
+    {
+        return $this->user?->getDisplayName() ?? 'Без име';
     }
 }

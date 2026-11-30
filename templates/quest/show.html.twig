@@ -78,7 +78,8 @@
                     {% endif %}
                     {{ form_start(journal.form, {attr: {class: 'journal-form'}}) }}
                         {{ f.row(journal.form.completedOn) }}
-                        {{ f.row(journal.form.note, 'По желание. Вижда я само ти.') }}
+                        {{ f.row(journal.form.note, 'По желание.') }}
+                        {{ f.check(journal.form.isPublic, 'Без отметка бележката виждаш само ти. С отметка тя, датата и името от профила ти се виждат от всички на страницата на куеста. Можеш да я скриеш отново по всяко време.') }}
                         <button type="submit" class="btn">Запиши в дневника</button>
                     {{ form_end(journal.form) }}
                 {% else %}
@@ -91,6 +92,23 @@
                 {% endif %}
             </section>
 
+            {% if notes is not empty %}
+                <section class="quest-notes" aria-labelledby="notes-title">
+                    <h2 id="notes-title" class="sheet-title">Как мина при другите</h2>
+                    <ol class="journal" role="list">
+                        {% for entry in notes %}
+                            <li class="journal-entry">
+                                <p class="journal-date">
+                                    <time datetime="{{ entry.completedOn|date('Y-m-d') }}">{{ entry.completedOn|format_date(pattern: 'd MMMM y', locale: 'bg') }}</time>
+                                </p>
+                                <p class="journal-note">{{ entry.note|nl2br }}</p>
+                                <p class="journal-author">— {{ entry.publicAuthor }}</p>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                </section>
+            {% endif %}
+
             {% if quest.tags is not empty %}
                 <p class="quest-tags">
                     <span class="sr-only">Тагове:</span>
@@ -98,6 +116,28 @@
                         <a href="{{ path('app_quests', {tag: tag.slug}) }}" class="tag">#{{ tag.name }}</a>
                     {% endfor %}
                 </p>
+            {% endif %}
+
+            {# shown only when JavaScript runs: the phone's own share sheet, or "copy the link" elsewhere #}
+            <p class="quest-share" hidden data-controller="share"
+               data-share-title-value="{{ quest.title }}" data-share-text-value="{{ quest.summary }}"
+               data-share-url-value="{{ url('app_quest', {slug: quest.slug}) }}">
+                <button type="button" class="btn btn-outline" data-action="share#share">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.7 6.8-4.4m-6.8 7 6.8 4.4"/></svg>
+                    Сподели куеста
+                </button>
+                <span class="quest-share-status" role="status" data-share-target="status"></span>
+            </p>
+
+            {% if related is not empty %}
+                <nav class="quest-next" aria-labelledby="next-title">
+                    <h2 id="next-title" class="sheet-title">Накъде след това</h2>
+                    <ul role="list">
+                        {% for other in related %}
+                            <li><a href="{{ path('app_quest', {slug: other.slug}) }}" class="btn btn-outline">{{ other.title }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </nav>
             {% endif %}
 
             <p class="mt-10">

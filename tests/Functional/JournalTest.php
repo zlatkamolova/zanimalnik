@@ -142,6 +142,108 @@ final class JournalTest extends WebDatabaseTestCase
         self::assertStringNotContainsString('тайна бележка', (string) $this->client->getResponse()->getContent());
     }
 
+    public function testNoteIsShownUnderTheQuestOnlyWhenItsOwnerAsksForIt(): void
+    {
+        $this->mila->setDisplayName('Мила');
+        $this->em->flush();
+        $this->client->loginUser($this->mila);
+
+        $this->addFromQuestPage('nekazanoto', ['journal_entry[completedOn]' => '2026-11-01', 'journal_entry[note]' => 'Лична бележка.']);
+        $crawler = $this->client->request('GET', '/kuest/nekazanoto');
+        $form = $crawler->filter('form[name="journal_entry"]')->form(['journal_entry[completedOn]' => '2026-11-02', 'journal_entry[note]' => "Показана бележка.\nНа два реда."]);
+        self::assertFalse($form['journal_entry[isPublic]']->hasValue(), 'Private unless ticked.');
+        $form['journal_entry[isPublic]']->tick();
+        $this->client->submit($form, [], self::ORIGIN);
+
+        // the owner is told which note is out in the open
+        $crawler = $this->client->followRedirect();
+        self::assertCount(1, $crawler->filter('.journal-flag'));
+        self::assertSelectorTextContains('.journal-entry:first-child .journal-flag', 'Бележката се вижда под куеста.');
+
+        // anybody sees it under the quest, with the name and never the e-mail address
+        $this->client->request('GET', '/izhod');
+        $crawler = $this->client->request('GET', '/kuest/nekazanoto');
+        self::assertSelectorTextSame('#notes-title', 'Как мина при другите');
+        self::assertCount(1, $crawler->filter('.quest-notes .journal-entry'));
+        self::assertSelectorTextContains('.quest-notes .journal-note', 'Показана бележка.');
+        self::assertCount(1, $crawler->filter('.quest-notes .journal-note br'));
+        self::assertSelectorTextContains('.quest-notes .journal-author', 'Мила');
+        self::assertSelectorTextContains('.quest-notes .journal-date', '2 ноември 2026');
+        $html = (string) $this->client->getResponse()->getContent();
+        self::assertStringNotContainsString('Лична бележка.', $html);
+        self::assertStringNotContainsString('mila@example.com', $html);
+
+        // not under other quests, and a quest without public notes has no such section
+        $this->client->request('GET', '/kuest/sedem-zhalti-neshta');
+        self::assertSelectorNotExists('.quest-notes');
+
+        // the owner changes their mind
+        $entry = $this->em->getRepository(JournalEntry::class)->findOneBy(['isPublic' => true]);
+        $this->client->loginUser($this->mila);
+        $crawler = $this->client->request('GET', '/dnevnik/'.$entry->getId().'/redaktsiya');
+        $form = $crawler->filter('form[name="journal_entry"]')->form();
+        $form['journal_entry[isPublic]']->untick();
+        $this->client->submit($form, [], self::ORIGIN);
+        $this->client->request('GET', '/kuest/nekazanoto');
+        self::assertSelectorNotExists('.quest-notes');
+    }
+
+    public function testPublicNoteWithoutANameOrWithoutTextGivesNothingAway(): void
+    {
+        $this->entry($this->mila, 'nekazanoto', '2026-11-03', 'Бележка без име.')->setIsPublic(true);
+        $this->entry($this->mila, 'nekazanoto', '2026-11-04')->setIsPublic(true);
+        $this->em->flush();
+
+        $crawler = $this->client->request('GET', '/kuest/nekazanoto');
+        self::assertCount(1, $crawler->filter('.quest-notes .journal-entry'), 'An entry without a note has nothing to show.');
+        self::assertSelectorTextContains('.quest-notes .journal-author', 'Без име');
+        self::assertStringNotContainsString('mila@example.com', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testAdministratorSeesOnlyPublicNotesAndCanTakeOneDown(): void
+    {
+        $private = $this->entry($this->mila, 'nekazanoto', '2026-11-03', 'Чужда тайна бележка');
+        $public = $this->entry($this->mila, 'nekazanoto', '2026-11-04', 'Бележка за всички')->setIsPublic(true);
+        $this->em->flush();
+
+        $this->client->loginUser($this->createUser('admin@example.com', [User::ROLE_ADMIN]));
+        $crawler = $this->client->request('GET', '/admin/journal-note');
+        self::assertResponseIsSuccessful();
+        self::assertCount(1, $crawler->filter('tbody tr[data-id]'));
+        self::assertSelectorTextContains('tbody', 'Бележка за всички');
+        self::assertStringNotContainsString('тайна бележка', (string) $this->client->getResponse()->getContent());
+        self::assertSelectorNotExists('.action-new');
+        self::assertSelectorNotExists('.action-delete');
+
+        // a private entry cannot be opened by its number either
+        $this->client->request('GET', '/admin/journal-note/'.$private->getId().'/edit');
+        self::assertResponseStatusCodeSame(404);
+        $this->client->request('POST', '/admin/journal-note/'.$private->getId().'/edit', ['JournalEntry' => ['isHidden' => '1']], [], self::ORIGIN);
+        self::assertResponseStatusCodeSame(404);
+
+        // taking the public one down
+        $crawler = $this->client->request('GET', '/admin/journal-note/'.$public->getId().'/edit');
+        self::assertResponseIsSuccessful();
+        $form = $crawler->filter('form[name="JournalEntry"]')->form();
+        $form['JournalEntry[isHidden]']->tick();
+        $this->client->submit($form, [], self::ORIGIN);
+
+        $this->em->clear();
+        $saved = $this->em->find(JournalEntry::class, $public->getId());
+        self::assertTrue($saved->isHidden());
+        self::assertSame('Бележка за всички', $saved->getNote(), 'The note itself cannot be edited.');
+        self::assertSame('2026-11-04', $saved->getCompletedOn()->format('Y-m-d'));
+
+        $this->client->request('GET', '/kuest/nekazanoto');
+        self::assertSelectorNotExists('.quest-notes');
+
+        // the owner still has it, and is told
+        $this->client->loginUser($this->mila);
+        $this->client->request('GET', '/dnevnik');
+        self::assertSelectorTextContains('.journal', 'Бележка за всички');
+        self::assertSelectorTextContains('.journal-flag', 'свалена от страницата на куеста от администратора');
+    }
+
     public function testEntrySurvivesWhenTheQuestIsDeleted(): void
     {
         $entry = $this->entry($this->mila, 'nekazanoto', '2026-11-01', 'Помня го');
