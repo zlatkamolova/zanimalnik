@@ -9,6 +9,18 @@
     </div>
 {% endmacro %}
 
+{# A checkbox with its label on one line. #}
+{% macro check(field, help = null) %}
+    {% set help_id = field.vars.id ~ '_help' %}
+    <div class="field">
+        <label class="field-check" for="{{ field.vars.id }}">
+            {{ form_widget(field, {attr: help ? {'aria-describedby': help_id} : {}}) }} {{ field.vars.label }}
+        </label>
+        {% if help %}<p class="field-help" id="{{ help_id }}">{{ help }}</p>{% endif %}
+        {{ form_errors(field) }}
+    </div>
+{% endmacro %}
+
 {% macro flashes() %}
     {% if app.request and app.request.hasPreviousSession %}
         {% for message in app.flashes('success') %}

@@ -62,6 +62,20 @@ class QuestRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /** Every other published quest, newest first, with its tags loaded. @return list<Quest> */
+    public function findPublishedExcept(Quest $quest): array
+    {
+        return $this->publishedQueryBuilder()
+            ->addSelect('t')
+            ->leftJoin('q.tags', 't')
+            ->andWhere('q != :self')
+            ->setParameter('self', $quest)
+            ->orderBy('q.publishedAt', 'DESC')
+            ->addOrderBy('q.id', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
     /** Published quests that may be picked as challenge of the day for $path. @return list<Quest> */
     public function findDailyCandidates(Path $path): array
     {

@@ -4,6 +4,7 @@ namespace App\Form;
 
 use App\Entity\JournalEntry;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -25,6 +26,10 @@ final class JournalEntryType extends AbstractType
                 'label' => 'Бележка',
                 'required' => false,
                 'attr' => ['rows' => 5],
+            ])
+            ->add('isPublic', CheckboxType::class, [
+                'label' => 'Покажи бележката под куеста',
+                'required' => false,
             ]);
     }
 

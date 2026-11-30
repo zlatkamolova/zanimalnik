@@ -94,6 +94,45 @@ final class PublicPagesTest extends WebDatabaseTestCase
         self::assertSelectorNotExists('a[download]');
     }
 
+    public function testQuestPageLeadsOnToRelatedQuests(): void
+    {
+        $crawler = $this->client->request('GET', '/kuest/sedem-zhalti-neshta');
+
+        $titles = $crawler->filter('.quest-next a.btn')->each(fn (Crawler $n) => trim($n->text()));
+        self::assertCount(3, $titles);
+        self::assertSelectorNotExists('.quest-next .quest-card', 'Plain buttons with the titles, not cards.');
+        self::assertNotContains('Седем жълти неща', $titles, 'The quest does not suggest itself.');
+        self::assertNotContains('Шепотът на стълбището', $titles, 'Drafts are never suggested.');
+        // the first two share the path "Взор" with it, the rest only tags
+        self::assertEqualsCanonicalizing(['Картата по памет', 'Нов път към вкъщи'], \array_slice($titles, 0, 2));
+    }
+
+    public function testQuestPageHasAShareButtonWithItsOwnAddress(): void
+    {
+        $crawler = $this->client->request('GET', '/kuest/nekazanoto');
+
+        $share = $crawler->filter('[data-controller="share"]');
+        self::assertSame('http://localhost/kuest/nekazanoto', $share->attr('data-share-url-value'));
+        self::assertNotNull($share->attr('hidden'), 'Without JavaScript the button would do nothing, so it starts hidden.');
+        self::assertSelectorTextContains('[data-controller="share"] button', 'Сподели куеста');
+    }
+
+    public function testQuestCardsShowTheirTags(): void
+    {
+        $crawler = $this->client->request('GET', '/kuesti');
+
+        $card = $crawler->filter('.quest-card')->reduce(fn (Crawler $n) => str_contains($n->text(), 'Нов път към вкъщи'));
+        self::assertEqualsCanonicalizing(
+            ['#навън', '#без телефон', '#сам'],
+            $card->filter('.quest-card-tags > span:not(.sr-only)')->each(fn (Crawler $n) => trim($n->text())),
+        );
+        self::assertCount(0, $card->filter('.quest-card-tags a'), 'The card is one link; tags inside it are labels.');
+
+        // filtering by one tag still shows every tag of the quests that match
+        $crawler = $this->client->request('GET', '/kuesti?tag=bez-telefon');
+        self::assertCount(3, $crawler->filter('.quest-card-tags > span:not(.sr-only)'));
+    }
+
     public function testFilterWorksWithoutJavaScript(): void
     {
         $crawler = $this->client->request('GET', '/kuesti?pateka=orakul&trudnost=2');

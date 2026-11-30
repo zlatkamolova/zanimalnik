@@ -7,12 +7,12 @@
 {% block body %}
     <section class="mx-auto max-w-md px-4 py-12">
         <h1 class="page-title text-center">Регистрация</h1>
-        <p class="page-lead text-center">С профил получаваш личен дневник: отбелязваш изпълнените куестове и пазиш бележки за тях. Вижда го само ти.</p>
+        <p class="page-lead text-center">С профил получаваш личен дневник: отбелязваш изпълнените куестове и пазиш бележки за тях. Вижда го само ти — освен бележките, които сам решиш да покажеш под някой куест.</p>
 
         {{ form_start(form, {attr: {class: 'form-card'}}) }}
             {{ form_errors(form) }}
             {{ f.row(form.email, 'С него влизаш. Писмо получаваш само ако забравиш паролата си.') }}
-            {{ f.row(form.displayName, 'Как да те наричаме в дневника.') }}
+            {{ f.row(form.displayName, 'Как да те наричаме в дневника. Показва се и до бележките, които решиш да покажеш под някой куест.') }}
             {{ f.row(form.plainPassword, 'Поне 8 знака.') }}
             <div class="field{{ form.agree.vars.errors|length ? ' has-error' }}">
                 <label class="field-check">

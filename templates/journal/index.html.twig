@@ -42,6 +42,9 @@
                         {% if entry.note %}
                             <p class="journal-note">{{ entry.note|nl2br }}</p>
                         {% endif %}
+                        {% if entry.offeredToPublic %}
+                            <p class="journal-flag">{{ entry.hidden ? 'Бележката е свалена от страницата на куеста от администратора.' : 'Бележката се вижда под куеста.' }}</p>
+                        {% endif %}
                         <p class="journal-actions">
                             <a href="{{ path('app_journal_edit', {id: entry.id}) }}">Промени<span class="sr-only"> записа за „{{ entry.questTitle }}“ от {{ entry.completedOn|date('d.m.Y') }}</span></a>
                         </p>

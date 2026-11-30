@@ -38,6 +38,11 @@ final class QuestController extends AbstractController
             ];
         }
 
-        return $this->render('quest/show.html.twig', ['quest' => $quest, 'journal' => $journal]);
+        return $this->render('quest/show.html.twig', [
+            'quest' => $quest,
+            'journal' => $journal,
+            'related' => $catalog->related($quest),
+            'notes' => $entries->findPublicFor($quest),
+        ]);
     }
 }

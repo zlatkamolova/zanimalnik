@@ -60,4 +60,26 @@ class JournalEntryRepository extends ServiceEntityRepository
     {
         return $this->findOneBy(['user' => $user, 'quest' => $quest], ['completedOn' => 'DESC', 'id' => 'DESC']);
     }
+
+    /**
+     * Notes their owners chose to show under $quest, newest first (hidden by the admin: left out).
+     *
+     * @return list<JournalEntry>
+     */
+    public function findPublicFor(Quest $quest, int $limit = 20): array
+    {
+        return $this->createQueryBuilder('e')
+            ->addSelect('u')
+            ->innerJoin('e.user', 'u')
+            ->andWhere('e.quest = :quest')
+            ->andWhere('e.isPublic = true')
+            ->andWhere('e.isHidden = false')
+            ->andWhere('e.note IS NOT NULL')
+            ->setParameter('quest', $quest)
+            ->orderBy('e.completedOn', 'DESC')
+            ->addOrderBy('e.id', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
 }
