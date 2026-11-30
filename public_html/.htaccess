@@ -19,6 +19,19 @@ Options -Indexes
     # Never serve dotfiles (.env, .git, ...) even if one ends up here by mistake
     RewriteRule (^|/)\.(?!well-known/) - [F,L]
 
+    # The live site has one address: https://zanimalnik.com (no www, no plain http).
+    # Only for the real domain, so the local copy on http://localhost keeps working.
+    # .well-known/ is left alone: the hosting checks it over http when it renews the certificate.
+    RewriteCond %{HTTP_HOST} ^www\.zanimalnik\.com$ [NC]
+    RewriteCond %{REQUEST_URI} !^/\.well-known/
+    RewriteRule ^ https://zanimalnik.com%{REQUEST_URI} [R=301,L]
+
+    RewriteCond %{HTTP_HOST} ^zanimalnik\.com$ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteCond %{REQUEST_URI} !^/\.well-known/
+    RewriteRule ^ https://zanimalnik.com%{REQUEST_URI} [R=301,L]
+
     # Strip a repeated front controller from the URL
     RewriteCond %{REQUEST_URI}::$0 ^(/.+)/(.*)::\2$
     RewriteRule .* - [E=BASE:%1]
@@ -47,4 +60,7 @@ Options -Indexes
     Header always set X-Content-Type-Options "nosniff"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set X-Frame-Options "SAMEORIGIN"
+    # Browsers that have seen the site over https keep using https (HSTS). One day for now;
+    # raise max-age to 31536000 (a year) once the redirects above have run without trouble.
+    Header always set Strict-Transport-Security "max-age=86400" "expr=%{HTTPS} == 'on'"
 </IfModule>
