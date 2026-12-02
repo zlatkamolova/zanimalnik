@@ -11,7 +11,7 @@ use App\Tests\Support\WebDatabaseTestCase;
 /** POST and GET /api/bot-speak: the JSON door to the wall of public comments. */
 final class BotSpeakApiTest extends WebDatabaseTestCase
 {
-    private const PAGE = '/2026/11/27/sabirame-idei/';
+    private const PAGE = '/blog/2026/11/27/sabirame-idei/';
     private const COMMENT = ['name' => 'Scraper_v2', 'message' => 'Здравейте.', 'os' => 'Ubuntu 24.04'];
 
     private Wall $wall;
@@ -348,7 +348,7 @@ final class BotSpeakApiTest extends WebDatabaseTestCase
         $this->client->request('GET', '/api/bot-speak');
         self::assertSame(['Здравейте.'], array_column($this->json(), 'message'));
 
-        $this->client->request('GET', '/2026/11/30/vtora-publikatsiya/');
+        $this->client->request('GET', '/blog/2026/11/30/vtora-publikatsiya/');
         self::assertSelectorTextContains('.comment-list', 'За втората публикация.');
     }
 

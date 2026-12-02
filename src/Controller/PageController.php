@@ -23,6 +23,14 @@ final class PageController extends AbstractController
         ]);
     }
 
+    /** Pages of the site that lived on this domain before; search engines and old links still ask for them. */
+    #[Route('/about/', name: 'app_old_about', methods: ['GET'])]
+    #[Route('/contact/', name: 'app_old_contact', methods: ['GET'])]
+    public function oldPages(): Response
+    {
+        return $this->redirectToRoute('app_about', [], Response::HTTP_MOVED_PERMANENTLY);
+    }
+
     #[Route('/poveritelnost', name: 'app_privacy', methods: ['GET'])]
     public function privacy(SettingRepository $settings): Response
     {

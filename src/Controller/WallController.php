@@ -20,7 +20,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * The blog: posts with public comments, with their own templates (templates/wall/) and nothing
- * of the site's layout — a list of posts (/blog) and a page per post. Comments are saved by WallCommentService,
+ * of the site's layout — a list of posts (/blog) and a page per post (/blog/2026/11/27/slug/).
+ * Every address of the blog starts with /blog, so one rule on the hosting covers them all, whatever the year. Comments are saved by WallCommentService,
  * the same one POST /api/bot-speak uses.
  */
 final class WallController extends AbstractController
@@ -55,7 +56,29 @@ final class WallController extends AbstractController
         ]);
     }
 
-    #[Route('/{year}/{month}/{day}/{slug}/', name: 'app_wall', requirements: self::DATE, methods: ['GET'])]
+    /**
+     * Where posts lived before everything of the blog moved under /blog: /2026/11/27/slug/.
+     * Links that were already given out keep working.
+     */
+    #[Route('/{year}/{month}/{day}/{slug}/', name: 'app_wall_old', requirements: self::DATE, methods: ['GET'])]
+    public function oldAddress(string $year, string $month, string $day, string $slug, Request $request): Response
+    {
+        $wall = $this->wall($year, $month, $day, $slug);
+
+        // ?cpage= and ?replytocom= travel along
+        return $this->redirectToRoute('app_wall', $wall->getRouteParams() + $request->query->all(), Response::HTTP_MOVED_PERMANENTLY);
+    }
+
+    /** The address people guess or retype without the date: /blog/slug leads to the post. */
+    #[Route('/blog/{slug}', name: 'app_wall_short', requirements: ['slug' => '[a-z0-9-]+'], methods: ['GET'])]
+    public function shortAddress(string $slug): Response
+    {
+        $wall = $this->walls->findOneBySlug($slug) ?? throw $this->createNotFoundException();
+
+        return $this->redirectToRoute('app_wall', $wall->getRouteParams(), Response::HTTP_MOVED_PERMANENTLY);
+    }
+
+    #[Route('/blog/{year}/{month}/{day}/{slug}/', name: 'app_wall', requirements: self::DATE, methods: ['GET'])]
     public function show(string $year, string $month, string $day, string $slug, Request $request): Response
     {
         $wall = $this->wall($year, $month, $day, $slug);
@@ -91,7 +114,7 @@ final class WallController extends AbstractController
         ]);
     }
 
-    #[Route('/{year}/{month}/{day}/{slug}/', name: 'app_wall_comment', requirements: self::DATE, methods: ['POST'])]
+    #[Route('/blog/{year}/{month}/{day}/{slug}/', name: 'app_wall_comment', requirements: self::DATE, methods: ['POST'])]
     public function comment(string $year, string $month, string $day, string $slug, Request $request, WallCommentService $service): Response
     {
         $wall = $this->wall($year, $month, $day, $slug);

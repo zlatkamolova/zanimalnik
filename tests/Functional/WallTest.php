@@ -12,7 +12,7 @@ use Symfony\Component\DomCrawler\Crawler;
 /** The wall of public comments: a page that looks like a blog post, its form and the admin's buttons. */
 final class WallTest extends WebDatabaseTestCase
 {
-    private const PAGE = '/2026/11/27/sabirame-idei/';
+    private const PAGE = '/blog/2026/11/27/sabirame-idei/';
     private const ORIGIN = ['HTTP_ORIGIN' => 'http://localhost'];
 
     protected function setUp(): void
@@ -109,12 +109,12 @@ final class WallTest extends WebDatabaseTestCase
 
     public function testOnlyTheRightDateOpensThePage(): void
     {
-        foreach (['/2026/11/28/sabirame-idei/', '/2025/11/27/sabirame-idei/', '/2026/11/27/druga-stena/'] as $url) {
+        foreach (['/blog/2026/11/28/sabirame-idei/', '/blog/2025/11/27/sabirame-idei/', '/blog/2026/11/27/druga-stena/'] as $url) {
             $this->client->request('GET', $url);
             self::assertResponseStatusCodeSame(404, $url);
         }
 
-        $this->client->request('GET', '/2026/11/27/sabirame-idei');
+        $this->client->request('GET', '/blog/2026/11/27/sabirame-idei');
         self::assertResponseRedirects('http://localhost'.self::PAGE, 301);
     }
 
@@ -137,6 +137,35 @@ final class WallTest extends WebDatabaseTestCase
         self::assertSame([], $this->client->getResponse()->headers->getCookies());
     }
 
+    public function testOldAddressesWithoutBlogStillLeadToThePost(): void
+    {
+        $this->client->request('GET', '/2026/11/27/sabirame-idei/');
+        self::assertResponseRedirects(self::PAGE, 301);
+
+        // the page of comments and the "reply to" link survive the move
+        $this->client->request('GET', '/2026/11/27/sabirame-idei/?cpage=1&replytocom=1');
+        self::assertResponseRedirects(self::PAGE.'?cpage=1&replytocom=1', 301);
+
+        // an old address that never existed is still nothing
+        foreach (['/2026/11/28/sabirame-idei/', '/2026/11/27/druga-stena/'] as $url) {
+            $this->client->request('GET', $url);
+            self::assertResponseStatusCodeSame(404);
+        }
+
+        // comments are only accepted at the new address
+        $this->client->request('POST', '/2026/11/27/sabirame-idei/', ['comment' => 'Стар адрес.'], [], self::ORIGIN);
+        self::assertResponseStatusCodeSame(405);
+    }
+
+    public function testTheAddressWithoutTheDateLeadsToThePost(): void
+    {
+        $this->client->request('GET', '/blog/sabirame-idei');
+        self::assertResponseRedirects(self::PAGE, 301);
+
+        $this->client->request('GET', '/blog/druga-stena');
+        self::assertResponseStatusCodeSame(404);
+    }
+
     public function testThereMayBeMoreThanOnePost(): void
     {
         $second = (new Wall(null, 'Втора публикация', new \DateTimeImmutable('2026-11-30 10:00:00')))
@@ -144,7 +173,7 @@ final class WallTest extends WebDatabaseTestCase
         $this->em->persist($second);
         $this->em->flush();
         self::assertSame('vtora-publikatsia', $second->getSlug(), 'The address comes from the title.');
-        $page = '/2026/11/30/vtora-publikatsia/';
+        $page = '/blog/2026/11/30/vtora-publikatsia/';
 
         // its own page, with its own (empty) list of comments
         $crawler = $this->client->request('GET', $page);
