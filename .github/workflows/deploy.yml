@@ -101,6 +101,9 @@ jobs:
         run: |
           mkdir -p deploy-flag
           echo "${{ github.sha }} $(date -u +%Y-%m-%dT%H:%M:%SZ)" > deploy-flag/deploy.flag
+          # the commit names the cache folder (Kernel::getCacheDir()); uploaded after the code,
+          # so the new cache is only ever built from the complete new code
+          echo "${{ github.sha }}" > deploy-flag/build.id
 
       - name: Upload code (outside the web root)
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -144,7 +147,7 @@ jobs:
           exclude: |
             uploads/**
 
-      - name: Upload the deploy flag (always last)
+      - name: Upload the build id and the deploy flag (always last)
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
