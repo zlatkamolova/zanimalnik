@@ -63,6 +63,14 @@ final class PublicPagesTest extends WebDatabaseTestCase
         self::assertSame([], $this->client->getResponse()->headers->getCookies(), 'Only the sign-of-the-day cookie is allowed, and it is set in the browser.');
     }
 
+    public function testPagesOfTheFormerSiteLeadToAboutTheSite(): void
+    {
+        foreach (['/about/', '/contact/'] as $url) {
+            $this->client->request('GET', $url);
+            self::assertResponseRedirects('/za-sajta', 301, $url);
+        }
+    }
+
     public function testDraftIsHiddenEverywhere(): void
     {
         $this->client->request('GET', '/kuest/shepotat-na-stalbishteto');

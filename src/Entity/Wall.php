@@ -11,7 +11,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 /**
  * A page with public comments that looks like a blog post (see docs/stena-zadanie.md).
  * There may be any number of them; the admin writes them in "Публикации в блога".
- * The address (/2026/11/27/slug/) is made of the publishing date and the slug, so neither changes after creation.
+ * The address (/blog/2026/11/27/slug/) is made of the publishing date and the slug, so neither changes after creation.
  */
 #[ORM\Entity(repositoryClass: WallRepository::class)]
 #[ORM\Table(name: 'walls')]
@@ -39,7 +39,7 @@ class Wall implements \Stringable, SluggableInterface
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $body = null;
 
-    /** Part of the address (/2026/11/27/slug/); never changes after the first day. */
+    /** Part of the address (/blog/2026/11/27/slug/); never changes after the first day. */
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $publishedAt;
 
