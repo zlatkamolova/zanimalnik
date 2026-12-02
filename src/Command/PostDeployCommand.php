@@ -22,6 +22,7 @@ use Symfony\Component\Process\Process;
  *   1. doctrine:migrations:migrate
  *   2. app:seed            (fills an empty database once — first deploy only)
  *   3. cache:clear         (rebuilds the production cache for the new code)
+ *   4. the cache folders of earlier deploys are removed (each deploy has its own, see Kernel::getCacheDir())
  *   → result appended to var/log/post-deploy.log, flag deleted.
  * Without the flag it does nothing (apart from the admin check below).
  *
@@ -38,6 +39,7 @@ final class PostDeployCommand extends Command
     public function __construct(
         #[Autowire('%kernel.project_dir%')] private readonly string $projectDir,
         #[Autowire('%kernel.logs_dir%')] private readonly string $logsDir,
+        #[Autowire('%kernel.cache_dir%')] private readonly string $cacheDir,
         #[Autowire('%kernel.environment%')] private readonly string $environment,
         private readonly LockFactory $lockFactory,
         private readonly LoggerInterface $logger,
@@ -88,6 +90,10 @@ final class PostDeployCommand extends Command
                 }
             }
 
+            if ($ok) {
+                $this->removeOldCaches();
+            }
+
             // Delete the flag even after a failure so cron doesn't retry every 5 minutes;
             // the log says what went wrong, and the next deploy brings a new flag.
             $this->filesystem->remove($this->flagPath());
@@ -122,6 +128,34 @@ final class PostDeployCommand extends Command
         } elseif (!$process->isSuccessful()) {
             $this->log('Администраторът НЕ е създаден: '.trim($process->getOutput().$process->getErrorOutput()));
         }
+    }
+
+    /**
+     * Folders var/cache/<env> and var/cache/<env>_<commit> other than the one in use now.
+     * Nothing reads them any more once the build id has changed.
+     *
+     * @return list<string> the names of the removed folders
+     */
+    public function removeOldCaches(): array
+    {
+        $removed = [];
+        $pattern = '/^'.preg_quote($this->environment, '/').'(_[a-f0-9]{7,40})?$/';
+        foreach (glob(\dirname($this->cacheDir).'/*', \GLOB_ONLYDIR) ?: [] as $dir) {
+            if ($dir === $this->cacheDir || !preg_match($pattern, basename($dir))) {
+                continue;
+            }
+            try {
+                $this->filesystem->remove($dir);
+                $removed[] = basename($dir);
+            } catch (\Throwable $e) {
+                $this->log('Старият кеш '.basename($dir).' не е изтрит: '.$e->getMessage());
+            }
+        }
+        if ($removed) {
+            $this->log('Изтрит стар кеш: '.implode(', ', $removed));
+        }
+
+        return $removed;
     }
 
     /** @param list<string> $arguments */

@@ -228,10 +228,15 @@ git push в main
    └─ GitHub Actions: тестове → composer install --no-dev → tailwind:build --minify → asset-map:compile
         ├─ FTP → /home/zaniskyu/zanimalnik/     кодът, vendor/, .env   (извън уеб корена)
         ├─ FTP → /home/zaniskyu/public_html/    index.php, .htaccess, assets/, bundles/   (uploads/ не се пипа)
-        └─ FTP → /home/zaniskyu/zanimalnik/var/deploy.flag   (винаги последен)
+        └─ FTP → /home/zaniskyu/zanimalnik/var/build.id и var/deploy.flag   (винаги последни)
 cron на всеки 5 минути: app:post-deploy
-   └─ ако има deploy.flag: миграции → начално съдържание (само в празна база) → cache:clear → лог → маркерът се изтрива
+   └─ ако има deploy.flag: миграции → начално съдържание (само в празна база) → cache:clear → старите кешове се изтриват → лог → маркерът се изтрива
 ```
+
+Всеки деплой има своя папка за кеша: `var/build.id` съдържа commit-а, а кешът е във `var/cache/prod_<commit>`.
+Така новият код никога не работи със стария кеш (иначе до пускането на cron страници с променени класове
+връщат грешка 500): първата заявка след деплоя строи новия кеш и е с няколко секунди по-бавна.
+Миграциите пак чакат cron, до 5 минути.
 
 На сървъра не се пускат Composer, Node или SSH. Качват се само променените файлове.
 Кодът заема около 11 000 файла (inodes) от лимита от 110 000.

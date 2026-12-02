@@ -13,6 +13,11 @@ class Kernel extends BaseKernel implements CompilerPassInterface
 
     public const TIMEZONE = 'Europe/Sofia';
 
+    /** Written by the deploy (see .github/workflows/deploy.yml): the commit the uploaded code was built from. */
+    public const BUILD_ID_FILE = 'var/build.id';
+
+    private string|false|null $buildId = false;
+
     public function boot(): void
     {
         // The hosting's php.ini timezone is not under our control; the site lives in Sofia time.
@@ -33,6 +38,30 @@ class Kernel extends BaseKernel implements CompilerPassInterface
         $inside = $this->getProjectDir().'/public_html';
 
         return is_dir($inside) ? $inside : \dirname($this->getProjectDir()).'/public_html';
+    }
+
+    /**
+     * Every deploy gets a cache folder of its own (var/cache/prod_<commit>), so freshly uploaded code never
+     * runs with the cache compiled from the previous code; the first request builds the new one.
+     * app:post-deploy removes the folders of earlier deploys. Without var/build.id (locally, in tests)
+     * it is the usual var/cache/<env>.
+     */
+    public function getCacheDir(): string
+    {
+        $buildId = $this->buildId();
+
+        return parent::getCacheDir().(null === $buildId ? '' : '_'.$buildId);
+    }
+
+    private function buildId(): ?string
+    {
+        if (false === $this->buildId) {
+            $content = @file_get_contents($this->getProjectDir().'/'.self::BUILD_ID_FILE);
+            // only a commit hash may become part of a folder name
+            $this->buildId = \is_string($content) && preg_match('/^[a-f0-9]{7,40}$/', $id = trim($content)) ? substr($id, 0, 12) : null;
+        }
+
+        return $this->buildId;
     }
 
     protected function build(ContainerBuilder $container): void
