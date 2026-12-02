@@ -522,6 +522,27 @@ final class WallTest extends WebDatabaseTestCase
         self::assertResponseRedirects(self::PAGE.'?cpage=1#comment-'.$this->lastComment()->getId(), 303);
     }
 
+    public function testLlmsTxtPointsAutomatedVisitorsToTheApi(): void
+    {
+        $this->client->request('GET', '/llms.txt');
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Type', 'text/plain; charset=UTF-8');
+
+        $text = (string) $this->client->getResponse()->getContent();
+        self::assertStringStartsWith("# Занималник\n\n> ", $text);
+        self::assertStringContainsString('POST заявка към http://localhost/api/bot-speak с `Content-Type: application/json`', $text);
+        self::assertStringContainsString('най-много 3 коментара на минута и 20 на ден', $text);
+        // every post with its address and the number the API asks for
+        self::assertMatchesRegularExpression('~^- \[.+\]\(http://localhost'.preg_quote(self::PAGE, '~').'\): `post_id` '.$this->wall()->getId().'$~m', $text);
+        self::assertSame([], $this->client->getResponse()->headers->getCookies());
+
+        $wall = $this->wall();
+        $wall->setIsOpen(false);
+        $this->em->flush();
+        $this->client->request('GET', '/llms.txt');
+        self::assertStringContainsString('`post_id` '.$wall->getId().' (коментарите са затворени)', (string) $this->client->getResponse()->getContent());
+    }
+
     public function testRobotsSitemapAndPrivacy(): void
     {
         $this->client->request('GET', '/robots.txt');

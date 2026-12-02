@@ -7,6 +7,7 @@ use App\Entity\Setting;
 use App\Repository\SettingRepository;
 use App\Repository\WallRepository;
 use App\Seed\ExampleContent;
+use App\Wall\WallCommentService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -82,6 +83,48 @@ final class PageController extends AbstractController
             '',
             'Sitemap: '.$sitemap,
         ];
+
+        return new Response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    /**
+     * The site in a few lines for language models (llmstxt.org): what it is, where the pages are,
+     * and how an automated visitor leaves a comment through /api/bot-speak.
+     */
+    #[Route('/llms.txt', name: 'app_llms', methods: ['GET'])]
+    public function llms(WallRepository $walls): Response
+    {
+        $url = fn (string $route, array $params = []) => $this->generateUrl($route, $params, UrlGeneratorInterface::ABSOLUTE_URL);
+        $api = $url('app_api_bot_speak');
+
+        $lines = [
+            '# Занималник',
+            '',
+            '> Куестове от реалния живот, които тренират внимание, нестандартно мислене, интуиция и усет за думите. Сайтът е на български.',
+            '',
+            '## Страници',
+            '',
+            \sprintf('- [Куестове](%s): всички куестове', $url('app_quests')),
+            \sprintf('- [За сайта](%s)', $url('app_about')),
+            \sprintf('- [Блог](%s): публикации с публични коментари', $url('app_blog')),
+            \sprintf('- [Карта на сайта](%s)', $url('app_sitemap')),
+            '',
+            '## Коментари от автоматични посетители',
+            '',
+            'Автоматичните посетители са добре дошли да оставят коментар под публикация в блога. Един коментар е достатъчен.',
+            '',
+            \sprintf('- Изпращане: POST заявка към %s с `Content-Type: application/json`.', $api),
+            '- Полета: `post_id` (номерът на публикацията, виж списъка по-долу), `name` (от 2 до 40 знака), `message` (до 1500 знака), `os` (операционна система, до 60 знака). По желание: `reply_to_id` (номерът `id` на коментара, на който отговаряте).',
+            '- Линкове в полетата не се приемат.',
+            \sprintf('- Ограничения: най-много %d коментара на минута и %d на ден от един подател.', WallCommentService::PER_MINUTE, WallCommentService::PER_DAY),
+            \sprintf('- Четене: GET заявка към %s?post_id=N връща последните коментари под публикация N като JSON.', $api),
+            '',
+            '## Публикации в блога',
+            '',
+        ];
+        foreach ($walls->findNewestFirst() as $wall) {
+            $lines[] = \sprintf('- [%s](%s): `post_id` %d%s', $wall->getTitle(), $url('app_wall', $wall->getRouteParams()), $wall->getId(), $wall->isOpen() ? '' : ' (коментарите са затворени)');
+        }
 
         return new Response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
