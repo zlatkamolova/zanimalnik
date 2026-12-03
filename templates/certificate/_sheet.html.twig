@@ -1,0 +1,69 @@
+{# The certificate as a sheet of A4 paper, turned the way the visitor chose: the same layout as the PDF
+   (certificate/pdf.html.twig) and the picture (App\Certificate\CertificateImage). The sheet always keeps the
+   proportions of the paper, whatever is written on it; inside, every measure is in millimetres of that paper
+   ("--mm" in components.css), so it grows and shrinks as one piece. The places come from
+   App\Certificate\CertificateLayout as "--sheet-*" values. A form with labelled fields, not a sentence, so free
+   text cannot break the grammar.
+
+   With "certificate": the owner's page and the public page; the lines of the texts are already fitted.
+   With "preview": the empty sheet next to the form, filled in, fitted and turned by
+   assets/controllers/certificate_preview_controller.js, which sets the same "--sheet-*" values. #}
+{% trans_default_domain 'buro' %}
+{% set preview = preview|default(false) %}
+{% set layout = preview ? certificate_layout_rules().sheets[form.orientation.vars.value] : certificate_layout(certificate) %}
+{% set design = preview ? form.design.vars.value : certificate.design.value %}
+{% set orientation = preview ? form.orientation.vars.value : certificate.orientation.value %}
+{% macro lines(fitted, leading) %}
+    {% for line in fitted.lines %}<div style="height: calc({{ fitted.size * leading }} * var(--pt))">{{ line }}</div> {% endfor %}
+{% endmacro %}
+
+<article class="cert-sheet cert-design-{{ design }} cert-sheet-{{ orientation }}"
+         style="--sheet-w: {{ layout.width }}; --sheet-h: {{ layout.height }}; --sheet-heading: {{ layout.heading }}; --sheet-text: {{ layout.text }}; --sheet-fields: {{ layout.fields }}; --sheet-legal: {{ layout.legal.bottom }}; --sheet-date: {{ layout.date }}; --sheet-seal-x: {{ layout.seal.x }}; --sheet-seal-y: {{ layout.seal.y }}; --sheet-qr-x: {{ layout.qr.x }}; --sheet-qr-y: {{ layout.qr.y }}; --sheet-qr: {{ layout.qr.size }}"
+         {% if preview %}data-certificate-preview-target="sheet"{% endif %}>
+    <img class="cert-ornament" src="{{ path('app_certificate_ornament', {design: design, orientation: orientation}) }}" alt=""
+         {% if preview %}data-certificate-preview-target="ornament" data-url="{{ path('app_certificate_ornament', {design: '-design-', orientation: '-orientation-'}) }}"{% endif %}>
+
+    <p class="cert-eyebrow">{{ 'title'|trans }}</p>
+    <{{ heading_tag|default('h2') }} class="cert-heading">{{ 'sheet.heading'|trans }}</{{ heading_tag|default('h2') }}>
+    <p class="cert-number">{{ preview ? 'preview.number'|trans : 'sheet.number'|trans({'%number%': certificate.number}) }}</p>
+    <div class="cert-rule"></div>
+
+    <div class="cert-fields">
+        <p class="cert-label">{{ 'sheet.name'|trans }}</p>
+        {% if preview %}
+            <div class="cert-value cert-name cert-fit" data-certificate-preview-target="name"></div>
+        {% else %}
+            <div class="cert-value cert-name" style="font-size: calc({{ layout.name_lines.size }} * var(--pt))">{{ _self.lines(layout.name_lines, 1.2) }}</div>
+        {% endif %}
+        <p class="cert-label">{{ 'sheet.action'|trans }}</p>
+        {% if preview %}
+            <div class="cert-value cert-action cert-fit" data-certificate-preview-target="action"></div>
+        {% else %}
+            <div class="cert-value cert-action" style="font-size: calc({{ layout.action_lines.size }} * var(--pt))">{{ _self.lines(layout.action_lines, 1.2) }}</div>
+        {% endif %}
+    </div>
+
+    {# the solemn text of the institution: at the bottom of the sheet, right above the date and the seal #}
+    {% if preview %}
+        {% for legal in enum_cases('App\\Certificate\\CertificateLegal') %}
+            <p class="cert-legal cert-fit" data-certificate-preview-target="legal" data-value="{{ legal.value }}" hidden>{{ legal.textKey|trans }}</p>
+        {% endfor %}
+    {% elseif layout.legal_lines %}
+        <div class="cert-legal" style="font-size: calc({{ layout.legal_lines.size }} * var(--pt))">{{ _self.lines(layout.legal_lines, 1.15) }}</div>
+    {% endif %}
+
+    <div class="cert-date">
+        <p class="cert-label">{{ 'sheet.date'|trans }}</p>
+        <p class="cert-date-value">{{ (preview ? 'now' : certificate.createdAt)|format_datetime(pattern: constant('App\\Certificate\\CertificateImage::DATE_PATTERN'), locale: 'bg') }}</p>
+    </div>
+
+    <div class="cert-seal" aria-hidden="true">
+        {{ include('certificate/_om.svg.twig') }}
+        <span class="cert-seal-word">{{ 'sheet.seal'|trans }}</span>
+    </div>
+
+    <div class="cert-qr">
+        <img src="{{ certificate_qr(preview ? null : certificate) }}" alt="{{ 'sheet.qr'|trans }}" width="132" height="132">
+        <p class="cert-site">{{ 'sheet.site'|trans }}</p>
+    </div>
+</article>

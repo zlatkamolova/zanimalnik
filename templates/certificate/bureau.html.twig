@@ -1,0 +1,20 @@
+{# Shown instead of every hidden certificate, every number that does not exist and every wrong
+   secret key. Nothing here may depend on the number asked for: the page must not tell these cases apart. #}
+{% extends 'base.html.twig' %}
+{% trans_default_domain 'buro' %}
+
+{% block title %}{{ 'title'|trans }}{% endblock %}
+{% block description %}{{ 'description'|trans }}{% endblock %}
+{% block canonical %}{{ url('app_certificates') }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-2xl px-4 py-16 text-center">
+        <h1 class="page-title">{{ 'title'|trans }}</h1>
+        <twig:Ornament class="my-6"/>
+        <p class="page-lead">{{ 'bureau.text'|trans }}</p>
+        <p class="mt-8"><a href="{{ path('app_certificates') }}" class="btn">{{ 'bureau.call'|trans }}</a></p>
+
+        {{ include('certificate/_objections.html.twig') }}
+    </section>
+{% endblock %}

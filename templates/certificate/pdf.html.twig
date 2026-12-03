@@ -1,0 +1,97 @@
+{# The certificate as a PDF (A4, turned either way), rendered by Dompdf: see App\Certificate\CertificatePdf.
+   Positions are in millimetres and match App\Certificate\CertificateLayout and CertificateImage (the picture).
+   Dompdf knows CSS 2.1 and little more: tables and absolute positions, no flexbox or grid.
+   Everything from the visitor (name, action) is escaped by Twig. #}
+{% trans_default_domain 'buro' %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ 'private.title'|trans({'%number%': certificate.number}) }}</title>
+    <style>
+        @font-face { font-family: "Manrope"; font-weight: normal; src: url("file://{{ font_dir }}/Manrope-Regular.ttf") format("truetype"); }
+        @font-face { font-family: "Manrope"; font-weight: bold; src: url("file://{{ font_dir }}/Manrope-SemiBold.ttf") format("truetype"); }
+        @font-face { font-family: "Cormorant Garamond"; font-weight: normal; src: url("file://{{ font_dir }}/CormorantGaramond-Regular.ttf") format("truetype"); }
+        @font-face { font-family: "Cormorant Garamond"; font-weight: bold; src: url("file://{{ font_dir }}/CormorantGaramond-SemiBold.ttf") format("truetype"); }
+        /* one glyph only: the Om sign of the seal */
+        @font-face { font-family: "Bureau Om"; font-weight: normal; src: url("file://{{ font_dir }}/NotoSerifDevanagari-Om.ttf") format("truetype"); }
+
+        @page { size: a4 {{ landscape ? 'landscape' : 'portrait' }}; margin: 0; }
+        body { margin: 0; font-family: "Manrope", sans-serif; color: #{{ colors.ink }}; }
+
+        .paper { position: absolute; top: 0; left: 0; width: {{ layout.width }}mm; height: {{ layout.height }}mm; background: #{{ colors.paper }}; }
+        /* the frame and the ornaments of the chosen design: one picture over the whole sheet (App\Certificate\CertificateOrnament) */
+        .ornament { position: absolute; top: 0; left: 0; width: {{ layout.width }}mm; height: {{ layout.height }}mm; }
+
+        .eyebrow { position: absolute; top: 25mm; left: 25mm; font-size: 10pt; font-weight: bold; letter-spacing: 1.5pt; text-transform: uppercase; color: #{{ colors.soft }}; }
+        .heading { position: absolute; top: 29mm; left: 24.5mm; font-family: "Cormorant Garamond", serif; font-weight: bold; font-size: {{ layout.heading }}pt; line-height: 1; }
+        /* the one modern element: a solid block with the number */
+        .number { position: absolute; top: 26mm; right: 25mm; padding: 4mm 8mm; background: #{{ colors.accent }}; color: #{{ colors.paper }}; font-size: 19pt; font-weight: bold; }
+        .rule { position: absolute; top: 58mm; left: 25mm; width: {{ layout.width - 2 * margin }}mm; border-top: 0.3mm solid #{{ colors.rule }}; }
+
+        /* the lines and their sizes are worked out by App\Certificate\CertificateLayout; each line is a block of a fixed height */
+        .lines div { white-space: nowrap; }
+        .fields { position: absolute; top: {{ layout.fields }}mm; left: 25mm; width: {{ layout.text }}mm; }
+        /* the solemn text of the institution: at the bottom, right above the date and the seal (its top is worked out from its lines) */
+        .legal { position: absolute; left: 25mm; width: {{ layout.text }}mm; font-family: "Cormorant Garamond", serif; color: #{{ colors.soft }}; }
+        .label { margin: 0 0 1.5mm; font-size: 8pt; font-weight: bold; letter-spacing: 1pt; text-transform: uppercase; color: #{{ colors.soft }}; }
+        .value { margin: 0; font-family: "Cormorant Garamond", serif; }
+        .value-name { font-weight: bold; margin-bottom: {{ field_gap }}mm; }
+
+        .date { position: absolute; top: {{ layout.date }}mm; left: 25mm; }
+        .date .value { margin: 0; font-size: 17pt; font-weight: bold; line-height: 1.2; }
+
+        .seal { position: absolute; top: {{ layout.seal.y - 13 }}mm; left: {{ layout.seal.x - 13 }}mm; width: 24mm; height: 24mm; border: 1mm solid #{{ colors.accent }}; border-radius: 13mm; color: #{{ colors.accent }}; text-align: center; }
+        .seal-ring { position: absolute; top: 1.1mm; left: 1.1mm; width: 21.4mm; height: 21.4mm; border: 0.2mm solid #{{ colors.accent }}; border-radius: 11mm; }
+        .seal-om { position: absolute; top: 2.2mm; left: 0; width: 24mm; font-family: "Bureau Om"; font-size: 26pt; line-height: 1; }
+        .seal-word { position: absolute; top: 17.2mm; left: 0; width: 24mm; font-size: 6pt; font-weight: bold; letter-spacing: 0.8pt; text-transform: uppercase; }
+
+        .qr { position: absolute; top: {{ layout.qr.y }}mm; left: {{ layout.qr.x - 5 }}mm; width: {{ layout.qr.size + 10 }}mm; text-align: center; }
+        .qr img { width: {{ layout.qr.size }}mm; height: {{ layout.qr.size }}mm; border: 0.2mm solid #{{ colors.rule }}; }
+        .site { margin: 1.2mm 0 0; font-size: 9pt; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="paper"></div>
+    <img class="ornament" src="{{ ornament }}" alt="">
+
+    <div class="eyebrow">{{ 'title'|trans }}</div>
+    <div class="heading">{{ 'sheet.heading'|trans }}</div>
+    <div class="number">{{ 'sheet.number'|trans({'%number%': certificate.number}) }}</div>
+    <div class="rule"></div>
+
+    <div class="fields">
+        <p class="label">{{ 'sheet.name'|trans }}</p>
+        <div class="value value-name lines" style="font-size: {{ layout.name_lines.size }}pt">
+            {% for line in layout.name_lines.lines %}<div style="height: {{ layout.name_lines.size * leading }}pt; line-height: {{ layout.name_lines.size * leading }}pt">{{ line }}</div>{% endfor %}
+        </div>
+        <p class="label">{{ 'sheet.action'|trans }}</p>
+        <div class="value lines" style="font-size: {{ layout.action_lines.size }}pt">
+            {% for line in layout.action_lines.lines %}<div style="height: {{ layout.action_lines.size * leading }}pt; line-height: {{ layout.action_lines.size * leading }}pt">{{ line }}</div>{% endfor %}
+        </div>
+    </div>
+
+    {% if layout.legal_lines %}
+        {% set legal_line = layout.legal_lines.size * legal_leading %}
+        <div class="legal lines" style="top: {{ layout.legal.bottom - (layout.legal_lines.lines|length) * legal_line * 25.4 / 72 }}mm; font-size: {{ layout.legal_lines.size }}pt">
+            {% for line in layout.legal_lines.lines %}<div style="height: {{ legal_line }}pt; line-height: {{ legal_line }}pt">{{ line }}</div>{% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="date">
+        <p class="label">{{ 'sheet.date'|trans }}</p>
+        <p class="value">{{ certificate.createdAt|format_datetime(pattern: constant('App\\Certificate\\CertificateImage::DATE_PATTERN'), locale: 'bg') }}</p>
+    </div>
+
+    <div class="seal">
+        <div class="seal-ring"></div>
+        <div class="seal-om">&#x950;</div>
+        <div class="seal-word">{{ 'sheet.seal'|trans }}</div>
+    </div>
+
+    <div class="qr">
+        <img src="{{ qr }}" alt="{{ qr_url }}">
+        <p class="site">{{ 'sheet.site'|trans }}</p>
+    </div>
+</body>
+</html>

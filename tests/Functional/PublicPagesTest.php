@@ -9,7 +9,7 @@ use Symfony\Component\DomCrawler\Crawler;
 final class PublicPagesTest extends WebDatabaseTestCase
 {
     /** Latin words that are fine on a Bulgarian page. */
-    private const ALLOWED_LATIN = ['PDF', 'IP', 'zanimalnik', 'com'];
+    private const ALLOWED_LATIN = ['PDF', 'IP', 'zanimalnik', 'com', 'QR', 'buro'];
 
     public static function pages(): iterable
     {
@@ -25,6 +25,9 @@ final class PublicPagesTest extends WebDatabaseTestCase
         yield 'вход' => ['/vhod'];
         yield 'регистрация' => ['/registratsiya'];
         yield 'забравена парола' => ['/zabravena-parola'];
+        yield 'бюро за удостоверения' => ['/udostoverenia'];
+        yield 'регистър на удостоверенията' => ['/udostoverenia/registar'];
+        yield 'страницата на бюрото вместо удостоверение' => ['/u/1'];
     }
 
     protected function setUp(): void
@@ -186,7 +189,7 @@ final class PublicPagesTest extends WebDatabaseTestCase
         self::assertResponseHeaderSame('Content-Type', 'application/xml; charset=UTF-8');
         $xml = simplexml_load_string((string) $this->client->getResponse()->getContent());
         $locs = array_map('strval', $xml->xpath('//*[local-name()="loc"]'));
-        self::assertCount(3 + 4 + 8 + 1, $locs, 'home, quests, about + 4 paths + 8 published quests + the wall of comments');
+        self::assertCount(3 + 4 + 8 + 1 + 2, $locs, 'home, quests, about + 4 paths + 8 published quests + the wall of comments + the bureau of certificates and its register');
         self::assertContains('http://localhost/kuest/mnogolikata-duma', $locs);
 
         $this->client->request('GET', '/robots.txt');

@@ -1,0 +1,9 @@
+{# The certificate next to the form, before it is issued: the sheet of certificate/_sheet.html.twig, filled in by
+   assets/controllers/certificate_preview_controller.js. Hidden until the script shows it, because without
+   scripts it could not follow the fields. It is a picture for the eye: screen readers already have the fields. #}
+{% trans_default_domain 'buro' %}
+<aside class="cert-preview" data-certificate-preview-target="preview" aria-hidden="true" hidden>
+    <p class="cert-preview-title">{{ 'preview.title'|trans }}</p>
+    {{ include('certificate/_sheet.html.twig', {preview: true, heading_tag: 'p'}) }}
+    <p class="field-help">{{ 'preview.help'|trans }}</p>
+</aside>

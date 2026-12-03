@@ -10,9 +10,26 @@ framework:
             policy: fixed_window
             limit: 5
             interval: '1 hour'
+        # Bureau of certificates: new certificates from one IP address
+        certificate_create:
+            policy: fixed_window
+            limit: 10
+            interval: '1 hour'
+        # ... and PDFs and pictures made for one IP address (each one is generated on request)
+        certificate_file:
+            policy: fixed_window
+            limit: 60
+            interval: '1 hour'
+        # wrong or missing X-Moderation-Token from one IP address; requests with the right token are never limited
+        moderation_auth:
+            policy: fixed_window
+            limit: 10
+            interval: '1 hour'
 
 when@test:
     framework:
         rate_limiter:
             registration: { policy: fixed_window, limit: 1000, interval: '1 hour' }
             password_reset: { policy: fixed_window, limit: 1000, interval: '1 hour' }
+            certificate_create: { policy: fixed_window, limit: 1000, interval: '1 hour' }
+            certificate_file: { policy: fixed_window, limit: 1000, interval: '1 hour' }
