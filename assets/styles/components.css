@@ -207,6 +207,18 @@
     .difficulty-dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; border: 1.5px solid currentColor; margin-right: 2px; }
     .difficulty-dot.is-on { background: currentColor; }
 
+    /* ---------------- the paths as buttons above the filters (modern) ---------------- */
+    .path-picks { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; list-style: none; margin: 0 0 1.25rem; padding: 0; }
+    .path-pick {
+        display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .45rem 1rem .45rem .55rem;
+        border: 1.5px solid var(--control); border-radius: 999px; background: var(--paper);
+        color: var(--ink); text-decoration: none; font-weight: 700;
+        transition: background-color .12s ease, border-color .12s ease, color .12s ease;
+    }
+    .path-pick-all { padding-left: 1rem; }
+    .path-pick:hover { border-color: var(--ink); }
+    .path-pick[aria-current="true"] { background: var(--ink); border-color: var(--ink); color: var(--parchment); }
+
     /* ---------------- filters (modern) ---------------- */
     .filters {
         display: flex; flex-wrap: wrap; align-items: end; gap: .9rem 1rem;
@@ -481,7 +493,13 @@
         background: var(--paper); border: 1px solid var(--rule); border-left: 4px solid var(--accent);
     }
     .cert-entry-number { font-family: var(--font-mono); font-weight: 800; color: var(--accent); text-decoration: none; }
-    .cert-entry-number:hover { text-decoration: underline; }
+    /* the whole card leads to the certificate: the link of the number is stretched over it */
+    .cert-entry { position: relative; transition: border-color .12s ease, box-shadow .12s ease; }
+    .cert-entry-number::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+    .cert-entry:hover { border-color: var(--accent); box-shadow: 0 10px 24px -14px rgb(0 0 0 / .35); }
+    .cert-entry:hover .cert-entry-number { text-decoration: underline; }
+    .cert-entry-number:focus-visible { outline: none; }
+    .cert-entry:has(.cert-entry-number:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
     .cert-entry-name { font-family: var(--font-serif); font-size: 1.35rem; font-weight: 700; overflow-wrap: anywhere; }
     .cert-entry-action { grid-column: 2; line-height: 1.5; overflow-wrap: anywhere; }
     .cert-entry-date { grid-column: 2; font-size: .85rem; color: var(--ink-soft); }

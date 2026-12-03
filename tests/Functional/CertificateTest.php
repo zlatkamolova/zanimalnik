@@ -577,6 +577,8 @@ final class CertificateTest extends WebDatabaseTestCase
 
         $crawler = $this->client->request('GET', self::FORM);
         self::assertSame('page', $crawler->filter('#site-nav a[href="/udostoverenia"]')->attr('aria-current'));
-        self::assertSame('Бюро за удостоверения', $crawler->filter('.site-footer a[href="/udostoverenia"]')->text());
+        self::assertSame('Бюро за удостоверения', $crawler->filter('#site-nav a[href="/udostoverenia"]')->text());
+        // it is in the menu, so the footer does not repeat it
+        self::assertCount(0, $crawler->filter('.site-footer a[href="/udostoverenia"]'));
     }
 }

@@ -242,6 +242,35 @@ final class PublicPagesTest extends WebDatabaseTestCase
         self::assertCount(0, $section->filter('a[href="/registratsiya"]'));
     }
 
+    public function testTheMenuHasOneLinkForTheQuestsAndAboutIsOnlyInTheFooter(): void
+    {
+        $crawler = $this->client->request('GET', '/pateki/vzor');
+
+        self::assertSame('Куестове', $crawler->filter('#site-nav a[href="/kuesti"]')->text());
+        self::assertSame('page', $crawler->filter('#site-nav a[href="/kuesti"]')->attr('aria-current'));
+        self::assertCount(0, $crawler->filter('#site-nav a[href^="/pateki/"]'));
+        self::assertSame('Бюро за удостоверения', $crawler->filter('#site-nav a[href="/udostoverenia"]')->text());
+
+        self::assertCount(0, $crawler->filter('#site-nav a[href="/za-sajta"]'));
+        self::assertCount(1, $crawler->filter('.site-footer a[href="/za-sajta"]'));
+    }
+
+    public function testThePathsAreButtonsAboveTheFiltersOfTheQuests(): void
+    {
+        $crawler = $this->client->request('GET', '/kuesti?pateka=orakul&trudnost=2');
+
+        // every path and "all", each a link that keeps the other filters
+        $picks = $crawler->filter('.path-picks a');
+        self::assertSame(['Всички', 'Взор', 'Слово', 'Оракул', 'Кривите пътеки'], $picks->each(static fn (Crawler $pick) => trim($pick->text())));
+        self::assertSame('/kuesti?trudnost=2', $picks->first()->attr('href'));
+        self::assertSame('/kuesti?pateka=vzor&trudnost=2', $picks->eq(1)->attr('href'));
+        self::assertSame(['Оракул'], $crawler->filter('.path-picks a[aria-current="true"]')->each(static fn (Crawler $pick) => trim($pick->text())));
+
+        // the filters are only the difficulty and the tag; the chosen path travels with the form
+        self::assertSame(['trudnost', 'tag'], $crawler->filter('.filters select')->each(static fn (Crawler $select) => $select->attr('name')));
+        self::assertSame('orakul', $crawler->filter('.filters input[type="hidden"][name="pateka"]')->attr('value'));
+    }
+
     public function testEnglishDetectorActuallyCatchesEnglish(): void
     {
         // control: proves the check above is not silently passing

@@ -1,16 +1,20 @@
 <div {{ attributes.defaults({class: 'quest-browser'}) }}>
+    {# The paths, ready-made as buttons. Plain links without JavaScript; with it the Live Component changes the list in place. #}
+    <nav aria-label="Пътеки">
+        <ul class="path-picks" role="list">
+            <li><a href="{{ path('app_quests', this.query('')) }}" class="path-pick path-pick-all" {{ path == '' ? 'aria-current="true"' }}
+                   data-action="live#action:prevent" data-live-action-param="choosePath" data-live-slug-param="">Всички</a></li>
+            {% for p in this.paths %}
+                <li><a href="{{ path('app_quests', this.query(p.slug)) }}" class="path-pick" {{ p.slug == path ? 'aria-current="true"' }}
+                       data-action="live#action:prevent" data-live-action-param="choosePath" data-live-slug-param="{{ p.slug }}"><twig:PathSeal :path="p" :size="28"/> {{ p.name }}</a></li>
+            {% endfor %}
+        </ul>
+    </nav>
+
     {# Works as a plain GET form without JavaScript; with JS the Live Component updates on change. #}
     <form method="get" action="{{ path('app_quests') }}" class="filters" role="search" aria-label="Филтър на куестовете"
           data-action="submit->live#$render:prevent">
-        <div class="filter">
-            <label for="f-path">Пътека</label>
-            <select id="f-path" name="pateka" data-model="path">
-                <option value="">Всички пътеки</option>
-                {% for p in this.paths %}
-                    <option value="{{ p.slug }}" {{ p.slug == path ? 'selected' }}>{{ p.name }}</option>
-                {% endfor %}
-            </select>
-        </div>
+        {% if path != '' %}<input type="hidden" name="pateka" value="{{ path }}">{% endif %}
         <div class="filter">
             <label for="f-difficulty">Трудност</label>
             <select id="f-difficulty" name="trudnost" data-model="difficulty">
