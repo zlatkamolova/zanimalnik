@@ -74,12 +74,8 @@
 
                 <nav id="site-nav" class="site-nav" data-menu-target="nav" aria-label="Основно меню">
                     <ul>
-                        <li><a href="{{ path('app_quests') }}" {{ current_route == 'app_quests' ? 'aria-current="page"' }}>Всички куестове</a></li>
-                        {% for nav_path in nav_paths() %}
-                            <li><a href="{{ path('app_path', {slug: nav_path.slug}) }}"
-                                   {{ current_route == 'app_path' and app.request.attributes.get('slug') == nav_path.slug ? 'aria-current="page"' }}>{{ nav_path.name }}</a></li>
-                        {% endfor %}
-                        <li><a href="{{ path('app_about') }}" {{ current_route == 'app_about' ? 'aria-current="page"' }}>За сайта</a></li>
+                        {# the paths are chosen on the page of the quests itself #}
+                        <li><a href="{{ path('app_quests') }}" {{ current_route in ['app_quests', 'app_quest', 'app_path'] ? 'aria-current="page"' }}>Куестове</a></li>
                         <li><a href="{{ path('app_certificates') }}" {{ current_route starts with 'app_certificate' ? 'aria-current="page"' }}>{{ 'menu'|trans({}, 'buro') }}</a></li>
                         {% if current_user() %}
                             <li><a href="{{ path('app_journal') }}" class="nav-account" {{ current_route starts with 'app_journal' ? 'aria-current="page"' }}>Дневник</a></li>

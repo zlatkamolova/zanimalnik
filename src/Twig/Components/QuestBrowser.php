@@ -9,14 +9,15 @@ use App\Entity\Quest;
 use App\Entity\Tag;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
+use Symfony\UX\LiveComponent\Attribute\LiveArg;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Symfony\UX\LiveComponent\Metadata\UrlMapping;
 
 /**
- * Quest list with filters by path, difficulty and tag. Re-renders without a page reload;
- * the filters are mirrored in the URL (?pateka=…&trudnost=…&tag=…) so a filtered list can be shared.
- * Without JavaScript the same markup works as a normal GET form.
+ * Quest list with the paths as buttons on top and filters by difficulty and tag. Re-renders without a page reload;
+ * the choices are mirrored in the URL (?pateka=…&trudnost=…&tag=…) so a filtered list can be shared.
+ * Without JavaScript the buttons are plain links and the filters a normal GET form.
  */
 #[AsLiveComponent]
 final class QuestBrowser
@@ -69,6 +70,23 @@ final class QuestBrowser
     public function hasFilters(): bool
     {
         return '' !== $this->path || 0 !== $this->difficulty || '' !== $this->tag;
+    }
+
+    /**
+     * The address of the list with another path (or with all of them) and the same filters: what a path button links to.
+     *
+     * @return array<string, string|int>
+     */
+    public function query(string $path): array
+    {
+        return array_filter(['pateka' => $path, 'trudnost' => $this->difficulty ?: null, 'tag' => $this->tag], static fn ($value) => null !== $value && '' !== $value);
+    }
+
+    /** A path button: an empty slug is "all paths". */
+    #[LiveAction]
+    public function choosePath(#[LiveArg] string $slug = ''): void
+    {
+        $this->path = $slug;
     }
 
     #[LiveAction]

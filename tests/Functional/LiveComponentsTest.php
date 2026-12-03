@@ -43,6 +43,12 @@ final class LiveComponentsTest extends WebDatabaseTestCase
 
         $component->call('reset');
         self::assertCount(8, $this->titles($component->render()->toString()));
+
+        // the buttons of the paths
+        $component->call('choosePath', ['slug' => 'vzor']);
+        self::assertCount(3, $this->titles($component->render()->toString()));
+        $component->call('choosePath', ['slug' => '']);
+        self::assertCount(8, $this->titles($component->render()->toString()));
     }
 
     public function testQuestBrowserIgnoresUnknownValues(): void
