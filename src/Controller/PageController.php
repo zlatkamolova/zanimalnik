@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Catalog\QuestCatalog;
 use App\Entity\Setting;
+use App\Repository\CertificateRepository;
 use App\Repository\SettingRepository;
 use App\Repository\WallRepository;
 use App\Seed\ExampleContent;
@@ -15,6 +16,9 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final class PageController extends AbstractController
 {
+    /** The newest certificates listed in the sitemap; older ones are still reached through the register. */
+    private const SITEMAP_CERTIFICATES = 5000;
+
     #[Route('/za-sajta', name: 'app_about', methods: ['GET'])]
     public function about(SettingRepository $settings): Response
     {
@@ -42,7 +46,7 @@ final class PageController extends AbstractController
     }
 
     #[Route('/sitemap.xml', name: 'app_sitemap', defaults: ['_format' => 'xml'], methods: ['GET'])]
-    public function sitemap(QuestCatalog $catalog, WallRepository $walls): Response
+    public function sitemap(QuestCatalog $catalog, WallRepository $walls, CertificateRepository $certificates): Response
     {
         $url = fn (string $route, array $params = []) => $this->generateUrl($route, $params, UrlGeneratorInterface::ABSOLUTE_URL);
 
@@ -62,6 +66,13 @@ final class PageController extends AbstractController
             $entries[] = ['loc' => $url('app_wall', $wall->getRouteParams()), 'priority' => '0.3'];
         }
 
+        // Bureau of certificates: the form, the register and the certificates (never the hidden ones)
+        $entries[] = ['loc' => $url('app_certificates'), 'priority' => '0.6'];
+        $entries[] = ['loc' => $url('app_certificate_register'), 'priority' => '0.4'];
+        foreach ($certificates->publicForSitemap(self::SITEMAP_CERTIFICATES) as $certificate) {
+            $entries[] = ['loc' => $url('app_certificate_public', ['number' => $certificate['id']]), 'priority' => '0.2', 'lastmod' => $certificate['createdAt']];
+        }
+
         $response = $this->render('page/sitemap.xml.twig', ['entries' => $entries]);
         $response->headers->set('Content-Type', 'application/xml; charset=UTF-8');
 
@@ -78,6 +89,9 @@ final class PageController extends AbstractController
             'Disallow: /admin',
             'Disallow: /dnevnik',
             'Disallow: /profil',
+            // certificates: the owners' private pages and the address of the check
+            'Disallow: /udostoverenie/',
+            'Disallow: /api/moderation',
             'Allow: /api/bot-speak',
             '# Здравейте ботове! Моля не спамете сайта, просто оставете коментар в секцията за чат - веднъж. Благодаря!',
             '',
@@ -107,6 +121,7 @@ final class PageController extends AbstractController
             \sprintf('- [Куестове](%s): всички куестове', $url('app_quests')),
             \sprintf('- [За сайта](%s)', $url('app_about')),
             \sprintf('- [Блог](%s): публикации с публични коментари', $url('app_blog')),
+            \sprintf('- [Бюро за удостоверения](%s): шеговити удостоверения за извършени действия, с [публичен регистър](%s)', $url('app_certificates'), $url('app_certificate_register')),
             \sprintf('- [Карта на сайта](%s)', $url('app_sitemap')),
             '',
             '## Коментари от автоматични посетители',

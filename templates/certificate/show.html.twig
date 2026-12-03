@@ -1,0 +1,30 @@
+{# The public page of a certificate: /u/{number}. #}
+{% extends 'base.html.twig' %}
+{% trans_default_domain 'buro' %}
+
+{% set file_name = 'download.file_name'|trans({'%number%': certificate.number}) %}
+
+{% block title %}{{ 'public.title'|trans({'%number%': certificate.number}) }}{% endblock %}
+{% block description %}{{ 'public.description'|trans({'%number%': certificate.number, '%name%': certificate.name}) }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}
+    <meta property="og:image" content="{{ url('app_certificate_public_share', {number: certificate.id}) }}">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="{{ constant('App\\Certificate\\CertificateImage::SHARE_WIDTH') }}">
+    <meta property="og:image:height" content="{{ constant('App\\Certificate\\CertificateImage::SHARE_HEIGHT') }}">
+    <meta property="og:image:alt" content="{{ 'public.image_alt'|trans({'%number%': certificate.number}) }}">
+{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-4xl px-4 py-12">
+        {{ include('certificate/_sheet.html.twig', {heading_tag: 'h1'}) }}
+
+        <p class="cert-actions">
+            <a class="btn" href="{{ path('app_certificates') }}">{{ 'public.call'|trans }}</a>
+            <a class="btn btn-outline" data-turbo="false" download="{{ file_name }}.pdf" href="{{ path('app_certificate_public_pdf', {number: certificate.id}) }}">{{ 'download.pdf'|trans }}</a>
+            <a class="btn btn-outline" data-turbo="false" download="{{ file_name }}.png" href="{{ path('app_certificate_public_image', {number: certificate.id}) }}">{{ 'download.image'|trans }}</a>
+        </p>
+
+        {{ include('certificate/_objections.html.twig') }}
+    </section>
+{% endblock %}

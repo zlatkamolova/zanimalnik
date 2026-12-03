@@ -1,0 +1,88 @@
+{% extends 'base.html.twig' %}
+{% import '_form.html.twig' as f %}
+{% trans_default_domain 'buro' %}
+
+{% block title %}{{ 'title'|trans }}{% endblock %}
+{% block description %}{{ 'description'|trans }}{% endblock %}
+
+{% block body %}
+    <section class="cert-desk-page mx-auto px-4 py-12">
+        <h1 class="page-title text-center">{{ 'title'|trans }}</h1>
+        <p class="page-lead text-center">{{ 'lead'|trans }}</p>
+
+        {# the form and, on a wide screen to the right of it, the preview that follows the fields as they change
+           (assets/controllers/certificate_preview_controller.js) #}
+        <div class="cert-desk"
+             data-controller="certificate-preview"
+             data-action="input->certificate-preview#update change->certificate-preview#update"
+             data-certificate-preview-name-value="{{ 'preview.name'|trans }}"
+             data-certificate-preview-action-value="{{ 'preview.action'|trans }}"
+             data-certificate-preview-rules-value="{{ certificate_layout_rules()|json_encode }}">
+        <div class="cert-desk-form">
+        {{ form_start(form, {attr: {class: 'form-card'}}) }}
+            {{ form_errors(form) }}
+            {{ f.row(form.name, 'form.name_help'|trans) }}
+            {{ f.row(form.action, 'form.action_help'|trans) }}
+
+            {# the solemn text of the institution: every variant is shown in full, so the choice is an informed one #}
+            <fieldset class="field cert-choice">
+                <legend>{{ form.legal.vars.label|trans }}</legend>
+                <p class="field-help">{{ 'form.legal_help'|trans }}</p>
+                <div class="cert-options">
+                {% for choice in form.legal %}
+                    <label class="cert-option" for="{{ choice.vars.id }}">
+                        {{ form_widget(choice) }}
+                        <span>
+                            <strong>{{ choice.vars.label|trans }}</strong>
+                            {% if choice.vars.value != constant('App\\Certificate\\CertificateLegal::NONE') %}
+                                <span class="cert-option-text">{{ ('legal.' ~ choice.vars.value ~ '.text')|trans }}</span>
+                            {% endif %}
+                        </span>
+                    </label>
+                {% endfor %}
+                </div>
+                {{ form_errors(form.legal) }}
+            </fieldset>
+
+            <fieldset class="field cert-choice">
+                <legend>{{ form.design.vars.label|trans }}</legend>
+                <div class="cert-designs">
+                    {% for choice in form.design %}
+                        <label class="cert-option cert-swatch cert-design-{{ choice.vars.value }}" for="{{ choice.vars.id }}">
+                            {{ form_widget(choice) }}
+                            <strong>{{ choice.vars.label|trans }}</strong>
+                        </label>
+                    {% endfor %}
+                </div>
+                {{ form_errors(form.design) }}
+            </fieldset>
+
+            <fieldset class="field cert-choice">
+                <legend>{{ form.orientation.vars.label|trans }}</legend>
+                <div class="cert-designs">
+                    {% for choice in form.orientation %}
+                        <label class="cert-option cert-turn cert-turn-{{ choice.vars.value }}" for="{{ choice.vars.id }}">
+                            {{ form_widget(choice) }}
+                            <strong>{{ choice.vars.label|trans }}</strong>
+                        </label>
+                    {% endfor %}
+                </div>
+                {{ form_errors(form.orientation) }}
+            </fieldset>
+
+            <div class="field-trap" aria-hidden="true">
+                {{ form_label(form.website) }}
+                {{ form_widget(form.website) }}
+            </div>
+            <button type="submit" class="btn">{{ 'form.submit'|trans }}</button>
+        {{ form_end(form) }}
+
+        <p class="form-links">
+            <a href="{{ path('app_certificate_register') }}">{{ 'form.register_link'|trans }}</a>
+        </p>
+        </div>
+
+        {{ include('certificate/_preview.html.twig') }}
+        </div>
+    </section>
+{% endblock %}

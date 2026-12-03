@@ -80,6 +80,7 @@
                                    {{ current_route == 'app_path' and app.request.attributes.get('slug') == nav_path.slug ? 'aria-current="page"' }}>{{ nav_path.name }}</a></li>
                         {% endfor %}
                         <li><a href="{{ path('app_about') }}" {{ current_route == 'app_about' ? 'aria-current="page"' }}>За сайта</a></li>
+                        <li><a href="{{ path('app_certificates') }}" {{ current_route starts with 'app_certificate' ? 'aria-current="page"' }}>{{ 'menu'|trans({}, 'buro') }}</a></li>
                         {% if current_user() %}
                             <li><a href="{{ path('app_journal') }}" class="nav-account" {{ current_route starts with 'app_journal' ? 'aria-current="page"' }}>Дневник</a></li>
                         {% else %}
@@ -101,6 +102,7 @@
                     Занималник · куестове от реалния живот ·
                     <a href="{{ path('app_about') }}">За сайта</a> ·
                     <a href="{{ path('app_privacy') }}">Поверителност</a> ·
+                    <a href="{{ path('app_certificates') }}">{{ 'title'|trans({}, 'buro') }}</a> ·
                     {# a page with a layout of its own (templates/wall/), so Turbo must load it in full #}
                     <a href="{{ path('app_blog') }}" data-turbo="false">Блог</a>
                 </p>

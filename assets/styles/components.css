@@ -361,6 +361,130 @@
 
     .error-code { font-family: var(--font-mono); font-size: 4.5rem; font-weight: 800; color: var(--accent); line-height: 1; }
 
+    /* ---------------- Bureau of certificates ----------------
+       The certificate is a sheet of A4 paper, turned either way, and keeps those proportions whatever is written
+       on it. Everything on it is measured in millimetres of the paper: "--mm" is one of them at the present width
+       of the sheet and "--pt" a typographic point, so the sheet grows and shrinks as one piece. The places are
+       those of the PDF and the picture: App\Certificate\CertificateLayout gives them as "--sheet-*" values
+       (templates/certificate/_sheet.html.twig; the preview script changes them when the sheet is turned). */
+    .cert-sheet {
+        --mm: calc(100cqw / var(--sheet-w)); --pt: calc(100cqw / var(--sheet-w) * .3528);
+        position: relative; container-type: inline-size; width: 100%; aspect-ratio: var(--sheet-w) / var(--sheet-h); overflow: hidden;
+        margin: 1.75rem auto 0; text-align: left; line-height: 1;
+        background: var(--paper); color: var(--ink); font-family: var(--font-sans); box-shadow: var(--shadow);
+    }
+    /* an upright sheet is as tall as a lying one is wide: keep it within sight */
+    .cert-sheet-vertikalno { max-width: min(100%, 36rem); }
+    .cert-sheet > * { position: absolute; margin: 0; }
+    .cert-sheet p { margin: 0; }
+    .cert-ornament { inset: 0; width: 100%; height: 100%; }
+    /* (the frame and the ornaments: a picture from App\Certificate\CertificateOrnament, as large as the sheet) */
+    .cert-eyebrow {
+        top: calc(25.5 * var(--mm)); left: calc(25 * var(--mm));
+        font-size: calc(10 * var(--pt)); font-weight: 800; letter-spacing: calc(1.5 * var(--pt)); text-transform: uppercase; color: var(--ink-soft);
+    }
+    .cert-heading { top: calc(30 * var(--mm)); left: calc(24.5 * var(--mm)); font-family: var(--font-serif); font-size: calc(var(--sheet-heading) * var(--pt)); font-weight: 700; line-height: 1; }
+    /* the one modern element: a solid block with the number */
+    .cert-number {
+        top: calc(26 * var(--mm)); right: calc(25 * var(--mm)); height: calc(16.5 * var(--mm)); padding: 0 calc(8 * var(--mm));
+        background: var(--accent); color: var(--paper); font-size: calc(19 * var(--pt)); font-weight: 800; line-height: calc(16.5 * var(--mm)); white-space: nowrap;
+    }
+    .cert-rule { top: calc(58 * var(--mm)); left: calc(25 * var(--mm)); width: calc((var(--sheet-w) - 50) * var(--mm)); height: max(1px, calc(.3 * var(--mm))); background: var(--rule); }
+    /* the solemn text of the institution: at the bottom, right above the date and the seal; it grows upwards */
+    .cert-legal {
+        bottom: calc((var(--sheet-h) - var(--sheet-legal)) * var(--mm)); left: calc(25 * var(--mm)); width: calc(var(--sheet-text) * var(--mm));
+        font-family: var(--font-serif); font-size: calc(11 * var(--pt)); line-height: 1.15; color: var(--ink-soft);
+    }
+    .cert-legal div, .cert-value div { white-space: nowrap; }
+    .cert-legal div { line-height: 1.15; }
+    .cert-fields { top: calc(var(--sheet-fields) * var(--mm)); left: calc(25 * var(--mm)); width: calc(var(--sheet-text) * var(--mm)); }
+    .cert-label {
+        height: calc(4.5 * var(--mm)); padding-top: calc(.3 * var(--mm));
+        font-size: calc(8 * var(--pt)); font-weight: 800; letter-spacing: calc(1 * var(--pt)); text-transform: uppercase; color: var(--ink-soft);
+    }
+    .cert-value { font-family: var(--font-serif); line-height: 1.2; }
+    .cert-name { margin-bottom: calc(7 * var(--mm)) !important; font-size: calc(24 * var(--pt)); font-weight: 700; }
+    .cert-action { font-size: calc(18 * var(--pt)); }
+    /* the preview: the browser breaks the lines, and the script makes the type smaller until they fit */
+    .cert-fit { overflow: hidden; overflow-wrap: anywhere; }
+    .cert-example { opacity: .45; font-style: italic; }
+    .cert-date { top: calc(var(--sheet-date) * var(--mm)); left: calc(25 * var(--mm)); }
+    .cert-date-value { font-family: var(--font-serif); font-size: calc(17 * var(--pt)); font-weight: 700; line-height: 1.2; }
+    .cert-seal {
+        top: calc((var(--sheet-seal-y) - 13) * var(--mm)); left: calc((var(--sheet-seal-x) - 13) * var(--mm)); width: calc(26 * var(--mm)); height: calc(26 * var(--mm));
+        border: calc(1 * var(--mm)) solid currentColor; border-radius: 50%; color: var(--accent);
+    }
+    .cert-seal::before { content: ""; position: absolute; inset: calc(1.05 * var(--mm)); border: max(1px, calc(.2 * var(--mm))) solid currentColor; border-radius: 50%; }
+    .cert-seal-om { position: absolute; top: calc(6.6 * var(--mm)); left: calc(7.7 * var(--mm)); width: calc(7.8 * var(--mm)); height: calc(7.8 * var(--mm)); }
+    .cert-seal-word {
+        position: absolute; top: calc(17.7 * var(--mm)); left: calc(-1 * var(--mm)); width: calc(26 * var(--mm)); text-align: center;
+        font-size: calc(6 * var(--pt)); font-weight: 800; letter-spacing: calc(.8 * var(--pt)); text-transform: uppercase;
+    }
+    .cert-qr { top: calc(var(--sheet-qr-y) * var(--mm)); left: calc((var(--sheet-qr-x) - 5) * var(--mm)); width: calc((var(--sheet-qr) + 10) * var(--mm)); text-align: center; }
+    .cert-qr img { display: block; width: calc(var(--sheet-qr) * var(--mm)); height: auto; aspect-ratio: 1; margin: 0 auto; background: #fff; outline: 1px solid var(--rule); image-rendering: pixelated; }
+    .cert-site { margin-top: calc(2.4 * var(--mm)) !important; font-size: calc(9 * var(--pt)); font-weight: 800; }
+
+    .cert-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 1.75rem; }
+    .cert-note { margin-top: 1.25rem; color: var(--ink-soft); text-align: center; overflow-wrap: anywhere; }
+    .cert-objections { margin-top: 2.5rem; font-size: .92rem; color: var(--ink-soft); text-align: center; }
+
+    /* The designs a visitor can choose: the colours of App\Certificate\CertificateDesign, the same as in the PDF and
+       on the picture, in the light and in the dark theme alike (paper stays paper). Their frames and ornaments are
+       drawn by App\Certificate\CertificateOrnament. */
+    .cert-design-pergament { --paper: #f8f1e0; --ink: #2b2118; --ink-soft: #5a4a3a; --rule: #b89f74; --accent: #8a3b12; }
+    .cert-design-kantselaria { --paper: #fcfcfa; --ink: #14213d; --ink-soft: #4a5670; --rule: #9aa7bf; --accent: #1f3a8a; }
+    .cert-design-gramota { --paper: #f5f2e4; --ink: #1e2a22; --ink-soft: #4e5b50; --rule: #b59a45; --accent: #1f5a3a; }
+
+    /* the form: choosing the solemn text and the design */
+    .cert-choice { border: 0; padding: 0; margin: 0; min-width: 0; }
+    .cert-choice legend { padding: 0; font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); }
+    .cert-option {
+        display: flex; align-items: flex-start; gap: .65rem; min-height: 44px; padding: .65rem .8rem; cursor: pointer;
+        background-color: var(--parchment); border: 1.5px solid var(--control); border-radius: .65rem;
+    }
+    .cert-option:hover { border-color: var(--ink); }
+    .cert-option:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+    .cert-option:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 1px; }
+    .cert-option input { width: 1.2rem; height: 1.2rem; margin-top: .15rem; flex: none; accent-color: var(--accent); }
+    .cert-option-text { display: block; margin-top: .2rem; font-family: var(--font-serif); font-size: 1.02rem; font-style: italic; line-height: 1.35; color: var(--ink-soft); }
+    .cert-options { display: grid; gap: .5rem; }
+    .cert-option strong { font-size: .95rem; color: var(--ink); }
+    .cert-designs { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .5rem; }
+    .cert-swatch { align-items: center; background: var(--paper); color: var(--ink); border-color: var(--accent); border-left-width: 10px; }
+    .cert-swatch strong { color: inherit; }
+    /* the two ways to turn the sheet: a small sheet drawn after the name */
+    .cert-turn { align-items: center; }
+    .cert-turn::after { content: ""; margin-left: auto; border: 1.5px solid var(--ink-soft); background: var(--paper); }
+    .cert-turn-horizontalno::after { width: 1.9rem; height: 1.35rem; }
+    .cert-turn-vertikalno::after { width: 1.35rem; height: 1.9rem; }
+
+    /* the form and its preview: one under the other, and side by side on a wide screen,
+       where the preview stays in sight while the form is scrolled */
+    .cert-desk-page { max-width: 36rem; }
+    .cert-preview { margin-top: 2rem; }
+    .cert-preview[hidden] { display: none; }
+    .cert-preview-title { font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); }
+    .cert-preview .cert-sheet { margin: .5rem auto; }
+    /* upright, the whole sheet still fits the height of the window */
+    .cert-preview .cert-sheet-vertikalno { max-width: min(100%, max(18rem, calc((100vh - 11rem) * 210 / 297))); }
+    @media (min-width: 64rem) {
+        .cert-desk-page { max-width: 84rem; }
+        .cert-desk { display: grid; grid-template-columns: minmax(0, 30rem) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+        .cert-desk:has(.cert-preview[hidden]) { grid-template-columns: minmax(0, 36rem); justify-content: center; }
+        .cert-preview { position: sticky; top: 5.5rem; margin-top: 1.5rem; }
+    }
+
+    .cert-register { display: grid; gap: 1rem; margin-top: 1.75rem; list-style: none; padding: 0; }
+    .cert-entry {
+        display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; align-items: baseline; padding: 1rem 1.15rem;
+        background: var(--paper); border: 1px solid var(--rule); border-left: 4px solid var(--accent);
+    }
+    .cert-entry-number { font-family: var(--font-mono); font-weight: 800; color: var(--accent); text-decoration: none; }
+    .cert-entry-number:hover { text-decoration: underline; }
+    .cert-entry-name { font-family: var(--font-serif); font-size: 1.35rem; font-weight: 700; overflow-wrap: anywhere; }
+    .cert-entry-action { grid-column: 2; line-height: 1.5; overflow-wrap: anywhere; }
+    .cert-entry-date { grid-column: 2; font-size: .85rem; color: var(--ink-soft); }
+
     @media (prefers-reduced-motion: reduce) {
         .quest-card:hover, .path-tile:hover, .btn:hover { transform: none; }
     }

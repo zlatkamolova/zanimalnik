@@ -16,6 +16,10 @@ parameters:
     app.quest_pdf_dir: '%app.uploads_dir%/quests/pdf'
     app.quest_cover_dir: '%app.uploads_dir%/quests/covers'
     app.joke_image_dir: '%app.uploads_dir%/jokes'
+    # static TTF copies of the site's fonts, for the certificate PDF and picture (GD and Dompdf cannot read WOFF2)
+    app.certificate_font_dir: '%kernel.project_dir%/resources/fonts'
+    # shared secret of the certificate check (header X-Moderation-Token); empty = every request is refused
+    env(MODERATION_TOKEN): ''
     # slug of the wall that /blog opens and that /api/bot-speak writes to when no "wall" is given
     app.default_wall: 'sabirame-idei'
 

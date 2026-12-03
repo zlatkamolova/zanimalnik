@@ -1,0 +1,41 @@
+{# The public register: every certificate that is not hidden, newest first. #}
+{% extends 'base.html.twig' %}
+{% trans_default_domain 'buro' %}
+
+{% block title %}{{ 'register.title'|trans }}{% endblock %}
+{% block description %}{{ 'register.description'|trans }}{% endblock %}
+{% block canonical %}{{ url('app_certificate_register', page > 1 ? {stranitsa: page} : {}) }}{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-3xl px-4 py-12">
+        <p class="eyebrow text-center">{{ 'title'|trans }}</p>
+        <h1 class="page-title text-center">{{ 'register.title'|trans }}</h1>
+        <p class="page-lead text-center">{{ 'register.lead'|trans }}</p>
+        <p class="mt-6 text-center"><a href="{{ path('app_certificates') }}" class="btn">{{ 'register.issue'|trans }}</a></p>
+
+        {% if certificates is empty %}
+            <p class="empty-note">{{ 'register.empty'|trans }}</p>
+        {% else %}
+            <ol class="cert-register" role="list">
+                {% for certificate in certificates %}
+                    <li class="cert-entry">
+                        <a class="cert-entry-number" href="{{ path('app_certificate_public', {number: certificate.id}) }}">{{ 'sheet.number'|trans({'%number%': certificate.number}) }}</a>
+                        <span class="cert-entry-name">{{ certificate.name }}</span>
+                        <span class="cert-entry-action">{{ certificate.action }}</span>
+                        <span class="cert-entry-date">{{ certificate.createdAt|format_datetime(pattern: constant('App\\Certificate\\CertificateImage::DATE_PATTERN'), locale: 'bg') }}</span>
+                    </li>
+                {% endfor %}
+            </ol>
+
+            {% if pages > 1 %}
+                <nav class="journal-pages" aria-label="{{ 'register.pages_label'|trans }}">
+                    {% if page > 1 %}<a href="{{ path('app_certificate_register', {stranitsa: page - 1}) }}" class="btn btn-outline">{{ 'register.newer'|trans }}</a>{% endif %}
+                    <span>{{ 'register.page'|trans({'%page%': page, '%pages%': pages}) }}</span>
+                    {% if page < pages %}<a href="{{ path('app_certificate_register', {stranitsa: page + 1}) }}" class="btn btn-outline">{{ 'register.older'|trans }}</a>{% endif %}
+                </nav>
+            {% endif %}
+        {% endif %}
+
+        {{ include('certificate/_objections.html.twig') }}
+    </section>
+{% endblock %}

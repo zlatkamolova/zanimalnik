@@ -547,7 +547,7 @@ final class WallTest extends WebDatabaseTestCase
     {
         $this->client->request('GET', '/robots.txt');
         $robots = (string) $this->client->getResponse()->getContent();
-        self::assertStringStartsWith("User-agent: *\nDisallow: /admin\nDisallow: /dnevnik\nDisallow: /profil\nAllow: /api/bot-speak\n# Здравейте ботове! Моля не спамете сайта, просто оставете коментар в секцията за чат - веднъж. Благодаря!\n", $robots);
+        self::assertStringStartsWith("User-agent: *\nDisallow: /admin\nDisallow: /dnevnik\nDisallow: /profil\nDisallow: /udostoverenie/\nDisallow: /api/moderation\nAllow: /api/bot-speak\n# Здравейте ботове! Моля не спамете сайта, просто оставете коментар в секцията за чат - веднъж. Благодаря!\n", $robots);
         self::assertStringContainsString('Sitemap: http://localhost/sitemap.xml', $robots);
         self::assertSame(1, substr_count($robots, 'User-agent:'));
 

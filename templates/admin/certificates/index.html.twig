@@ -1,0 +1,101 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Удостоверения{% endblock %}
+
+{% block main %}
+    <p>
+        Удостоверенията от „Бюро за удостоверения“. Всяко е публично от момента на издаването си: на адреса си и в регистъра.
+        Проверката с езиков модел само препоръчва; нищо не се скрива само. Скрито удостоверение изчезва от публичната си страница,
+        от регистъра и от картата на сайта, а собственикът му продължава да го вижда на личния си адрес.
+    </p>
+
+    {% set filters = {
+        review: 'За преглед',
+        rejected: 'Препоръка: да се скрие',
+        unsure: 'Съмнителни',
+        pending: 'Непроверени',
+        approved: 'Без забележки',
+        hidden: 'Скрити',
+        all: 'Всички',
+    } %}
+    {% set filter_counts = {
+        review: counts.rejected + counts.unsure,
+        rejected: counts.rejected,
+        unsure: counts.unsure,
+        pending: counts.pending,
+        approved: counts.approved,
+        hidden: counts.hidden,
+        all: counts.rejected + counts.unsure + counts.pending + counts.approved + counts.hidden,
+    } %}
+    {% set colors = {pending: 'secondary', approved: 'success', rejected: 'danger', unsure: 'warning'} %}
+
+    <ul class="nav nav-pills mb-3">
+        {% for key, label in filters %}
+            <li class="nav-item">
+                <a class="nav-link {{ key == filter ? 'active' }}" {{ key == filter ? 'aria-current="page"' }}
+                   href="{{ path('admin_certificates_index', {status: key}) }}">{{ label }} ({{ filter_counts[key] }})</a>
+            </li>
+        {% endfor %}
+    </ul>
+
+    {% if certificates is empty %}
+        <p><em class="text-muted">Няма удостоверения в този списък.</em></p>
+    {% else %}
+        {% set token = csrf_token('certificate-hide') %}
+        <div class="table-responsive ea-not-prose">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col">№</th>
+                        <th scope="col">Име и действие</th>
+                        <th scope="col">Препоръка на проверката</th>
+                        <th scope="col">Издадено</th>
+                        <th scope="col">На сайта</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for certificate in certificates %}
+                        <tr>
+                            <th scope="row">
+                                <a href="{{ path('app_certificate_private', {number: certificate.id, secret: certificate.secret}) }}" target="_blank" rel="noreferrer">{{ certificate.number }}</a>
+                            </th>
+                            <td style="overflow-wrap: anywhere; min-width: 16rem">
+                                <strong>{{ certificate.name }}</strong><br>
+                                {{ certificate.action }}
+                            </td>
+                            <td style="overflow-wrap: anywhere">
+                                <twig:ea:Badge color="{{ colors[certificate.status.value] }}">{{ certificate.status.label }}</twig:ea:Badge>
+                                {% if certificate.verdictReason %}<br>{{ certificate.verdictReason }}{% endif %}
+                                {% if certificate.checkedAt %}<br><small class="text-muted">{{ certificate.checkedAt|date('d.m.Y H:i') }}</small>{% endif %}
+                            </td>
+                            <td><small>{{ certificate.createdAt|date('d.m.Y H:i') }}</small></td>
+                            <td>
+                                {% if certificate.hidden %}
+                                    <twig:ea:Badge color="danger">скрито</twig:ea:Badge>
+                                {% else %}
+                                    <twig:ea:Badge color="success">публично</twig:ea:Badge>
+                                {% endif %}
+                                <form method="post" action="{{ path('admin_certificates_hide') }}" class="d-inline">
+                                    <input type="hidden" name="_token" value="{{ token }}">
+                                    <input type="hidden" name="id" value="{{ certificate.id }}">
+                                    <input type="hidden" name="hide" value="{{ certificate.hidden ? 0 : 1 }}">
+                                    <input type="hidden" name="status" value="{{ filter }}">
+                                    <input type="hidden" name="page" value="{{ page }}">
+                                    <twig:ea:Button size="sm" variant="outline">{{ certificate.hidden ? 'Покажи' : 'Скрий' }}</twig:ea:Button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if pages > 1 %}
+            <nav aria-label="Страници">
+                {% if page > 1 %}<a href="{{ path('admin_certificates_index', {status: filter, page: page - 1}) }}">← По-нови</a>{% endif %}
+                Страница {{ page }} от {{ pages }}
+                {% if page < pages %}<a href="{{ path('admin_certificates_index', {status: filter, page: page + 1}) }}">По-стари →</a>{% endif %}
+            </nav>
+        {% endif %}
+    {% endif %}
+{% endblock %}
