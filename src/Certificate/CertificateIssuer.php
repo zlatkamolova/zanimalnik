@@ -9,11 +9,14 @@ use Psr\Clock\ClockInterface;
 /**
  * The one place where a certificate is created. The texts are taken on trust (nobody reads them
  * before the documents are handed out), so the rules here are only about what can be printed:
- * a single line of real text within the length limits.
+ * real text within the length limits. The name is a single line; the action keeps its line breaks.
  */
 final class CertificateIssuer
 {
     private const LIMITS = ['name' => Certificate::NAME_MAX, 'action' => Certificate::ACTION_MAX];
+
+    /** The field whose line breaks are kept (as "\n"); they count towards its length. */
+    private const MULTILINE = 'action';
 
     /** Control characters, and the marks that turn the direction of the text around. */
     private const FORBIDDEN = '/[\p{Cc}\x{202A}-\x{202E}\x{2066}-\x{2069}]/u';
@@ -66,12 +69,18 @@ final class CertificateIssuer
                 continue;
             }
 
-            // line breaks, tabs and runs of spaces become one space: the certificate has one line per field
-            $value = trim((string) preg_replace('/\s+/u', ' ', $value));
+            if (self::MULTILINE === $field) {
+                // the visitor's own lines are kept; inside each, tabs and runs of spaces become one space, and empty lines go
+                $lines = array_map(static fn (string $line) => trim((string) preg_replace('/\s+/u', ' ', $line)), preg_split('/\R/u', $value) ?: []);
+                $value = implode("\n", array_filter($lines, static fn (string $line) => '' !== $line));
+            } else {
+                // line breaks, tabs and runs of spaces become one space
+                $value = trim((string) preg_replace('/\s+/u', ' ', $value));
+            }
 
             if ('' === $value) {
                 $errors[$field] = ['error.required', []];
-            } elseif (preg_match(self::FORBIDDEN, $value)) {
+            } elseif (preg_match(self::FORBIDDEN, str_replace("\n", '', $value))) {
                 $errors[$field] = ['error.characters', []];
             } elseif (mb_strlen($value) > $max) {
                 $errors[$field] = ['error.too_long', ['%limit%' => $max]];

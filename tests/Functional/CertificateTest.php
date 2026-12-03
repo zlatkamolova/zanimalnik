@@ -322,6 +322,17 @@ final class CertificateTest extends WebDatabaseTestCase
         self::assertSame(trim(str_repeat('Щедро полива фикуса. ', 9)), $sheet->filter('.cert-action')->text());
     }
 
+    public function testTheLinesOfTheActionAreKept(): void
+    {
+        $certificate = $this->certificate('Мила', "Полива фикуса.\nБрои листата му.\nМълчи.");
+
+        $sheet = $this->client->request('GET', '/u/'.$certificate->getId())->filter('.cert-sheet');
+        self::assertSame(['Полива фикуса.', 'Брои листата му.', 'Мълчи.'], $sheet->filter('.cert-action div')->each(static fn (Crawler $line) => $line->text()));
+
+        $layout = static::getContainer()->get(CertificateLayout::class)->of($certificate);
+        self::assertSame(['Полива фикуса.', 'Брои листата му.', 'Мълчи.'], $layout['action_lines']['lines']);
+    }
+
     public function testTheSolemnTextStandsAtTheBottomOfTheSheet(): void
     {
         $certificate = $this->certificate('Пазителя', 'Гледа през прозореца.', legal: CertificateLegal::Word);

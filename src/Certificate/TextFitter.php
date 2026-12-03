@@ -58,11 +58,26 @@ final class TextFitter
     }
 
     /**
-     * Breaks at spaces; a word wider than the box is broken between letters.
+     * The line breaks of the text itself are kept, and each of its lines is broken further where it is too long.
      *
      * @return list<string>
      */
     private function wrap(string $text, string $font, float $size, float $width): array
+    {
+        $lines = [];
+        foreach (explode("\n", $text) as $paragraph) {
+            array_push($lines, ...$this->wrapLine($paragraph, $font, $size, $width));
+        }
+
+        return $lines;
+    }
+
+    /**
+     * Breaks at spaces; a word wider than the box is broken between letters.
+     *
+     * @return list<string>
+     */
+    private function wrapLine(string $text, string $font, float $size, float $width): array
     {
         $lines = [];
         $line = '';

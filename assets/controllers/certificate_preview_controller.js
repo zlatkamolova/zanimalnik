@@ -1,7 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 
 /* The form of the Bureau: shows the certificate as it will look while the visitor types and chooses.
-   Only a picture of what the server will make: the texts are tidied the same way (one line, trimmed) and
+   Only a picture of what the server will make: the texts are tidied the same way (trimmed; the action keeps its line breaks) and
    fitted into the same boxes on the same sheet (the rules come from App\Certificate\CertificateLayout),
    and the number is not known until the certificate is issued. */
 export default class extends Controller {
@@ -61,7 +61,10 @@ export default class extends Controller {
 
     /* An empty field shows an example, set apart as one. */
     fill(target, field, example) {
-        const text = (this.element.querySelector(`[name="${field}"]`)?.value ?? '').replace(/\s+/g, ' ').trim();
+        const lines = (this.element.querySelector(`[name="${field}"]`)?.value ?? '').split(/\r\n|[\n\r]/)
+            .map((line) => line.replace(/\s+/g, ' ').trim()).filter((line) => line !== '');
+        // only the action keeps its lines (the sheet shows them with "white-space: pre-line")
+        const text = lines.join(target === this.actionTarget ? '\n' : ' ');
         target.textContent = text || example;
         target.classList.toggle('cert-example', text === '');
     }

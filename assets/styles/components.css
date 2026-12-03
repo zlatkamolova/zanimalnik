@@ -407,6 +407,7 @@
     .cert-action { font-size: calc(18 * var(--pt)); }
     /* the preview: the browser breaks the lines, and the script makes the type smaller until they fit */
     .cert-fit { overflow: hidden; overflow-wrap: anywhere; }
+    .cert-action.cert-fit { white-space: pre-line; }
     .cert-example { opacity: .45; font-style: italic; }
     .cert-date { top: calc(var(--sheet-date) * var(--mm)); left: calc(25 * var(--mm)); }
     .cert-date-value { font-family: var(--font-serif); font-size: calc(17 * var(--pt)); font-weight: 700; line-height: 1.2; }

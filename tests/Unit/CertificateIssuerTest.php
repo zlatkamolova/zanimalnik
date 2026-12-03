@@ -20,11 +20,19 @@ final class CertificateIssuerTest extends TestCase
         return new CertificateIssuer($this->createStub(EntityManagerInterface::class), new MockClock());
     }
 
-    public function testTextsAreTrimmedAndPutOnOneLine(): void
+    public function testTextsAreTrimmedAndTheActionKeepsItsLines(): void
     {
-        $texts = $this->issuer()->clean(['name' => "  Пазителя \t на третия   етаж ", 'action' => "Гледа през прозореца.\r\n\r\nЕдна минута.\n"]);
+        $texts = $this->issuer()->clean(['name' => "  Пазителя \t на\nтретия   етаж ", 'action' => "\n Гледа  през\tпрозореца. \r\n\r\n \rЕдна минута.\n"]);
 
-        self::assertSame(['name' => 'Пазителя на третия етаж', 'action' => 'Гледа през прозореца. Една минута.'], $texts);
+        self::assertSame(['name' => 'Пазителя на третия етаж', 'action' => "Гледа през прозореца.\nЕдна минута."], $texts);
+    }
+
+    public function testLineBreaksCountTowardsTheLength(): void
+    {
+        self::assertSame(200, mb_strlen($this->issuer()->clean(['name' => 'Мила', 'action' => str_repeat('ж', 100)."\r\n".str_repeat('ж', 99)])['action']));
+
+        $this->expectException(InvalidCertificate::class);
+        $this->issuer()->clean(['name' => 'Мила', 'action' => str_repeat('ж', 100)."\n".str_repeat('ж', 100)]);
     }
 
     public function testTheLongestAllowedTextsAreAccepted(): void
@@ -70,6 +78,7 @@ final class CertificateIssuerTest extends TestCase
     {
         yield 'empty name' => ['', 'Действие.', ['name' => 'error.required']];
         yield 'only spaces' => [" \n\t ", 'Действие.', ['name' => 'error.required']];
+        yield 'only empty lines' => ['Мила', " \r\n\n ", ['action' => 'error.required']];
         yield 'both empty' => ['', '', ['name' => 'error.required', 'action' => 'error.required']];
         yield 'not a string' => [['Мила'], 'Действие.', ['name' => 'error.required']];
         yield 'missing' => [null, null, ['name' => 'error.required', 'action' => 'error.required']];
