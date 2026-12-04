@@ -1,0 +1,11 @@
+{# The visitor's own notes (App\Errand\ErrandPocket): when each was left, its errand, what has become of it. #}
+{% trans_default_domain 'zaraka' %}
+<ul class="errand-notes">
+    {% for note in notes %}
+        <li>
+            <a href="{{ path('app_errand_receipt', {number: note.id, secret: note.secret}) }}">{{ note.createdAt|format_date(pattern: 'd MMMM y', locale: 'bg', timezone: 'Europe/Sofia') }}</a>
+            <span class="errand-asked">{{ ('task.' ~ note.task)|trans }}</span>
+            <span class="errand-state">{{ ('mine.state.' ~ note.state)|trans }}</span>
+        </li>
+    {% endfor %}
+</ul>

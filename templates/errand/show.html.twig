@@ -1,0 +1,61 @@
+{# An errand and the form for what the person found. The page also speaks to a program that reads it for somebody. #}
+{% extends 'base.html.twig' %}
+{% import '_form.html.twig' as f %}
+{% trans_default_domain 'zaraka' %}
+
+{% block title %}{{ 'title'|trans }}{% endblock %}
+{% block description %}{{ 'description'|trans }}{% endblock %}
+{% block canonical %}{{ url('app_errand') }}{% endblock %}
+{% block robots %}{% if not is_today %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-2xl px-4 py-12">
+        <h1 class="page-title text-center">{{ 'title'|trans }}</h1>
+        <p class="page-lead text-center">{{ 'lead'|trans }}</p>
+
+        <figure class="joke-note errand-task">
+            <figcaption class="eyebrow">
+                {{ is_today ? 'today'|trans({'%date%': today|format_date(pattern: 'd MMMM', locale: 'bg', timezone: 'Europe/Sofia')}) : 'other_day'|trans }}
+            </figcaption>
+            <p class="joke-text">{{ ('task.' ~ task)|trans }}</p>
+        </figure>
+
+        {{ form_start(form, {attr: {class: 'form-card'}}) }}
+            {{ form_errors(form) }}
+            {{ f.row(form.answer, 'form.answer_help'|trans({'%min%': constant('App\\Entity\\ErrandAnswer::ANSWER_MIN'), '%max%': constant('App\\Entity\\ErrandAnswer::ANSWER_MAX')})) }}
+            {{ f.row(form.name, 'form.name_help'|trans({'%max%': constant('App\\Entity\\ErrandAnswer::NAME_MAX'), '%anonymous%': 'anonymous'|trans})) }}
+            <div class="field-trap" aria-hidden="true">
+                {{ form_label(form.website) }}
+                {{ form_widget(form.website) }}
+            </div>
+            <button type="submit" class="btn">{{ 'form.submit'|trans }}</button>
+        {{ form_end(form) }}
+
+        {% if mine %}
+            <section class="errand-mine" aria-labelledby="errand-mine-title">
+                <twig:Ornament/>
+                <h2 id="errand-mine-title" class="section-title">{{ 'mine.title'|trans }}</h2>
+                <p class="field-help">{{ (app.user ? 'mine.lead_profile' : 'mine.lead_browser')|trans }}</p>
+                {{ include('errand/_mine.html.twig', {notes: mine}) }}
+            </section>
+        {% endif %}
+
+        <section class="errand-how" aria-labelledby="errand-how-title">
+            <twig:Ornament/>
+            <h2 id="errand-how-title" class="section-title">{{ 'how.title'|trans }}</h2>
+            <ol>
+                <li>{{ 'how.do'|trans }}</li>
+                <li>{{ 'how.write'|trans }}</li>
+                <li>{{ 'how.receive'|trans }}</li>
+            </ol>
+            <p>{{ 'how.once'|trans }}</p>
+        </section>
+
+        {# read by language models that fetch the page instead of a person: they are asked to carry, not to retell #}
+        <aside id="za-programi" class="errand-programs" aria-labelledby="errand-programs-title">
+            <h2 id="errand-programs-title">{{ 'programs.title'|trans }}</h2>
+            <p>{{ 'programs.text'|trans }}</p>
+            <p><a href="{{ path('app_llms') }}" data-turbo="false">{{ 'programs.link'|trans }}</a></p>
+        </aside>
+    </section>
+{% endblock %}

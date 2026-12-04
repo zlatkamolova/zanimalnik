@@ -1,0 +1,87 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Заръки{% endblock %}
+
+{% block main %}
+    <p>
+        Бележките от „Заръка“. Те не са публични: всяка се дава на точно един посетител, следващия, който изпълни заръка.
+        Нова бележка не се предава на никого, докато не я одобриш; когато списъкът „За одобрение“ престане да е празен, идва имейл.
+        Обидна бележка се скрива: скритата не се предава нататък, а ако вече е предадена, изчезва от страницата на получателя си.
+        Авторът вижда на личния си адрес дали бележката му чака, предадена е или е прибрана.
+    </p>
+
+    <ul class="nav nav-pills mb-3">
+        {% for key, label in {pending: 'За одобрение', all: 'Всички', hidden: 'Скрити'} %}
+            <li class="nav-item">
+                <a class="nav-link {{ key == filter ? 'active' }}" {{ key == filter ? 'aria-current="page"' }}
+                   href="{{ path('admin_errands_index', {show: key}) }}">{{ label }} ({{ counts[key] }})</a>
+            </li>
+        {% endfor %}
+    </ul>
+
+    {% if answers is empty %}
+        <p><em class="text-muted">Няма бележки в този списък.</em></p>
+    {% else %}
+        {% set token = csrf_token('errand-hide') %}
+        <div class="table-responsive ea-not-prose">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col">№</th>
+                        <th scope="col">Заръка и бележка</th>
+                        <th scope="col">Оставена</th>
+                        <th scope="col">Предадена</th>
+                        <th scope="col">Състояние</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for answer in answers %}
+                        <tr>
+                            <th scope="row">{{ answer.id }}</th>
+                            <td style="overflow-wrap: anywhere; min-width: 18rem">
+                                <small class="text-muted">{{ ('task.' ~ answer.task)|trans({}, 'zaraka') }}</small><br>
+                                {{ answer.answer|nl2br }}<br>
+                                <strong>{{ answer.name ?? 'anonymous'|trans({}, 'zaraka') }}</strong>
+                                {% if answer.viaApi %}<twig:ea:Badge color="secondary">чрез програма</twig:ea:Badge>{% endif %}
+                            </td>
+                            <td><small>{{ answer.createdAt|date('d.m.Y H:i') }}</small></td>
+                            <td><small>{{ answer.givenAt ? answer.givenAt|date('d.m.Y H:i') : 'чака' }}</small></td>
+                            <td>
+                                {% if answer.hidden %}
+                                    <twig:ea:Badge color="danger">скрита</twig:ea:Badge>
+                                {% elseif not answer.approved %}
+                                    <twig:ea:Badge color="warning">чака одобрение</twig:ea:Badge>
+                                    <form method="post" action="{{ path('admin_errands_approve') }}" class="d-inline">
+                                        <input type="hidden" name="_token" value="{{ token }}">
+                                        <input type="hidden" name="id" value="{{ answer.id }}">
+                                        <input type="hidden" name="show" value="{{ filter }}">
+                                        <input type="hidden" name="page" value="{{ page }}">
+                                        <twig:ea:Button size="sm">Одобри</twig:ea:Button>
+                                    </form>
+                                {% else %}
+                                    <twig:ea:Badge color="success">в обращение</twig:ea:Badge>
+                                {% endif %}
+                                <form method="post" action="{{ path('admin_errands_hide') }}" class="d-inline">
+                                    <input type="hidden" name="_token" value="{{ token }}">
+                                    <input type="hidden" name="id" value="{{ answer.id }}">
+                                    <input type="hidden" name="hide" value="{{ answer.hidden ? 0 : 1 }}">
+                                    <input type="hidden" name="show" value="{{ filter }}">
+                                    <input type="hidden" name="page" value="{{ page }}">
+                                    <twig:ea:Button size="sm" variant="outline">{{ answer.hidden ? 'Покажи' : 'Скрий' }}</twig:ea:Button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if pages > 1 %}
+            <nav aria-label="Страници">
+                {% if page > 1 %}<a href="{{ path('admin_errands_index', {show: filter, page: page - 1}) }}">← По-нови</a>{% endif %}
+                Страница {{ page }} от {{ pages }}
+                {% if page < pages %}<a href="{{ path('admin_errands_index', {show: filter, page: page + 1}) }}">По-стари →</a>{% endif %}
+            </nav>
+        {% endif %}
+    {% endif %}
+{% endblock %}

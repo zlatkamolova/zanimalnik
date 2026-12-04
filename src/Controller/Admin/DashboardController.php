@@ -75,6 +75,7 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(WallCrudController::class, 'Публикации в блога', 'fa fa-newspaper');
         yield MenuItem::linkTo(WallCommentCrudController::class, 'Коментари в блога', 'fa fa-comments');
         yield MenuItem::linkToRoute('Удостоверения', 'fa fa-stamp', 'admin_certificates_index');
+        yield MenuItem::linkToRoute('Заръки', 'fa fa-envelope-open-text', 'admin_errands_index');
         yield MenuItem::linkTo(SettingCrudController::class, 'Текстове на сайта', 'fa fa-feather');
         yield MenuItem::linkToUrl('Към сайта', 'fa fa-arrow-up-right-from-square', '/')->setLinkTarget('_blank');
     }

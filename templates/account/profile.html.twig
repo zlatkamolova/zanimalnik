@@ -27,6 +27,16 @@
             <button type="submit" class="btn">Смени паролата</button>
         {{ form_end(password_form) }}
 
+        <section class="form-card" aria-labelledby="profile-errands-title">
+            <h2 id="profile-errands-title" class="form-title">{{ 'mine.title'|trans({}, 'zaraka') }}</h2>
+            {% if errand_notes %}
+                {{ include('errand/_mine.html.twig', {notes: errand_notes}) }}
+            {% else %}
+                <p>{{ 'mine.profile_empty'|trans({}, 'zaraka') }}</p>
+            {% endif %}
+            <p class="form-links"><a href="{{ path('app_errand') }}">{{ 'home.title'|trans({}, 'zaraka') }} →</a></p>
+        </section>
+
         <form method="post" action="{{ path('app_logout') }}" class="form-card" data-turbo="false">
             <h2 class="form-title">Изход</h2>
             <button type="submit" class="btn btn-outline">Излез от профила</button>
@@ -35,7 +45,7 @@
         {% if delete_form %}
             {{ form_start(delete_form, {attr: {class: 'form-card form-card-danger', 'data-turbo': 'false'}}) }}
                 <h2 class="form-title">Изтриване на профила</h2>
-                <p>Профилът, името и целият дневник с бележките се изтриват безвъзвратно.</p>
+                <p>Профилът, името и целият дневник с бележките се изтриват безвъзвратно. Бележките ти от „Заръка“ остават при хората, които са ги получили, но вече не са свързани с теб.</p>
                 {{ f.row(delete_form.current, 'За да сме сигурни, че си ти.') }}
                 <button type="submit" class="btn btn-danger">Изтрий профила и дневника</button>
             {{ form_end(delete_form) }}

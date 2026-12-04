@@ -1,0 +1,17 @@
+{% extends 'email/_layout.html.twig' %}
+
+{% block title %}Бележка чака одобрение{% endblock %}
+{% block preview %}Нова бележка в „Заръка“ чака да я прегледаш, преди да тръгне към следващия човек.{% endblock %}
+
+{% block content %}
+    <p style="margin:0 0 12px;">Здравей,</p>
+    <p style="margin:0 0 12px;">в „Заръка“ има нова бележка. Докато не я одобриш, тя няма да бъде предадена на никого.</p>
+    <p style="margin:0 0 6px;"><em>{{ ('task.' ~ answer.task)|trans({}, 'zaraka') }}</em></p>
+    <p style="margin:0 0 6px;">{{ answer.answer|nl2br }}</p>
+    <p style="margin:0;"><strong>{{ answer.name ?? 'anonymous'|trans({}, 'zaraka') }}</strong>{% if answer.viaApi %} (донесена от програма){% endif %}</p>
+{% endblock %}
+
+{% block button_url %}{{ url }}{% endblock %}
+{% block button_label %}Към бележките за одобрение{% endblock %}
+
+{% block note %}Това писмо идва само когато списъкът за одобрение е бил празен. Ако междувременно пристигнат още бележки, ще ги видиш на същата страница.{% endblock %}

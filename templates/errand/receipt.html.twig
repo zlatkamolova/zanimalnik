@@ -1,0 +1,55 @@
+{# The author's private page: the note they got in exchange, and whether their own has been read yet. #}
+{% extends 'base.html.twig' %}
+{% trans_default_domain 'zaraka' %}
+
+{% block title %}{{ 'receipt.title'|trans }}{% endblock %}
+{% block description %}{{ 'receipt.description'|trans }}{% endblock %}
+{% block canonical %}{{ url('app_errand') }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-2xl px-4 py-12">
+        <h1 class="page-title text-center">{{ gift ? 'receipt.title'|trans : 'receipt.first_title'|trans }}</h1>
+
+        {% if gift %}
+            <p class="page-lead text-center">{{ 'receipt.lead'|trans }}</p>
+            <figure class="joke-note errand-gift">
+                <p class="eyebrow">{{ 'receipt.asked'|trans }}</p>
+                <p class="errand-asked">{{ ('task.' ~ gift.task)|trans }}</p>
+                <blockquote class="joke-text">{{ gift.answer|nl2br }}</blockquote>
+                <figcaption>
+                    {{ 'receipt.from_person'|trans({'%name%': gift.name ?? 'anonymous'|trans, '%date%': gift.createdAt|format_date(pattern: 'd MMMM y', locale: 'bg', timezone: 'Europe/Sofia')}) }}
+                    {% if gift.viaApi %}{{ 'receipt.by_messenger'|trans }}{% endif %}
+                </figcaption>
+            </figure>
+        {% else %}
+            <figure class="joke-note errand-gift">
+                <p class="joke-text">{{ (answer.gift ? 'receipt.withdrawn' : 'receipt.first')|trans }}</p>
+            </figure>
+        {% endif %}
+
+        <section class="errand-mine" aria-labelledby="errand-mine-title">
+            <twig:Ornament/>
+            <h2 id="errand-mine-title" class="section-title">{{ 'receipt.yours'|trans }}</h2>
+            <p class="errand-asked">{{ ('task.' ~ answer.task)|trans }}</p>
+            <blockquote>{{ answer.answer|nl2br }}</blockquote>
+            <p class="errand-state">
+                {% if answer.hidden %}
+                    {{ 'receipt.hidden'|trans }}
+                {% elseif answer.givenAt %}
+                    {{ 'receipt.given'|trans({'%date%': answer.givenAt|format_date(pattern: 'd MMMM y', locale: 'bg', timezone: 'Europe/Sofia')}) }}
+                {% elseif not answer.approved %}
+                    {{ 'receipt.pending'|trans }}
+                {% else %}
+                    {{ 'receipt.waiting'|trans }}
+                {% endif %}
+            </p>
+            <p class="field-help">{{ (app.user ? 'receipt.keep_profile' : 'receipt.keep')|trans }}</p>
+        </section>
+
+        <p class="mt-8 flex flex-wrap justify-center gap-3">
+            <a href="{{ path('app_errand') }}" class="btn btn-outline">{{ 'receipt.again'|trans }}</a>
+            <a href="{{ path('app_quests') }}" class="btn">{{ 'receipt.quests'|trans }}</a>
+        </p>
+    </section>
+{% endblock %}

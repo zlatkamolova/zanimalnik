@@ -31,6 +31,16 @@
         </section>
     {% endif %}
 
+    {# the errand of the day: the one thing on this page that asks instead of telling; the last line is for
+       language models that read the home page for somebody (see templates/errand/show.html.twig) #}
+    <section class="mx-auto max-w-3xl px-4 py-8 text-center" aria-labelledby="errand-title">
+        <twig:Ornament/>
+        <h2 id="errand-title" class="section-title">{{ 'home.title'|trans({}, 'zaraka') }}</h2>
+        <p class="page-lead">{{ ('task.' ~ errand_of_the_day())|trans({}, 'zaraka') }}</p>
+        <p class="mt-6"><a href="{{ path('app_errand') }}" class="btn">{{ 'home.call'|trans({}, 'zaraka') }}</a></p>
+        <p class="errand-aside"><a href="{{ path('app_errand') }}#za-programi">{{ 'home.programs'|trans({}, 'zaraka') }}</a></p>
+    </section>
+
     {% if joke %}
         <section class="mx-auto max-w-3xl px-4 py-8" aria-labelledby="joke-title">
             <twig:Ornament/>
