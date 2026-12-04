@@ -151,7 +151,8 @@
     .errand-asked { color: var(--ink-soft); font-style: italic; }
     .errand-gift blockquote { margin: 1rem 0 0; }
     .errand-gift figcaption { margin-top: 1.25rem; color: var(--ink-soft); font-size: .95rem; }
-    .errand-how, .errand-mine { margin-top: 3rem; }
+    .errand-how, .errand-mine, .journal-errands { margin-top: 3rem; }
+    .journal-errands { text-align: center; }
     .errand-how ol { margin: 1.25rem 0 1rem; padding-left: 1.4rem; display: grid; gap: .6rem; list-style: decimal; }
     .errand-how p { color: var(--ink-soft); }
     .errand-mine { text-align: center; }

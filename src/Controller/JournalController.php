@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Errand\ErrandPocket;
 use App\Catalog\QuestCatalog;
 use App\Entity\JournalEntry;
 use App\Entity\User;
@@ -21,9 +22,11 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 final class JournalController extends AbstractController
 {
     private const PER_PAGE = 20;
+    /** The latest few; all of them are in the profile. */
+    private const ERRAND_NOTES = 3;
 
     #[Route('/dnevnik', name: 'app_journal', methods: ['GET'])]
-    public function index(Request $request, #[CurrentUser] User $user, JournalEntryRepository $entries): Response
+    public function index(Request $request, #[CurrentUser] User $user, JournalEntryRepository $entries, ErrandPocket $pocket): Response
     {
         $total = $entries->countFor($user);
         $pages = max(1, (int) ceil($total / self::PER_PAGE));
@@ -35,6 +38,8 @@ final class JournalController extends AbstractController
             'quest_count' => $entries->countDistinctQuests($user),
             'page' => $page,
             'pages' => $pages,
+            // the journal is where a logged-in visitor lands, so their notes of "Заръка" are found from here too
+            'errand_notes' => \array_slice($pocket->notes($request, $user), 0, self::ERRAND_NOTES),
         ]);
     }
 

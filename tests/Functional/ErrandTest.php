@@ -556,7 +556,7 @@ final class ErrandTest extends WebDatabaseTestCase
         $this->client->request('GET', (string) parse_url($this->json()['receipt'], \PHP_URL_PATH));
         self::assertSame($user->getId(), $this->answers()[1]->getUser()->getId());
 
-        foreach (['/profil', self::PAGE] as $url) {
+        foreach (['/profil', self::PAGE, '/dnevnik'] as $url) {
             $crawler = $this->client->request('GET', $url);
             self::assertCount(2, $crawler->filter('.errand-notes li'), $url);
             self::assertSame($receipt, $crawler->filter('.errand-notes a')->last()->link()->getUri(), $url);
@@ -574,10 +574,23 @@ final class ErrandTest extends WebDatabaseTestCase
         self::assertResponseIsSuccessful();
         self::assertSame($user->getId(), $this->answers()[0]->getUser()->getId());
 
+        // notes left before logging in: the browser remembers them, and they move to the profile when "Заръка" is opened
+        $this->client->restart();
+        $this->client->setServerParameter('HTTP_HOST', 'localhost');
+        $this->deliver('Бележка, оставена преди влизане в профила.', '198.51.100.90', approve: false);
+        $late = $this->createUser('late@example.com', ['ROLE_USER']);
+        $this->client->loginUser($late);
+        self::assertSelectorNotExists('.journal-errands', (string) $this->client->request('GET', '/dnevnik')->html());
+        self::assertCount(1, $this->client->request('GET', self::PAGE)->filter('.errand-notes li'));
+        self::assertSelectorTextContains('.errand-mine', 'Пазят се в профила ти.');
+        self::assertSame($late->getId(), $this->answers()[3]->getUser()->getId());
+        self::assertCount(1, $this->client->request('GET', '/dnevnik')->filter('.journal-errands .errand-notes li'));
+        self::assertSame('/profil#profile-errands-title', $this->client->getCrawler()->filter('.journal-errands .form-links a')->attr('href'));
+
         // deleting the profile leaves the notes, no longer anybody's
         $this->em->remove($this->em->getRepository(User::class)->find($user->getId()));
         $this->em->flush();
-        self::assertCount(3, $this->answers());
+        self::assertCount(4, $this->answers());
         self::assertNull($this->answers()[0]->getUser());
     }
 
