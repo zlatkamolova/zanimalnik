@@ -93,6 +93,16 @@
     .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 14px -6px rgb(0 0 0 / .45); text-decoration: none; }
     .btn:active { transform: none; }
     .btn-outline { background: transparent; color: var(--ink); }
+    /* a form that has been sent and waits for the answer (assets/submit_once.js) */
+    form[aria-busy="true"] [aria-disabled="true"] { opacity: .65; cursor: progress; pointer-events: none; transform: none; box-shadow: none; }
+    form[aria-busy="true"] .is-busy { opacity: 1; }
+    .is-busy::after {
+        content: ""; flex: none; width: 1em; height: 1em; border-radius: 50%;
+        border: 2px solid currentColor; border-right-color: transparent; animation: btn-spin .7s linear infinite;
+    }
+    @keyframes btn-spin { to { rotate: 1turn; } }
+    @media (prefers-reduced-motion: reduce) { .is-busy::after { animation-duration: 2.5s; } }
+    .turbo-progress-bar { background: var(--ink); height: 3px; }
     .btn-link {
         background: none; border: 0; color: var(--accent); font-weight: 700;
         text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: .5rem 0; min-height: 44px;
