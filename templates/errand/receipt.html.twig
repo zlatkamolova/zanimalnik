@@ -44,7 +44,7 @@
                     {{ 'receipt.waiting'|trans }}
                 {% endif %}
             </p>
-            <p class="field-help">{{ (app.user ? 'receipt.keep_profile' : 'receipt.keep')|trans }}</p>
+            <p class="field-help">{{ (app.user ? 'receipt.keep_account' : 'receipt.keep')|trans }} <a href="{{ path('app_errand_notes') }}">{{ 'mine.page_title'|trans }}</a></p>
         </section>
 
         <p class="mt-8 flex flex-wrap justify-center gap-3">

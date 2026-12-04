@@ -100,6 +100,7 @@ final class PageController extends AbstractController
             '# Здравейте ботове! Моля не спамете сайта, просто оставете коментар в секцията за чат - веднъж. Благодаря!',
             // errands: the authors' private pages
             'Disallow: /zaraka/belezhka/',
+            'Disallow: /zaraka/belezhki',
             '',
             'Sitemap: '.$sitemap,
         ];

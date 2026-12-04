@@ -14,7 +14,7 @@
             </p>
         {% endif %}
         <p class="form-links">
-            <a href="{{ path('app_quests') }}">Избери куест</a>
+            <a href="{{ path('app_errand_notes') }}">{{ 'mine.journal_link'|trans({}, 'zaraka') }}</a>
             <span aria-hidden="true">·</span>
             <a href="{{ path('app_profile') }}">Профил</a>
         </p>
@@ -59,15 +59,6 @@
                     {% if page < pages %}<a href="{{ path('app_journal', {stranitsa: page + 1}) }}" class="btn btn-outline">По-стари →</a>{% endif %}
                 </nav>
             {% endif %}
-        {% endif %}
-
-        {% if errand_notes %}
-            <section class="journal-errands" aria-labelledby="journal-errands-title">
-                <twig:Ornament/>
-                <h2 id="journal-errands-title" class="section-title">{{ 'mine.journal_title'|trans({}, 'zaraka') }}</h2>
-                {{ include('errand/_mine.html.twig', {notes: errand_notes}) }}
-                <p class="form-links"><a href="{{ path('app_profile') }}#profile-errands-title">{{ 'mine.all_in_profile'|trans({}, 'zaraka') }}</a></p>
-            </section>
         {% endif %}
     </section>
 {% endblock %}

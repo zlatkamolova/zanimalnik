@@ -1,0 +1,37 @@
+{# "Моите бележки": the visitor's own notes of "Заръка" (App\Errand\ErrandPocket), each with a link to its private page. #}
+{% extends 'base.html.twig' %}
+{% trans_default_domain 'zaraka' %}
+
+{% block title %}{{ 'mine.page_title'|trans }}{% endblock %}
+{% block canonical %}{{ url('app_errand') }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-2xl px-4 py-12">
+        <h1 class="page-title text-center">{{ 'mine.page_title'|trans }}</h1>
+        <p class="page-lead text-center">{{ (app.user ? 'mine.lead_account' : 'mine.lead_browser')|trans }}</p>
+        <p class="form-links">
+            <a href="{{ path('app_errand') }}">{{ 'home.title'|trans }}</a>
+            {% if app.user %}
+                <span aria-hidden="true">·</span>
+                <a href="{{ path('app_journal') }}">{{ 'mine.journal'|trans }}</a>
+            {% endif %}
+        </p>
+        <twig:Ornament class="my-6"/>
+
+        {% if notes is empty %}
+            <p class="empty-note">{{ 'mine.empty'|trans }}</p>
+            <p class="mt-6 text-center"><a href="{{ path('app_errand') }}" class="btn">{{ 'home.call'|trans }}</a></p>
+        {% else %}
+            {{ include('errand/_mine.html.twig', {notes: notes}) }}
+
+            {% if pages > 1 %}
+                <nav class="journal-pages" aria-label="{{ 'mine.pages'|trans }}">
+                    {% if page > 1 %}<a href="{{ path('app_errand_notes', {stranitsa: page - 1}) }}" class="btn btn-outline">← {{ 'mine.newer'|trans }}</a>{% endif %}
+                    <span>{{ 'mine.page_of'|trans({'%page%': page, '%pages%': pages}) }}</span>
+                    {% if page < pages %}<a href="{{ path('app_errand_notes', {stranitsa: page + 1}) }}" class="btn btn-outline">{{ 'mine.older'|trans }} →</a>{% endif %}
+                </nav>
+            {% endif %}
+        {% endif %}
+    </section>
+{% endblock %}

@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Where a visitor's own notes are found again, so that the secret address does not have to be written down:
- * in the profile for a logged-in author (ErrandAnswer::$user), otherwise in a cookie of this browser that holds
+ * with the account for a logged-in author (ErrandAnswer::$user), otherwise in a cookie of this browser that holds
  * the numbers and keys of the last few notes. The cookie is never set for somebody who has left no note.
  * Notes left before logging in move from the cookie to the profile the next time "Заръка" is opened.
  */
@@ -30,11 +30,12 @@ final class ErrandPocket
     }
 
     /**
-     * The visitor's own notes, newest first.
+     * The visitor's own notes, newest first: a page of all of them for a logged-in author,
+     * otherwise the few (SIZE) this browser remembers.
      *
      * @return list<ErrandAnswer>
      */
-    public function notes(Request $request, ?User $user): array
+    public function notes(Request $request, ?User $user, int $limit = self::SIZE, int $page = 1): array
     {
         $remembered = [];
         foreach ($this->read($request) as $number => $secret) {
@@ -44,7 +45,7 @@ final class ErrandPocket
             }
         }
         if (!$user) {
-            return $remembered;
+            return \array_slice($remembered, ($page - 1) * $limit, $limit);
         }
 
         // what this browser remembers from before the login becomes the profile's, unless it is somebody else's already
@@ -59,7 +60,13 @@ final class ErrandPocket
             $this->em->flush();
         }
 
-        return $this->answers->findByAuthor($user, self::SIZE);
+        return $this->answers->findByAuthor($user, $limit, ($page - 1) * $limit);
+    }
+
+    /** How many notes notes() can list for this visitor, over all pages. */
+    public function count(Request $request, ?User $user): int
+    {
+        return $user ? $this->answers->count(['user' => $user]) : \count($this->notes($request, null));
     }
 
     /**
