@@ -2,6 +2,7 @@
 
 namespace App\Command;
 
+use App\Errand\ErrandService;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -30,6 +31,10 @@ use Symfony\Component\Process\Process;
  * are set in .env.local, app:create-admin (does nothing when that admin already exists) —
  * the cPanel way to create the first admin.
  *
+ * And on every run, deploy or not: the housekeeping that has to happen on a schedule. For now one thing,
+ * the hash of the sender's address is deleted from the notes of "Заръка" older than 30 days
+ * (ErrandService::forgetOldSenders()), as the privacy text promises.
+ *
  * Every step runs as a separate `bin/console` process, so cache:clear never pulls the rug
  * from under the process that is running it.
  */
@@ -44,6 +49,7 @@ final class PostDeployCommand extends Command
         private readonly LockFactory $lockFactory,
         private readonly LoggerInterface $logger,
         private readonly Filesystem $filesystem = new Filesystem(),
+        private readonly ?ErrandService $errands = null,
     ) {
         parent::__construct();
     }
@@ -71,6 +77,7 @@ final class PostDeployCommand extends Command
         try {
             if (!is_file($this->flagPath()) && !$input->getOption('force')) {
                 $this->createAdminFromEnv();
+                $this->housekeeping();
 
                 return Command::SUCCESS; // nothing was deployed — stay silent for cron
             }
@@ -102,11 +109,22 @@ final class PostDeployCommand extends Command
             // after the migrations, so on the very first deploy the users table already exists
             if ($ok) {
                 $this->createAdminFromEnv();
+                $this->housekeeping();
             }
 
             return $ok ? Command::SUCCESS : Command::FAILURE;
         } finally {
             $lock->release();
+        }
+    }
+
+    /** Silent, and never in the way of a deploy: a failure is only logged and tried again in 5 minutes. */
+    private function housekeeping(): void
+    {
+        try {
+            $this->errands?->forgetOldSenders();
+        } catch (\Throwable $e) {
+            $this->logger->error('Housekeeping failed: {message}', ['message' => $e->getMessage()]);
         }
     }
 

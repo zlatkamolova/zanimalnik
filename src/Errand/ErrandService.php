@@ -27,7 +27,7 @@ final class ErrandService
     /** The same for /api/bot-speak: an assistant brings the answers of many people from the same few addresses. */
     public const API_PER_DAY = 60;
 
-    /** After this long the hash of the sender's address is deleted from a note. */
+    /** After this long the hash of the sender's address is deleted from a note (forgetOldSenders(), run on a schedule). */
     public const FORGET_SENDER = '-30 days';
 
     /** How many waiting notes are tried before giving up; more than one only when two people answer at the same moment. */
@@ -52,6 +52,20 @@ final class ErrandService
     public function today(): string
     {
         return ErrandCatalog::forDate($this->now());
+    }
+
+    /**
+     * Deletes the hash of the sender's address from the notes older than FORGET_SENDER.
+     * Run by the cron job of the site (App\Command\PostDeployCommand, every 5 minutes), so it holds
+     * whether or not anybody leaves a new note.
+     *
+     * @return int how many notes were cleaned
+     */
+    public function forgetOldSenders(): int
+    {
+        $now = \DateTimeImmutable::createFromInterface($this->clock->now())->setTimezone(new \DateTimeZone(date_default_timezone_get()));
+
+        return $this->answers->forgetSenders($now->modify(self::FORGET_SENDER));
     }
 
     public function text(string $task): string
@@ -82,7 +96,6 @@ final class ErrandService
         $now = \DateTimeImmutable::createFromInterface($this->clock->now())->setTimezone(new \DateTimeZone(date_default_timezone_get()));
         $ipHash = $this->senders->ipHash($ip);
         $this->checkLimit($ipHash, $via, $now);
-        $this->answers->forgetSenders($now->modify(self::FORGET_SENDER));
 
         $answer = $this->em->wrapInTransaction(function () use ($task, $values, $via, $ipHash, $user, $now): ErrandAnswer {
             $answer = new ErrandAnswer($task, $values['answer'], $values['name'], $via, $ipHash, $now);

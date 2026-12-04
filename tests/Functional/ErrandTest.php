@@ -2,6 +2,7 @@
 
 namespace App\Tests\Functional;
 
+use App\Command\PostDeployCommand;
 use App\Entity\ErrandAnswer;
 use App\Entity\User;
 use App\Errand\ErrandCatalog;
@@ -10,7 +11,10 @@ use App\Tests\Support\WebDatabaseTestCase;
 use App\Errand\ErrandPocket;
 use App\Wall\FormStamp;
 use App\Wall\WallCommentService;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * "Заръка": the errand of the day, the answer through the form and through /api/bot-speak, and the exchange:
@@ -641,12 +645,19 @@ final class ErrandTest extends WebDatabaseTestCase
         $this->em->persist($recent);
         $this->em->flush();
 
-        // there is no scheduled job on the hosting: the next note that arrives does the cleaning
-        $this->deliver('Нова бележка, която идва днес.', '198.51.100.1');
+        // the cron job of the site (app:post-deploy, every 5 minutes) does the cleaning, whether or not a new note arrives
+        $command = static::getContainer()->get(PostDeployCommand::class);
+        $command->setApplication(new Application(static::getContainer()->get('kernel')));
+        (new Filesystem())->remove($command->flagPath());
+        $tester = new CommandTester($command);
+        $tester->execute([], ['interactive' => false]);
+        self::assertSame('', trim($tester->getDisplay()), 'cron mails any output: there must be none');
 
-        [$old, $recent, $new] = $this->answers();
+        [$old, $recent] = $this->answers();
         self::assertNull($old->getIpHash());
         self::assertSame(str_repeat('b', 64), $recent->getIpHash());
-        self::assertNotNull($new->getIpHash());
+
+        // nothing left to do the second time
+        self::assertSame(0, static::getContainer()->get(ErrandService::class)->forgetOldSenders());
     }
 }

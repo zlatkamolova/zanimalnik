@@ -68,9 +68,9 @@ class ErrandAnswerRepository extends ServiceEntityRepository
     }
 
     /** Forgets who sent the notes left before $before: the hash is only needed for the daily limit and the exchange. */
-    public function forgetSenders(\DateTimeImmutable $before): void
+    public function forgetSenders(\DateTimeImmutable $before): int
     {
-        $this->getEntityManager()->getConnection()->executeStatement(
+        return (int) $this->getEntityManager()->getConnection()->executeStatement(
             'UPDATE errand_answers SET ip_hash = NULL WHERE ip_hash IS NOT NULL AND created_at < :before',
             ['before' => $before->format('Y-m-d H:i:s')],
         );
