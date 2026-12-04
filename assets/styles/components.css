@@ -167,6 +167,27 @@
     .errand-mine { text-align: center; }
     .errand-mine blockquote { margin: .75rem auto; max-width: 34rem; font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.5; }
     .errand-state { font-weight: 700; }
+    /* ---------------- personal pages: one head, the same sections everywhere (templates/account/_header.html.twig) ---------------- */
+    .account-head { margin-bottom: 2rem; }
+    .account-tabs { margin-top: 1.5rem; border-bottom: 1px solid var(--rule); }
+    .account-tabs ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .25rem; margin: 0; padding: 0; list-style: none; }
+    .account-tabs a {
+        display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; margin-bottom: -1px;
+        border-bottom: 3px solid transparent; color: var(--ink-soft); font-weight: 700; text-decoration: none;
+    }
+    .account-tabs a:hover { color: var(--ink); }
+    .account-tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+    /* four sections in one row on a phone too */
+    @media (max-width: 480px) {
+        .account-tabs ul { flex-wrap: nowrap; justify-content: space-between; gap: 0; overflow-x: auto; }
+        .account-tabs a { padding: 0 .25rem; font-size: min(.9rem, 3.6vw); white-space: nowrap; }
+    }
+    .account-forms { max-width: 28rem; margin-inline: auto; }
+    .account-list { margin: 0; padding: 0; list-style: none; display: grid; gap: .9rem; }
+    .account-list li { display: grid; gap: .15rem; padding-bottom: .9rem; border-bottom: 1px dashed var(--rule); overflow-wrap: anywhere; }
+    .account-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+    .account-list-state { font-size: .92rem; font-weight: 700; }
+
     .errand-notes { margin-top: 1rem; padding: 0; list-style: none; display: grid; gap: .9rem; text-align: left; }
     .errand-notes li { display: grid; gap: .15rem; padding-bottom: .9rem; border-bottom: 1px dashed var(--rule); }
     .errand-notes li:last-child { border-bottom: 0; padding-bottom: 0; }

@@ -7,17 +7,20 @@
 {% block robots %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block body %}
-    <section class="mx-auto max-w-2xl px-4 py-12">
-        <h1 class="page-title text-center">{{ 'mine.page_title'|trans }}</h1>
-        <p class="page-lead text-center">{{ (app.user ? 'mine.lead_account' : 'mine.lead_browser')|trans }}</p>
-        <p class="form-links">
-            <a href="{{ path('app_errand') }}">{{ 'home.title'|trans }}</a>
-            {% if app.user %}
-                <span aria-hidden="true">·</span>
-                <a href="{{ path('app_journal') }}">{{ 'mine.journal'|trans }}</a>
-            {% endif %}
-        </p>
-        <twig:Ornament class="my-6"/>
+    <section class="mx-auto max-w-3xl px-4 py-12">
+        {% if app.user %}
+            {{ include('account/_header.html.twig', {
+                current: 'notes',
+                title: 'mine.page_title'|trans,
+                lead: total ? 'mine.count'|trans({'%count%': total}) : null,
+            }) }}
+        {% else %}
+            {# without an account there are no other sections: only what this browser remembers #}
+            <h1 class="page-title text-center">{{ 'mine.page_title'|trans }}</h1>
+            <p class="page-lead text-center">{{ 'mine.lead_browser'|trans }}</p>
+            <p class="form-links"><a href="{{ path('app_errand') }}">{{ 'home.title'|trans }}</a></p>
+            <twig:Ornament class="my-6"/>
+        {% endif %}
 
         {% if notes is empty %}
             <p class="empty-note">{{ 'mine.empty'|trans }}</p>

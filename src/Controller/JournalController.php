@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Repository\CertificateRepository;
 use App\Catalog\QuestCatalog;
 use App\Entity\JournalEntry;
 use App\Entity\User;
@@ -39,6 +40,22 @@ final class JournalController extends AbstractController
     }
 
     /** The form itself is on the quest page. */
+    /** "Удостоверения": the certificates of the Bureau that this visitor issued while logged in. */
+    #[Route('/dnevnik/udostoverenia', name: 'app_journal_certificates', methods: ['GET'])]
+    public function certificates(Request $request, #[CurrentUser] User $user, CertificateRepository $certificates): Response
+    {
+        $total = $certificates->count(['user' => $user]);
+        $pages = max(1, (int) ceil($total / self::PER_PAGE));
+        $page = min(max(1, $request->query->getInt('stranitsa', 1)), $pages);
+
+        return $this->render('journal/certificates.html.twig', [
+            'certificates' => $certificates->findByOwner($user, $page, self::PER_PAGE),
+            'total' => $total,
+            'page' => $page,
+            'pages' => $pages,
+        ]);
+    }
+
     #[Route('/dnevnik/zapis/{slug}', name: 'app_journal_add', requirements: ['slug' => '[a-z0-9-]+'], methods: ['POST'])]
     public function add(string $slug, Request $request, #[CurrentUser] User $user, QuestCatalog $catalog, EntityManagerInterface $em): Response
     {

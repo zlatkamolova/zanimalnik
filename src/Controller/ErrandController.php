@@ -56,11 +56,13 @@ final class ErrandController extends AbstractController
         $author = $this->author();
         // first: this is also what moves the notes left before the login to the account
         $notes = $this->pocket->notes($request, $author, self::NOTES_PER_PAGE, 1);
-        $pages = max(1, (int) ceil($this->pocket->count($request, $author) / self::NOTES_PER_PAGE));
+        $total = $this->pocket->count($request, $author);
+        $pages = max(1, (int) ceil($total / self::NOTES_PER_PAGE));
         $page = min(max(1, $request->query->getInt('stranitsa', 1)), $pages);
 
         $response = $this->render('errand/notes.html.twig', [
             'notes' => 1 === $page ? $notes : $this->pocket->notes($request, $author, self::NOTES_PER_PAGE, $page),
+            'total' => $total,
             'page' => $page,
             'pages' => $pages,
         ]);

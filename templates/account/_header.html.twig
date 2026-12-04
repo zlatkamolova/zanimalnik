@@ -1,0 +1,23 @@
+{#
+  The head of every personal page of a logged-in visitor: whose it is, the title, one line of numbers and the same
+  four sections in the same order ("Дневник" in the main menu opens the first one).
+  Usage: {{ include('account/_header.html.twig', {current: 'journal', title: '…', lead: '…'}) }}
+#}
+{% set sections = {
+    journal: {label: 'Дневник', url: path('app_journal')},
+    notes: {label: 'Бележки', url: path('app_errand_notes')},
+    certificates: {label: 'Удостоверения', url: path('app_journal_certificates')},
+    profile: {label: 'Профил', url: path('app_profile')},
+} %}
+<header class="account-head">
+    <p class="eyebrow text-center">{{ app.user.displayName ?: app.user.email }}</p>
+    <h1 class="page-title text-center">{{ title }}</h1>
+    {% if lead|default %}<p class="page-lead text-center">{{ lead }}</p>{% endif %}
+    <nav class="account-tabs" aria-label="Моите страници">
+        <ul>
+            {% for key, section in sections %}
+                <li><a href="{{ section.url }}" {{ key == current ? 'aria-current="page"' }}>{{ section.label }}</a></li>
+            {% endfor %}
+        </ul>
+    </nav>
+</header>

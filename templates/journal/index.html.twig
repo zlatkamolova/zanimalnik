@@ -6,20 +6,12 @@
 
 {% block body %}
     <section class="mx-auto max-w-3xl px-4 py-12">
-        <p class="eyebrow text-center">{{ app.user.displayName ?: app.user.email }}</p>
-        <h1 class="page-title text-center">Моят дневник</h1>
-        {% if total %}
-            <p class="page-lead text-center">
-                {{ total }} {{ total == 1 ? 'запис' : 'записа' }} · {{ quest_count }} {{ quest_count == 1 ? 'различен куест' : 'различни куеста' }}
-            </p>
-        {% endif %}
-        <p class="form-links">
-            <a href="{{ path('app_errand_notes') }}">{{ 'mine.journal_link'|trans({}, 'zaraka') }}</a>
-            <span aria-hidden="true">·</span>
-            <a href="{{ path('app_profile') }}">Профил</a>
-        </p>
+        {{ include('account/_header.html.twig', {
+            current: 'journal',
+            title: 'Моят дневник',
+            lead: total ? total ~ (total == 1 ? ' запис' : ' записа') ~ ' · ' ~ quest_count ~ (quest_count == 1 ? ' различен куест' : ' различни куеста') : null,
+        }) }}
         {{ f.flashes() }}
-        <twig:Ornament class="my-6"/>
 
         {% if entries is empty %}
             <p class="empty-note">Дневникът още е празен. Изпълни куест и го запиши от неговата страница — заедно с бележка как е минало.</p>

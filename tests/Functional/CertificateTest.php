@@ -127,6 +127,56 @@ final class CertificateTest extends WebDatabaseTestCase
         }
     }
 
+    public function testALoggedInOwnerFindsTheCertificatesAmongThePersonalPages(): void
+    {
+        $this->client->request('GET', '/dnevnik/udostoverenia');
+        self::assertResponseRedirects('/vhod');
+
+        $user = $this->createUser('mila@example.com', ['ROLE_USER']);
+        $this->client->loginUser($user);
+
+        // the same head and the same four sections on every personal page; "Дневник" stays lit in the main menu
+        foreach (['/dnevnik' => 'Дневник', '/zaraka/belezhki' => 'Бележки', '/dnevnik/udostoverenia' => 'Удостоверения', '/profil' => 'Профил'] as $url => $section) {
+            $crawler = $this->client->request('GET', $url);
+            self::assertResponseIsSuccessful($url);
+            self::assertSame(['Дневник', 'Бележки', 'Удостоверения', 'Профил'], $crawler->filter('.account-tabs a')->each(static fn ($a) => $a->text()), $url);
+            self::assertSame($section, $crawler->filter('.account-tabs a[aria-current="page"]')->text(), $url);
+            self::assertSame('Дневник', $crawler->filter('#site-nav a[aria-current="page"]')->text(), $url);
+            self::assertSelectorTextContains('.account-head .eyebrow', 'mila@example.com', $url);
+        }
+        $this->client->request('GET', '/dnevnik/udostoverenia');
+        self::assertSelectorTextContains('.empty-note', 'Още нямаш удостоверения.');
+
+        // issued while logged in: kept with the account
+        $this->submit(['certificate[name]' => 'Мила', 'certificate[action]' => 'Гледа през прозореца една минута.']);
+        self::assertResponseStatusCodeSame(303);
+        $private = (string) $this->client->getResponse()->headers->get('Location');
+        $crawler = $this->client->request('GET', '/dnevnik/udostoverenia');
+        self::assertSelectorTextSame('h1', 'Моите удостоверения');
+        self::assertSelectorTextContains('.page-lead', '1 удостоверение');
+        self::assertCount(1, $crawler->filter('.account-list li'));
+        self::assertSame($private, $crawler->filter('.account-list a')->attr('href'));
+        self::assertSelectorTextContains('.account-list', 'Гледа през прозореца една минута.');
+        self::assertSelectorTextContains('.account-list', 'в публичния регистър');
+
+        // issued without an account: becomes theirs when they open the owner's page logged in, but nobody else's after that
+        $loose = static::getContainer()->get(\App\Certificate\CertificateIssuer::class)->issue('Иво', 'Изпи чаша вода бавно.');
+        self::assertNull($loose->getUser());
+        $this->client->request('GET', '/udostoverenie/'.$loose->getId().'/'.$loose->getSecret());
+        self::assertCount(2, $this->client->request('GET', '/dnevnik/udostoverenia')->filter('.account-list li'));
+        $this->client->loginUser($this->createUser('other@example.com', ['ROLE_USER']));
+        $this->client->request('GET', '/udostoverenie/'.$loose->getId().'/'.$loose->getSecret());
+        self::assertResponseIsSuccessful();
+        self::assertCount(0, $this->client->request('GET', '/dnevnik/udostoverenia')->filter('.account-list li'));
+
+        // deleting the account leaves the certificates in the register, no longer anybody's
+        $this->em->clear();
+        $this->em->remove($this->em->getRepository(\App\Entity\User::class)->find($user->getId()));
+        $this->em->flush();
+        $this->em->clear();
+        self::assertNull($this->em->getRepository(\App\Entity\Certificate::class)->find($loose->getId())->getUser());
+    }
+
     public function testWrongTextsAreShownNextToTheirFields(): void
     {
         $crawler = $this->submit(['certificate[name]' => '   ', 'certificate[action]' => str_repeat('а', 201)]);

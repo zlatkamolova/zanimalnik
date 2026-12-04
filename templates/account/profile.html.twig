@@ -5,14 +5,11 @@
 {% block robots %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block body %}
-    <section class="mx-auto max-w-md px-4 py-12">
-        <h1 class="page-title text-center">Профил</h1>
-        <p class="page-lead text-center">{{ app.user.email }}</p>
+    <section class="mx-auto max-w-3xl px-4 py-12">
+        {{ include('account/_header.html.twig', {current: 'profile', title: 'Профил', lead: app.user.displayName ? app.user.email : null}) }}
         {{ f.flashes() }}
 
-        <p class="form-links">
-            <a href="{{ path('app_journal') }}">← Към дневника</a>
-        </p>
+        <div class="account-forms">
 
         {{ form_start(name_form, {attr: {class: 'form-card'}}) }}
             <h2 class="form-title">Име</h2>
@@ -35,10 +32,11 @@
         {% if delete_form %}
             {{ form_start(delete_form, {attr: {class: 'form-card form-card-danger', 'data-turbo': 'false'}}) }}
                 <h2 class="form-title">Изтриване на профила</h2>
-                <p>Профилът, името и целият дневник с бележките се изтриват безвъзвратно. Бележките ти от „Заръка“ остават при хората, които са ги получили, но вече не са свързани с теб.</p>
+                <p>Профилът, името и целият дневник с бележките се изтриват безвъзвратно. Бележките ти от „Заръка“ остават при хората, които са ги получили, а удостоверенията ти остават в регистъра на Бюрото, но вече не са свързани с теб.</p>
                 {{ f.row(delete_form.current, 'За да сме сигурни, че си ти.') }}
                 <button type="submit" class="btn btn-danger">Изтрий профила и дневника</button>
             {{ form_end(delete_form) }}
         {% endif %}
+        </div>
     </section>
 {% endblock %}
