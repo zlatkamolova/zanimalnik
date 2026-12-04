@@ -157,6 +157,10 @@
     .errand-mine { text-align: center; }
     .errand-mine blockquote { margin: .75rem auto; max-width: 34rem; font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.5; }
     .errand-state { font-weight: 700; }
+    .errand-notes { margin-top: 1rem; padding: 0; list-style: none; display: grid; gap: .9rem; text-align: left; }
+    .errand-notes li { display: grid; gap: .15rem; padding-bottom: .9rem; border-bottom: 1px dashed var(--rule); }
+    .errand-notes li:last-child { border-bottom: 0; padding-bottom: 0; }
+    .errand-notes .errand-asked, .errand-notes .errand-state { font-size: .92rem; }
     .errand-programs {
         margin-top: 3rem; padding: 1rem 1.25rem; border: 1px dashed var(--rule); border-radius: .7rem;
         font-family: var(--font-mono); font-size: .88rem; line-height: 1.6; color: var(--ink-soft);

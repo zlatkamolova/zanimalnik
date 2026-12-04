@@ -3,12 +3,15 @@
 namespace App\Controller;
 
 use App\Entity\ErrandAnswer;
+use App\Entity\User;
 use App\Errand\ErrandCatalog;
+use App\Errand\ErrandPocket;
 use App\Errand\ErrandRefused;
 use App\Errand\ErrandService;
 use App\Form\ErrandAnswerType;
 use App\Repository\ErrandAnswerRepository;
 use App\Wall\FormStamp;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,6 +30,7 @@ final class ErrandController extends AbstractController
 {
     public function __construct(
         private readonly ErrandService $errands,
+        private readonly ErrandPocket $pocket,
         private readonly TranslatorInterface $translator,
     ) {
     }
@@ -49,9 +53,13 @@ final class ErrandController extends AbstractController
         return $this->errand($task, $request, $stamp);
     }
 
-    /** The author's page: the note they got and whether their own has been read. Opens only with the secret key. */
+    /**
+     * The author's page: the note they got and whether their own has been read. Opens only with the secret key.
+     * Whoever opens it has the key, so the note is remembered for them (ErrandPocket): this is how a note brought
+     * by a program reaches its person's profile or browser.
+     */
     #[Route('/zaraka/belezhka/{number}/{secret}', name: 'app_errand_receipt', requirements: ['number' => '\d+', 'secret' => '[^/]+'], methods: ['GET'])]
-    public function receipt(string $number, string $secret, ErrandAnswerRepository $answers): Response
+    public function receipt(string $number, string $secret, Request $request, ErrandAnswerRepository $answers, EntityManagerInterface $em): Response
     {
         $answer = $answers->findByNumber($number);
         if (!$answer || !hash_equals($answer->getSecret(), $secret)) {
@@ -63,6 +71,9 @@ final class ErrandController extends AbstractController
         $response->headers->set('Cache-Control', 'private, no-store');
         $response->headers->set('Referrer-Policy', 'no-referrer');
         $response->headers->set('X-Robots-Tag', 'noindex');
+        if ($this->pocket->keep($answer, $request, $response, $this->author())) {
+            $em->flush();
+        }
 
         return $response;
     }
@@ -90,9 +101,11 @@ final class ErrandController extends AbstractController
                 $response->headers->set('Retry-After', (string) (FormStamp::MIN_SECONDS - $age));
             } else {
                 try {
-                    $answer = $this->errands->deliver($task, ['answer' => $form->get('answer')->getData(), 'name' => $form->get('name')->getData()], ErrandAnswer::VIA_FORM, $request->getClientIp());
+                    $answer = $this->errands->deliver($task, ['answer' => $form->get('answer')->getData(), 'name' => $form->get('name')->getData()], ErrandAnswer::VIA_FORM, $request->getClientIp(), $this->author());
+                    $receipt = $this->redirectToRoute('app_errand_receipt', ['number' => $answer->getId(), 'secret' => $answer->getSecret()], Response::HTTP_SEE_OTHER);
+                    $this->pocket->keep($answer, $request, $receipt, $this->author());
 
-                    return $this->redirectToRoute('app_errand_receipt', ['number' => $answer->getId(), 'secret' => $answer->getSecret()], Response::HTTP_SEE_OTHER);
+                    return $receipt;
                 } catch (ErrandRefused $e) {
                     foreach ($e->fields as $field => $message) {
                         $form->get($field)->addError(new FormError($message));
@@ -108,12 +121,26 @@ final class ErrandController extends AbstractController
             }
         }
 
+        $mine = $this->pocket->notes($request, $this->author());
+        if ($mine) {
+            // the list holds the keys of this visitor's notes
+            $response->headers->set('Cache-Control', 'private, no-store');
+        }
+
         return $this->render('errand/show.html.twig', [
             'form' => $form,
+            'mine' => $mine,
             'task' => $task,
             'is_today' => $task === $this->errands->today(),
             'today' => $now,
         ], $response);
+    }
+
+    private function author(): ?User
+    {
+        $user = $this->getUser();
+
+        return $user instanceof User ? $user : null;
     }
 
     private function text(string $key): string

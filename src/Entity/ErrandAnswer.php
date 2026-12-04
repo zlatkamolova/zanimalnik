@@ -11,8 +11,9 @@ use Doctrine\ORM\Mapping as ORM;
  *
  * It is never published. It is handed to exactly one other person, the next one who does an errand
  * ($givenAt marks the moment), and in exchange its author gets the note of somebody before them ($gift).
- * The author keeps a private page (id + secret key). The administrator can hide a note: a hidden one is
- * not handed on, and one already handed on disappears from the page of the person who got it.
+ * The author keeps a private page (id + secret key); for a logged-in author it is also listed in the profile.
+ * A note is handed on only after the administrator has approved it. The administrator can also hide a note:
+ * a hidden one is not handed on, and one already handed on disappears from the page of the person who got it.
  */
 #[ORM\Entity(repositoryClass: ErrandAnswerRepository::class)]
 #[ORM\Table(name: 'errand_answers')]
@@ -51,9 +52,21 @@ class ErrandAnswer
     #[ORM\Column(length: 10)]
     private string $via;
 
-    /** The sender as a hash (App\Wall\WallCommentService::ipHash): for the daily limit and so that nobody gets their own note back. */
-    #[ORM\Column(length: 64, options: ['fixed' => true])]
-    private string $ipHash;
+    /**
+     * The sender as a hash (App\Wall\WallCommentService::ipHash): for the daily limit and so that nobody gets
+     * their own note back. Forgotten (null) after ErrandService::FORGET_SENDER; null also for the site's own notes.
+     */
+    #[ORM\Column(length: 64, nullable: true, options: ['fixed' => true])]
+    private ?string $ipHash;
+
+    /** The author, when they were logged in: the note is then listed in their profile. */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'user_id', nullable: true, onDelete: 'SET NULL')]
+    private ?User $user = null;
+
+    /** Read and let through by the administrator; only then can the note be handed on. */
+    #[ORM\Column]
+    private bool $isApproved = false;
 
     #[ORM\Column]
     private bool $isHidden = false;
@@ -70,7 +83,7 @@ class ErrandAnswer
     #[ORM\JoinColumn(name: 'gift_id', nullable: true, onDelete: 'SET NULL')]
     private ?self $gift = null;
 
-    public function __construct(string $task, string $answer, ?string $name, string $via, string $ipHash, \DateTimeImmutable $createdAt)
+    public function __construct(string $task, string $answer, ?string $name, string $via, ?string $ipHash, \DateTimeImmutable $createdAt)
     {
         $this->task = $task;
         $this->answer = $answer;
@@ -116,9 +129,30 @@ class ErrandAnswer
         return self::VIA_API === $this->via;
     }
 
-    public function getIpHash(): string
+    public function getIpHash(): ?string
     {
         return $this->ipHash;
+    }
+
+    public function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    public function setUser(?User $user): void
+    {
+        $this->user = $user;
+    }
+
+    public function isApproved(): bool
+    {
+        return $this->isApproved;
+    }
+
+    /** Only the administrator approves notes. */
+    public function setIsApproved(bool $isApproved): void
+    {
+        $this->isApproved = $isApproved;
     }
 
     public function isHidden(): bool
@@ -150,6 +184,17 @@ class ErrandAnswer
     public function setGift(?self $gift): void
     {
         $this->gift = $gift;
+    }
+
+    /** What has become of the note, as its author is told: hidden, pending (not approved yet), waiting or given. */
+    public function getState(): string
+    {
+        return match (true) {
+            $this->isHidden => 'hidden',
+            null !== $this->givenAt => 'given',
+            !$this->isApproved => 'pending',
+            default => 'waiting',
+        };
     }
 
     /** The note to show to the author: the gift, unless the administrator has hidden it since. */

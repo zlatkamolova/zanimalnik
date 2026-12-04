@@ -5,12 +5,13 @@
 {% block main %}
     <p>
         Бележките от „Заръка“. Те не са публични: всяка се дава на точно един посетител, следващия, който изпълни заръка.
-        Тук се виждат всички, за да можеш да скриеш обидна бележка. Скритата не се предава нататък, а ако вече е предадена,
-        изчезва от страницата на получателя си. Авторът ѝ вижда на личния си адрес, че е прибрана.
+        Нова бележка не се предава на никого, докато не я одобриш; когато списъкът „За одобрение“ престане да е празен, идва имейл.
+        Обидна бележка се скрива: скритата не се предава нататък, а ако вече е предадена, изчезва от страницата на получателя си.
+        Авторът вижда на личния си адрес дали бележката му чака, предадена е или е прибрана.
     </p>
 
     <ul class="nav nav-pills mb-3">
-        {% for key, label in {all: 'Всички', hidden: 'Скрити'} %}
+        {% for key, label in {pending: 'За одобрение', all: 'Всички', hidden: 'Скрити'} %}
             <li class="nav-item">
                 <a class="nav-link {{ key == filter ? 'active' }}" {{ key == filter ? 'aria-current="page"' }}
                    href="{{ path('admin_errands_index', {show: key}) }}">{{ label }} ({{ counts[key] }})</a>
@@ -48,6 +49,15 @@
                             <td>
                                 {% if answer.hidden %}
                                     <twig:ea:Badge color="danger">скрита</twig:ea:Badge>
+                                {% elseif not answer.approved %}
+                                    <twig:ea:Badge color="warning">чака одобрение</twig:ea:Badge>
+                                    <form method="post" action="{{ path('admin_errands_approve') }}" class="d-inline">
+                                        <input type="hidden" name="_token" value="{{ token }}">
+                                        <input type="hidden" name="id" value="{{ answer.id }}">
+                                        <input type="hidden" name="show" value="{{ filter }}">
+                                        <input type="hidden" name="page" value="{{ page }}">
+                                        <twig:ea:Button size="sm">Одобри</twig:ea:Button>
+                                    </form>
                                 {% else %}
                                     <twig:ea:Badge color="success">в обращение</twig:ea:Badge>
                                 {% endif %}

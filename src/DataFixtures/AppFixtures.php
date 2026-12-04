@@ -36,8 +36,10 @@ final class AppFixtures extends Fixture
         $now = new \DateTimeImmutable();
         foreach (self::WAITING_NOTES as $i => [$answer, $daysAgo]) {
             $then = $now->modify('-'.$daysAgo.' days');
-            // a sender that is nobody's address, so every visitor may receive these
-            $manager->persist(new ErrandAnswer(ErrandCatalog::forDate($then), $answer, 'Примерен човек', ErrandAnswer::VIA_FORM, hash('sha256', 'example-'.$i), $then));
+            // approved and from no address, so every visitor may receive these
+            $note = new ErrandAnswer(ErrandCatalog::forDate($then), $answer, 'Примерен човек', ErrandAnswer::VIA_FORM, null, $then);
+            $note->setIsApproved(true);
+            $manager->persist($note);
         }
         $manager->flush();
     }

@@ -38,11 +38,13 @@
                     {{ 'receipt.hidden'|trans }}
                 {% elseif answer.givenAt %}
                     {{ 'receipt.given'|trans({'%date%': answer.givenAt|format_date(pattern: 'd MMMM y', locale: 'bg', timezone: 'Europe/Sofia')}) }}
+                {% elseif not answer.approved %}
+                    {{ 'receipt.pending'|trans }}
                 {% else %}
                     {{ 'receipt.waiting'|trans }}
                 {% endif %}
             </p>
-            <p class="field-help">{{ 'receipt.keep'|trans }}</p>
+            <p class="field-help">{{ (app.user ? 'receipt.keep_profile' : 'receipt.keep')|trans }}</p>
         </section>
 
         <p class="mt-8 flex flex-wrap justify-center gap-3">

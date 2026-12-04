@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Errand\ErrandPocket;
 use App\Form\NewPasswordType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -26,7 +27,7 @@ final class ProfileController extends AbstractController
     private const STATELESS_CSRF = ['csrf_token_id' => 'submit'];
 
     #[Route('/profil', name: 'app_profile', methods: ['GET', 'POST'])]
-    public function index(Request $request, #[CurrentUser] User $user, EntityManagerInterface $em, UserPasswordHasherInterface $hasher, Security $security): Response
+    public function index(Request $request, #[CurrentUser] User $user, EntityManagerInterface $em, UserPasswordHasherInterface $hasher, Security $security, ErrandPocket $pocket): Response
     {
         $name = $this->container->get('form.factory')->createNamedBuilder('name', FormType::class, $user, self::STATELESS_CSRF)
             ->add('displayName', TextType::class, ['label' => 'Име', 'required' => false, 'attr' => ['autocomplete' => 'nickname']])
@@ -61,7 +62,7 @@ final class ProfileController extends AbstractController
 
         if ($delete && $this->submitted($delete, $request)) {
             $security->logout(false);
-            $em->remove($user); // the journal goes with it (cascade)
+            $em->remove($user); // the journal goes with it (cascade); notes of "Заръка" stay, no longer anybody's
             $em->flush();
 
             return $this->redirectToRoute('app_home');
@@ -71,6 +72,7 @@ final class ProfileController extends AbstractController
             'name_form' => $name,
             'password_form' => $password,
             'delete_form' => $delete,
+            'errand_notes' => $pocket->notes($request, $user),
         ]);
     }
 

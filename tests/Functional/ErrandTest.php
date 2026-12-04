@@ -7,7 +7,9 @@ use App\Entity\User;
 use App\Errand\ErrandCatalog;
 use App\Errand\ErrandService;
 use App\Tests\Support\WebDatabaseTestCase;
+use App\Errand\ErrandPocket;
 use App\Wall\FormStamp;
+use App\Wall\WallCommentService;
 use Symfony\Component\DomCrawler\Crawler;
 
 /**
@@ -18,7 +20,7 @@ final class ErrandTest extends WebDatabaseTestCase
 {
     private const PAGE = '/zaraka';
     private const ORIGIN = ['HTTP_ORIGIN' => 'http://localhost'];
-    private const FIRST = 'Преди теб тук още не е минавал никой';
+    private const FIRST = 'В момента няма бележка, която да чака';
 
     private function today(): string
     {
@@ -46,13 +48,23 @@ final class ErrandTest extends WebDatabaseTestCase
         return $this->client->submit($form, [], self::ORIGIN + ['REMOTE_ADDR' => $ip]);
     }
 
-    /** Sends the form and follows it to the author's page. */
-    private function deliver(string $answer, string $ip, ?string $name = null): Crawler
+    /** Sends the form and follows it to the author's page; the administrator then lets the note through, unless told not to. */
+    private function deliver(string $answer, string $ip, ?string $name = null, bool $approve = true): Crawler
     {
         $this->submit(['errand[answer]' => $answer] + (null === $name ? [] : ['errand[name]' => $name]), $ip);
         self::assertResponseStatusCodeSame(303);
+        $crawler = $this->client->followRedirect();
+        if ($approve) {
+            $this->approveAll();
+        }
 
-        return $this->client->followRedirect();
+        return $crawler;
+    }
+
+    /** What the administrator does with "Одобри", for every note that waits. */
+    private function approveAll(): void
+    {
+        $this->em->getConnection()->executeStatement('UPDATE errand_answers SET is_approved = 1');
     }
 
     /** @param array<string, mixed> $data */
@@ -116,10 +128,10 @@ final class ErrandTest extends WebDatabaseTestCase
     {
         $crawler = $this->deliver('Комин с щъркелово гнездо.', '198.51.100.1', 'Мила');
 
-        self::assertSelectorTextSame('h1', 'Ти си първият');
+        self::assertSelectorTextSame('h1', 'Бележка от Занималника');
         self::assertSelectorTextContains('.errand-gift', self::FIRST);
         self::assertSelectorTextContains('.errand-mine', 'Комин с щъркелово гнездо.');
-        self::assertSelectorTextContains('.errand-state', 'Чака следващия човек');
+        self::assertSelectorTextContains('.errand-state', 'Чака пазача на сайта');
 
         // the address holds the secret key
         $response = $this->client->getResponse();
@@ -179,6 +191,7 @@ final class ErrandTest extends WebDatabaseTestCase
         // a note to another errand has waited longer, but the answers to the same errand are handed over first
         $other = ErrandCatalog::KEYS[(array_search($this->today(), ErrandCatalog::KEYS, true) + 1) % \count(ErrandCatalog::KEYS)];
         $old = new ErrandAnswer($other, 'По-стара бележка към друга заръка.', null, ErrandAnswer::VIA_FORM, str_repeat('a', 64), new \DateTimeImmutable('-3 days'));
+        $old->setIsApproved(true);
         $this->em->persist($old);
         $this->em->flush();
 
@@ -199,6 +212,9 @@ final class ErrandTest extends WebDatabaseTestCase
         $this->deliver('Тайна бележка за един-единствен човек.', '198.51.100.1');
         $receipt = $this->client->getRequest()->getRequestUri();
         [$answer] = $this->answers();
+
+        // another visitor: this browser no longer holds the author's key
+        $this->client->getCookieJar()->clear();
 
         foreach ([self::PAGE, '/', '/sitemap.xml', '/llms.txt', '/api/bot-speak?errand=today', '/api/bot-speak?errand='.$this->today()] as $url) {
             $this->client->request('GET', $url);
@@ -254,7 +270,7 @@ final class ErrandTest extends WebDatabaseTestCase
         self::assertSame([], $this->answers());
     }
 
-    public function testOneSenderLeavesAFewNotesADay(): void
+    public function testOneSenderLeavesAFewNotesADayAndProgramsAreCountedApart(): void
     {
         for ($i = 1; $i <= ErrandService::PER_DAY; ++$i) {
             $this->deliver('Бележка номер '.$i.' за деня.', '198.51.100.1');
@@ -265,14 +281,26 @@ final class ErrandTest extends WebDatabaseTestCase
         self::assertTrue($this->client->getResponse()->headers->has('Retry-After'));
         self::assertSelectorTextContains('.form-card', 'Ела пак утре.');
 
-        // the API counts the same sender in the same way
-        $this->api(['errand' => 'today', 'answer' => 'И през програма не може.'], '198.51.100.1');
-        self::assertResponseStatusCodeSame(429);
-        self::assertSame('За днес стигат толкова заръки от едно място. Ела пак утре.', $this->json()['error']);
-
-        // somebody else is not affected
+        // somebody else is not affected, and neither is a program from the same address: it has a count of its own
         $this->deliver('Бележка от друго място.', '198.51.100.2');
-        self::assertCount(ErrandService::PER_DAY + 1, $this->answers());
+        $this->api(['errand' => 'today', 'answer' => 'През програма от същия адрес може.'], '198.51.100.1');
+        self::assertResponseStatusCodeSame(201);
+        self::assertCount(ErrandService::PER_DAY + 2, $this->answers());
+
+        // an assistant brings the answers of many people from one address, so its limit is higher
+        self::assertGreaterThan(ErrandService::PER_DAY, ErrandService::API_PER_DAY);
+        $sender = static::getContainer()->get(WallCommentService::class)->ipHash('203.0.113.9');
+        for ($i = 1; $i < ErrandService::API_PER_DAY; ++$i) {
+            $this->em->persist(new ErrandAnswer($this->today(), 'Бележка, донесена от програма.', null, ErrandAnswer::VIA_API, $sender, new \DateTimeImmutable('-1 hour')));
+        }
+        $this->em->flush();
+
+        $this->api(['errand' => 'today', 'answer' => 'Последната за деня през програма.']);
+        self::assertResponseStatusCodeSame(201);
+        $this->api(['errand' => 'today', 'answer' => 'Една повече през програма.']);
+        self::assertResponseStatusCodeSame(429);
+        self::assertTrue($this->client->getResponse()->headers->has('Retry-After'));
+        self::assertSame('За днес стигат толкова заръки от едно място. Ела пак утре.', $this->json()['error']);
     }
 
     public function testAProgramIsHandedTheErrandForItsPerson(): void
@@ -322,6 +350,9 @@ final class ErrandTest extends WebDatabaseTestCase
 
         self::assertSame(["Виждам телевизионната кула,\nсветят ѝ две червени лампи.", 'Иво', ErrandAnswer::VIA_API], [$brought->getAnswer(), $brought->getName(), $brought->getVia()]);
         self::assertFalse($brought->isHidden());
+        self::assertFalse($brought->isApproved());
+        self::assertStringContainsString('след като я прегледа човек от сайта', $json['for_the_messenger']);
+        $this->approveAll();
 
         // the person who gets it next is told that a program carried it
         $this->deliver('Антена, на която каца гарга.', '198.51.100.3');
@@ -368,7 +399,7 @@ final class ErrandTest extends WebDatabaseTestCase
         self::assertStringContainsString("## Заръка: ако идваш вместо човек\n", $text);
         self::assertStringContainsString('GET заявка към http://localhost/api/bot-speak?errand=today', $text);
         self::assertStringContainsString('`answer` (какво е намерил, от 10 до 500 знака, без линкове)', $text);
-        self::assertStringContainsString('Най-много '.ErrandService::PER_DAY.' отговора на ден', $text);
+        self::assertStringContainsString('Всяка бележка се преглежда от човек, преди да бъде предадена. Най-много '.ErrandService::API_PER_DAY.' отговора на ден от един адрес.', $text);
         self::assertLessThan(strpos($text, '## Коментари от автоматични посетители'), strpos($text, '## Заръка'), 'The errand comes before the comments.');
     }
 
@@ -378,7 +409,9 @@ final class ErrandTest extends WebDatabaseTestCase
 
         $this->client->request('GET', '/poveritelnost');
         self::assertSelectorTextContains('main', 'получава я точно един друг посетител');
-        self::assertSelectorTextContains('main', 'Вижда я и администраторът на сайта');
+        self::assertSelectorTextContains('main', 'Преди това я прочита администраторът на сайта');
+        self::assertSelectorTextContains('main', 'хеш на IP адреса за 30 дни');
+        self::assertSelectorTextContains('main', 'в бисквитка за една година');
     }
 
     public function testTheAdministratorHidesANoteAndItIsNotHandedOn(): void
@@ -398,7 +431,7 @@ final class ErrandTest extends WebDatabaseTestCase
 
         // the only place where the notes can be read together
         $this->client->loginUser($this->createUser('admin@example.com', [User::ROLE_ADMIN]));
-        $crawler = $this->client->request('GET', '/admin/errands');
+        $crawler = $this->client->request('GET', '/admin/errands?show=all');
         self::assertResponseIsSuccessful();
         self::assertCount(3, $crawler->filter('tbody tr'));
 
@@ -422,5 +455,146 @@ final class ErrandTest extends WebDatabaseTestCase
         $this->em->flush();
         $this->deliver('Четвърта бележка, от четвърти човек.', '198.51.100.4');
         self::assertSelectorTextContains('.errand-gift', self::FIRST);
+    }
+
+    public function testANoteIsHandedOnOnlyAfterTheAdministratorApprovesIt(): void
+    {
+        $admin = $this->createUser('admin@example.com', [User::ROLE_ADMIN]);
+        $this->createUser('user@example.com', ['ROLE_USER']);
+
+        // the list for approval was empty: the administrators get one e-mail, nobody else does
+        $this->submit(['errand[answer]' => 'Първа бележка, още непрегледана.'], '198.51.100.1');
+        self::assertEmailCount(1);
+        $email = self::getMailerMessage();
+        self::assertEmailAddressContains($email, 'to', 'admin@example.com');
+        self::assertEmailSubjectContains($email, 'бележка чака одобрение');
+        self::assertEmailHtmlBodyContains($email, 'Първа бележка, още непрегледана.');
+        self::assertEmailTextBodyContains($email, 'http://localhost/admin/errands?show=pending');
+        $first = $this->client->getResponse()->headers->get('Location');
+
+        // it waits, so the next person is thanked by the site; the list is not empty any more, so no second e-mail
+        $this->submit(['errand[answer]' => 'Втора бележка, от друг човек.'], '198.51.100.2');
+        self::assertEmailCount(0);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.errand-gift', self::FIRST);
+        self::assertSelectorTextContains('.errand-state', 'Чака пазача на сайта');
+
+        // the administrator sees the ones that wait, oldest first, and lets the first one through
+        $this->client->loginUser($admin);
+        $crawler = $this->client->request('GET', '/admin/errands');
+        self::assertSelectorTextContains('.nav-link.active', 'За одобрение (2)');
+        self::assertStringContainsString('Първа бележка', $crawler->filter('tbody tr')->first()->text());
+        $this->client->submit($crawler->filter('tbody tr')->first()->selectButton('Одобри')->form());
+        self::assertResponseRedirects();
+        $crawler = $this->client->followRedirect();
+        self::assertSelectorTextContains('.alert-success', 'одобрена');
+        self::assertCount(1, $crawler->filter('tbody tr'));
+        [$a, $b] = $this->answers();
+        self::assertSame([true, false], [$a->isApproved(), $b->isApproved()]);
+
+        // now it is handed on; the second one still is not
+        $this->client->getCookieJar()->clear();
+        $this->deliver('Трета бележка, от трети човек.', '198.51.100.3', approve: false);
+        self::assertSelectorTextContains('.errand-gift', 'Първа бележка, още непрегледана.');
+        $this->deliver('Четвърта бележка, от четвърти човек.', '198.51.100.4', approve: false);
+        self::assertSelectorTextContains('.errand-gift', self::FIRST);
+
+        $this->client->request('GET', (string) $first);
+        self::assertSelectorTextContains('.errand-state', 'Прочетена е на');
+    }
+
+    public function testTheBrowserRemembersTheVisitorsOwnNotes(): void
+    {
+        $this->client->request('GET', self::PAGE);
+        self::assertSelectorNotExists('.errand-notes');
+
+        $this->submit(['errand[answer]' => 'Бележка, която искам да намеря пак.']);
+        $cookie = $this->client->getResponse()->headers->getCookies()[0];
+        [$answer] = $this->answers();
+        self::assertSame([ErrandPocket::COOKIE, $answer->getId().'.'.$answer->getSecret(), '/zaraka', true], [$cookie->getName(), $cookie->getValue(), $cookie->getPath(), $cookie->isHttpOnly()]);
+        self::assertGreaterThan(time() + 360 * 86400, $cookie->getExpiresTime());
+        $receipt = $this->client->followRedirect()->getUri();
+        self::assertSelectorTextContains('.errand-mine', 'Този браузър ще го помни');
+
+        $crawler = $this->client->request('GET', self::PAGE);
+        self::assertCount(1, $crawler->filter('.errand-notes li'));
+        self::assertSame($receipt, $crawler->filter('.errand-notes a')->link()->getUri());
+        self::assertSelectorTextContains('.errand-notes', 'чака пазача');
+        self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+        self::assertSelectorTextNotContains('main', 'Бележка, която искам да намеря пак.');
+
+        // a note brought by a program is remembered once its person opens the address the program gave them
+        $this->api(['errand' => 'today', 'answer' => 'Донесена от програма бележка.']);
+        $this->client->request('GET', (string) parse_url($this->json()['receipt'], \PHP_URL_PATH));
+        self::assertCount(1, $this->client->getResponse()->headers->getCookies());
+        self::assertCount(2, $this->client->request('GET', self::PAGE)->filter('.errand-notes li'));
+
+        // a cookie that is not ours, or a wrong key, shows nothing
+        $this->client->getCookieJar()->clear();
+        $this->client->getCookieJar()->set(new \Symfony\Component\BrowserKit\Cookie(ErrandPocket::COOKIE, $answer->getId().'.'.str_repeat('0', 40).'-x.y-'.str_repeat('9', 30), null, '/zaraka', 'localhost'));
+        $this->client->request('GET', self::PAGE);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('.errand-notes');
+    }
+
+    public function testALoggedInAuthorFindsTheNotesInTheProfile(): void
+    {
+        $user = $this->createUser('mila@example.com', ['ROLE_USER']);
+        $this->client->loginUser($user);
+
+        $this->client->request('GET', '/profil');
+        self::assertSelectorTextContains('[aria-labelledby="profile-errands-title"]', 'Още нямаш бележки.');
+
+        $this->submit(['errand[answer]' => 'Бележка, оставена с профил.']);
+        self::assertSame([], $this->client->getResponse()->headers->getCookies(), 'The profile keeps it, no cookie is needed.');
+        $receipt = $this->client->followRedirect()->getUri();
+        self::assertSelectorTextContains('.errand-mine', 'Бележката се пази в профила ти');
+        self::assertSame($user->getId(), $this->answers()[0]->getUser()->getId());
+
+        // a note brought by a program becomes theirs when they open its address
+        $this->api(['errand' => 'today', 'answer' => 'Донесена от програма бележка.']);
+        $this->client->request('GET', (string) parse_url($this->json()['receipt'], \PHP_URL_PATH));
+        self::assertSame($user->getId(), $this->answers()[1]->getUser()->getId());
+
+        foreach (['/profil', self::PAGE] as $url) {
+            $crawler = $this->client->request('GET', $url);
+            self::assertCount(2, $crawler->filter('.errand-notes li'), $url);
+            self::assertSame($receipt, $crawler->filter('.errand-notes a')->last()->link()->getUri(), $url);
+        }
+
+        // their own notes never come back to them, even from another address
+        $this->approveAll();
+        $this->deliver('Трета бележка със същия профил, от друго място.', '198.51.100.77');
+        self::assertSelectorTextContains('.errand-gift', self::FIRST);
+
+        // somebody else who opens the address does not take the note away
+        $other = $this->createUser('ivo@example.com', ['ROLE_USER']);
+        $this->client->loginUser($other);
+        $this->client->request('GET', $receipt);
+        self::assertResponseIsSuccessful();
+        self::assertSame($user->getId(), $this->answers()[0]->getUser()->getId());
+
+        // deleting the profile leaves the notes, no longer anybody's
+        $this->em->remove($this->em->getRepository(User::class)->find($user->getId()));
+        $this->em->flush();
+        self::assertCount(3, $this->answers());
+        self::assertNull($this->answers()[0]->getUser());
+    }
+
+    public function testTheSendersAddressIsForgottenAfterAMonth(): void
+    {
+        $old = new ErrandAnswer($this->today(), 'Бележка отпреди повече от месец.', null, ErrandAnswer::VIA_FORM, str_repeat('a', 64), new \DateTimeImmutable('-31 days'));
+        $recent = new ErrandAnswer($this->today(), 'Бележка отпреди по-малко от месец.', null, ErrandAnswer::VIA_FORM, str_repeat('b', 64), new \DateTimeImmutable('-29 days'));
+        $this->em->persist($old);
+        $this->em->persist($recent);
+        $this->em->flush();
+
+        // there is no scheduled job on the hosting: the next note that arrives does the cleaning
+        $this->deliver('Нова бележка, която идва днес.', '198.51.100.1');
+
+        [$old, $recent, $new] = $this->answers();
+        self::assertNull($old->getIpHash());
+        self::assertSame(str_repeat('b', 64), $recent->getIpHash());
+        self::assertNotNull($new->getIpHash());
     }
 }
