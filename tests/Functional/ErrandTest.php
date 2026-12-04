@@ -100,6 +100,15 @@ final class ErrandTest extends WebDatabaseTestCase
         self::assertSame('page', $crawler->filter('#site-nav a[href="/zaraka"]')->attr('aria-current'));
         self::assertSame([], $this->client->getResponse()->headers->getCookies());
 
+        // the fields with a limit count the characters that are left (assets/controllers/counter_controller.js)
+        foreach (['answer' => '500', 'name' => '40'] as $field => $max) {
+            $input = $crawler->filter('#errand_'.$field);
+            self::assertSame($max, $input->attr('maxlength'));
+            self::assertSame('counter', $input->closest('.field')->attr('data-controller'));
+            self::assertSame('errand_'.$field.'_help errand_'.$field.'_counter', $input->attr('aria-describedby'));
+            self::assertSame('output', $crawler->filter('#errand_'.$field.'_counter[hidden]')->attr('data-counter-target'));
+        }
+
         // the home page carries the same errand and the same word to programs
         $crawler = $this->client->request('GET', '/');
         self::assertSelectorTextContains('[aria-labelledby="errand-title"]', $this->text($this->today()));
