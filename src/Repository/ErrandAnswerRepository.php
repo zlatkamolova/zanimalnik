@@ -81,9 +81,9 @@ class ErrandAnswerRepository extends ServiceEntityRepository
      *
      * @return list<ErrandAnswer>
      */
-    public function findByAuthor(User $user, int $limit): array
+    public function findByAuthor(User $user, int $limit, int $offset = 0): array
     {
-        return $this->findBy(['user' => $user], ['id' => 'DESC'], $limit);
+        return $this->findBy(['user' => $user], ['id' => 'DESC'], $limit, $offset);
     }
 
     /**

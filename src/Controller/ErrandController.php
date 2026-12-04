@@ -28,6 +28,10 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 final class ErrandController extends AbstractController
 {
+    /** Under the errand only the latest few of the visitor's notes; all of them are on "Моите бележки". */
+    private const NOTES_ON_THE_PAGE = 3;
+    private const NOTES_PER_PAGE = 20;
+
     public function __construct(
         private readonly ErrandService $errands,
         private readonly ErrandPocket $pocket,
@@ -40,6 +44,32 @@ final class ErrandController extends AbstractController
     public function today(Request $request, FormStamp $stamp): Response
     {
         return $this->errand($this->errands->today(), $request, $stamp);
+    }
+
+    /**
+     * "Моите бележки": every note of a logged-in author, or the ones this browser remembers.
+     * Before the route below, whose pattern its address would match too.
+     */
+    #[Route('/zaraka/belezhki', name: 'app_errand_notes', methods: ['GET'], priority: 1)]
+    public function notes(Request $request): Response
+    {
+        $author = $this->author();
+        // first: this is also what moves the notes left before the login to the account
+        $notes = $this->pocket->notes($request, $author, self::NOTES_PER_PAGE, 1);
+        $pages = max(1, (int) ceil($this->pocket->count($request, $author) / self::NOTES_PER_PAGE));
+        $page = min(max(1, $request->query->getInt('stranitsa', 1)), $pages);
+
+        $response = $this->render('errand/notes.html.twig', [
+            'notes' => 1 === $page ? $notes : $this->pocket->notes($request, $author, self::NOTES_PER_PAGE, $page),
+            'page' => $page,
+            'pages' => $pages,
+        ]);
+        // the list holds the keys of this visitor's notes
+        $response->headers->set('Cache-Control', 'private, no-store');
+        $response->headers->set('Referrer-Policy', 'no-referrer');
+        $response->headers->set('X-Robots-Tag', 'noindex');
+
+        return $response;
     }
 
     /** One errand by its key: the address a messenger gives its person, good on any later day too. */
@@ -121,7 +151,7 @@ final class ErrandController extends AbstractController
             }
         }
 
-        $mine = $this->pocket->notes($request, $this->author());
+        $mine = $this->pocket->notes($request, $this->author(), self::NOTES_ON_THE_PAGE);
         if ($mine) {
             // the list holds the keys of this visitor's notes
             $response->headers->set('Cache-Control', 'private, no-store');

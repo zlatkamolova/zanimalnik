@@ -240,7 +240,7 @@ final class ErrandTest extends WebDatabaseTestCase
         self::assertResponseIsSuccessful();
 
         $this->client->request('GET', '/robots.txt');
-        self::assertStringContainsString("\nDisallow: /zaraka/belezhka/\n", (string) $this->client->getResponse()->getContent());
+        self::assertStringContainsString("\nDisallow: /zaraka/belezhka/\nDisallow: /zaraka/belezhki\n", (string) $this->client->getResponse()->getContent());
         $this->client->request('GET', '/sitemap.xml');
         self::assertStringContainsString('<loc>http://localhost/zaraka</loc>', (string) $this->client->getResponse()->getContent());
     }
@@ -525,6 +525,10 @@ final class ErrandTest extends WebDatabaseTestCase
         $receipt = $this->client->followRedirect()->getUri();
         self::assertSelectorTextContains('.errand-mine', 'Този браузър ще го помни');
 
+        // the page of the notes works without an account too, from what the browser remembers
+        self::assertCount(1, $this->client->request('GET', '/zaraka/belezhki')->filter('.errand-notes li'));
+        self::assertSelectorTextContains('.page-lead', 'Този браузър помни последните ти бележки.');
+
         $crawler = $this->client->request('GET', self::PAGE);
         self::assertCount(1, $crawler->filter('.errand-notes li'));
         self::assertSame($receipt, $crawler->filter('.errand-notes a')->link()->getUri());
@@ -551,13 +555,20 @@ final class ErrandTest extends WebDatabaseTestCase
         $user = $this->createUser('mila@example.com', ['ROLE_USER']);
         $this->client->loginUser($user);
 
-        $this->client->request('GET', '/profil');
-        self::assertSelectorTextContains('[aria-labelledby="profile-errands-title"]', 'Още нямаш бележки.');
+        // the journal links to the notes, which have a page of their own
+        self::assertSame('/zaraka/belezhki', $this->client->request('GET', '/dnevnik')->filter('.form-links a')->first()->attr('href'));
+        self::assertSelectorTextContains('.form-links', 'Бележки от „Заръка“');
+        $this->client->request('GET', '/zaraka/belezhki');
+        self::assertSelectorTextSame('h1', 'Моите бележки');
+        self::assertSelectorTextContains('.empty-note', 'Още нямаш бележки.');
+        self::assertSame('noindex', $this->client->getResponse()->headers->get('X-Robots-Tag'));
+        self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
 
         $this->submit(['errand[answer]' => 'Бележка, оставена с профил.']);
         self::assertSame([], $this->client->getResponse()->headers->getCookies(), 'The profile keeps it, no cookie is needed.');
         $receipt = $this->client->followRedirect()->getUri();
-        self::assertSelectorTextContains('.errand-mine', 'Бележката се пази в профила ти');
+        self::assertSelectorTextContains('.errand-mine', 'Бележката е записана към профила ти.');
+        self::assertSame('/zaraka/belezhki', $this->client->getCrawler()->filter('.errand-mine .field-help a')->attr('href'));
         self::assertSame($user->getId(), $this->answers()[0]->getUser()->getId());
 
         // a note brought by a program becomes theirs when they open its address
@@ -565,7 +576,7 @@ final class ErrandTest extends WebDatabaseTestCase
         $this->client->request('GET', (string) parse_url($this->json()['receipt'], \PHP_URL_PATH));
         self::assertSame($user->getId(), $this->answers()[1]->getUser()->getId());
 
-        foreach (['/profil', self::PAGE] as $url) {
+        foreach (['/zaraka/belezhki', self::PAGE] as $url) {
             $crawler = $this->client->request('GET', $url);
             self::assertCount(2, $crawler->filter('.errand-notes li'), $url);
             self::assertSame($receipt, $crawler->filter('.errand-notes a')->last()->link()->getUri(), $url);
@@ -583,10 +594,38 @@ final class ErrandTest extends WebDatabaseTestCase
         self::assertResponseIsSuccessful();
         self::assertSame($user->getId(), $this->answers()[0]->getUser()->getId());
 
+        // notes left before logging in: the browser remembers them, and they move to the profile when "Заръка" is opened
+        $this->client->restart();
+        $this->client->setServerParameter('HTTP_HOST', 'localhost');
+        $this->deliver('Бележка, оставена преди влизане в профила.', '198.51.100.90', approve: false);
+        $late = $this->createUser('late@example.com', ['ROLE_USER']);
+        $this->client->loginUser($late);
+        self::assertCount(1, $this->client->request('GET', '/zaraka/belezhki')->filter('.errand-notes li'));
+        self::assertSame($late->getId(), $this->answers()[3]->getUser()->getId());
+
+        // many notes: a few under the errand, the rest on pages of twenty
+        for ($i = 1; $i <= 24; ++$i) {
+            $note = new ErrandAnswer($this->today(), 'Бележка номер '.$i.' от многото.', null, ErrandAnswer::VIA_FORM, null, new \DateTimeImmutable());
+            $note->setUser($this->em->getReference(User::class, $late->getId()));
+            $this->em->persist($note);
+        }
+        $this->em->flush();
+        $crawler = $this->client->request('GET', self::PAGE);
+        self::assertCount(3, $crawler->filter('.errand-notes li'));
+        self::assertSame('/zaraka/belezhki', $crawler->filter('.errand-mine .form-links a')->attr('href'));
+        $crawler = $this->client->request('GET', '/zaraka/belezhki');
+        self::assertCount(20, $crawler->filter('.errand-notes li'));
+        self::assertSelectorTextContains('.journal-pages', 'Страница 1 от 2');
+        self::assertCount(5, $this->client->click($crawler->selectLink('По-стари →')->link())->filter('.errand-notes li'));
+
+        // the profile is for the account only
+        $this->client->request('GET', '/profil');
+        self::assertSelectorNotExists('.errand-notes');
+
         // deleting the profile leaves the notes, no longer anybody's
         $this->em->remove($this->em->getRepository(User::class)->find($user->getId()));
         $this->em->flush();
-        self::assertCount(3, $this->answers());
+        self::assertCount(28, $this->answers());
         self::assertNull($this->answers()[0]->getUser());
     }
 

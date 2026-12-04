@@ -35,8 +35,8 @@
             <section class="errand-mine" aria-labelledby="errand-mine-title">
                 <twig:Ornament/>
                 <h2 id="errand-mine-title" class="section-title">{{ 'mine.title'|trans }}</h2>
-                <p class="field-help">{{ (app.user ? 'mine.lead_profile' : 'mine.lead_browser')|trans }}</p>
                 {{ include('errand/_mine.html.twig', {notes: mine}) }}
+                <p class="form-links"><a href="{{ path('app_errand_notes') }}">{{ 'mine.all'|trans }}</a></p>
             </section>
         {% endif %}
 

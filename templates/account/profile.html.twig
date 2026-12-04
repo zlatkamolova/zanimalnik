@@ -27,16 +27,6 @@
             <button type="submit" class="btn">Смени паролата</button>
         {{ form_end(password_form) }}
 
-        <section class="form-card" aria-labelledby="profile-errands-title">
-            <h2 id="profile-errands-title" class="form-title">{{ 'mine.title'|trans({}, 'zaraka') }}</h2>
-            {% if errand_notes %}
-                {{ include('errand/_mine.html.twig', {notes: errand_notes}) }}
-            {% else %}
-                <p>{{ 'mine.profile_empty'|trans({}, 'zaraka') }}</p>
-            {% endif %}
-            <p class="form-links"><a href="{{ path('app_errand') }}">{{ 'home.title'|trans({}, 'zaraka') }} →</a></p>
-        </section>
-
         <form method="post" action="{{ path('app_logout') }}" class="form-card" data-turbo="false">
             <h2 class="form-title">Изход</h2>
             <button type="submit" class="btn btn-outline">Излез от профила</button>
