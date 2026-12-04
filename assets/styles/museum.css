@@ -1,0 +1,161 @@
+.museum-intro {
+    max-width: 46rem;
+    margin: 0 auto 2.5rem;
+    text-align: center;
+}
+
+.museum-workbench {
+    display: grid;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+@media (min-width: 48rem) {
+    .museum-workbench {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.museum-editor,
+.museum-preview {
+    min-width: 0;
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--rule);
+}
+
+.museum-editor {
+    background: var(--paper);
+}
+
+.museum-preview {
+    background: var(--parchment-deep);
+}
+
+.museum-workbench h2,
+.museum-placement h2 {
+    margin-bottom: .75rem;
+    font: 700 1.8rem / 1.1 var(--font-serif);
+}
+
+.museum-editor label {
+    display: block;
+    margin-top: 1rem;
+    font-weight: 700;
+}
+
+.museum-editor input,
+.museum-editor textarea {
+    display: block;
+    width: 100%;
+    margin-top: .35rem;
+    padding: .65rem .75rem;
+    border: 1px solid var(--control);
+    border-radius: .25rem;
+    background: var(--parchment);
+}
+
+.museum-editor textarea {
+    resize: vertical;
+}
+
+.museum-editor small,
+.museum-hint {
+    color: var(--ink-soft);
+    font-size: .875rem;
+}
+
+.museum-editor button {
+    display: block;
+    margin-top: 1.25rem;
+}
+
+.museum-editor button:disabled {
+    cursor: default;
+    opacity: .7;
+}
+
+.museum-hint {
+    margin-top: .75rem;
+}
+
+.museum-label {
+    padding: clamp(1rem, 4vw, 2rem);
+    border: 1px dashed var(--control);
+    background: var(--paper);
+    overflow-wrap: anywhere;
+}
+
+.museum-label-series {
+    margin-bottom: 1rem;
+    padding-bottom: .75rem;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink-soft);
+    font: .75rem / 1.5 var(--font-mono);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+}
+
+.museum-label h3 {
+    margin-bottom: .75rem;
+    font: 700 clamp(1.9rem, 3.5vw, 2.75rem) / 1.05 var(--font-serif);
+}
+
+.museum-label-note {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.museum-placement {
+    max-width: 40rem;
+    margin: 2rem auto 0;
+    text-align: center;
+}
+
+@media print {
+    body:has(.object-museum) {
+        display: block;
+        min-height: 0;
+        color: #000;
+        background: #fff;
+    }
+
+    body:has(.object-museum) > :not(main),
+    .object-museum > :not(.museum-workbench),
+    .object-museum .museum-editor,
+    .object-museum .museum-preview > h2 {
+        display: none;
+    }
+
+    .object-museum,
+    .object-museum .museum-workbench,
+    .object-museum .museum-preview {
+        display: block;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+    }
+
+    .object-museum .museum-label {
+        width: 110mm;
+        max-width: 100%;
+        padding: 7mm;
+        border-color: #000;
+        background: #fff;
+        break-inside: avoid;
+    }
+
+    .museum-label-series {
+        border-color: #000;
+        color: #000;
+    }
+
+    .museum-label h3 {
+        font-size: 22pt;
+    }
+
+    .museum-label-note {
+        font-size: 11pt;
+    }
+}

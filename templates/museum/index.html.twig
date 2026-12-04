@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Музей за един предмет{% endblock %}
+{% block description %}Избери обикновен предмет, направи му музейна табелка и я остави до него, за да го види някой с нови очи.{% endblock %}
+{% block stylesheets %}
+    <meta name="turbo-cache-control" content="no-cache">
+{% endblock %}
+
+{% block body %}
+    <article class="object-museum mx-auto max-w-6xl px-4 py-10" data-controller="object-museum">
+        <header class="museum-intro">
+            <h1 class="page-title">Музей за един предмет</h1>
+            <p class="page-lead">Избери нещо, покрай което минавате всеки ден. Погледни го отблизо и му направи музейна табелка. После я остави до предмета, за да я открие някой.</p>
+        </header>
+
+        <div class="museum-workbench">
+            <div class="museum-editor">
+                <h2>Напиши табелката</h2>
+                <fieldset disabled data-object-museum-target="editor" data-action="input->object-museum#update">
+                    <label for="museum-name">Име на експоната</label>
+                    <input id="museum-name" type="text" maxlength="60" autocomplete="off"
+                           placeholder="Например „Лъжицата с кривата дръжка“" data-object-museum-target="name">
+                    <label for="museum-note">Какво да забележи човекът до него?</label>
+                    <textarea id="museum-note" rows="4" maxlength="240" autocomplete="off"
+                              placeholder="Дай му нещо, което сам да види, чуе или усети."
+                              aria-describedby="museum-note-limit" data-object-museum-target="note"></textarea>
+                    <small id="museum-note-limit">До 240 знака</small>
+                    <button class="btn" type="button" disabled data-object-museum-target="printButton"
+                            data-action="object-museum#print">Отпечатай табелката</button>
+                </fieldset>
+                <noscript><p>За печат на своя табелка включи JavaScript. Можеш и да препишеш примера, като сложиш на негово място своя предмет и наблюдение.</p></noscript>
+                <p class="museum-hint">Попълни и двете полета за печат. Текстът остава на тази страница и не се изпраща.</p>
+            </div>
+
+            <div class="museum-preview">
+                <h2 data-object-museum-target="previewHeading">Примерна табелка</h2>
+                <div class="museum-label">
+                    <p class="museum-label-series">Музей за един предмет</p>
+                    <h3 data-object-museum-target="labelName">Лъжицата с кривата дръжка</h3>
+                    <p class="museum-label-note" data-object-museum-target="labelNote">Погледни дръжката отстрани. Кривината започва точно там, където палецът ти натиска.</p>
+                </div>
+            </div>
+        </div>
+
+        <aside class="museum-placement">
+            <h2>Отвори музея</h2>
+            <p>Изрежи табелката по пунктира и я сложи до предмета на място, където имаш разрешение. Ако нямаш принтер, препиши я на лист. Остави следващия посетител сам да я открие.</p>
+        </aside>
+    </article>
+{% endblock %}
