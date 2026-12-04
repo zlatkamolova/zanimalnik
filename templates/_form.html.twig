@@ -1,10 +1,15 @@
 {# Form rows in the site's look. Usage: {% import '_form.html.twig' as f %} {{ f.row(form.email, 'help text') }} #}
+{# A field with a maxlength also gets a live "Остават N знака" (assets/controllers/counter_controller.js). #}
 {% macro row(field, help = null) %}
     {% set help_id = field.vars.id ~ '_help' %}
-    <div class="field{{ field.vars.errors|length ? ' has-error' }}">
+    {% set counted = field.vars.attr.maxlength is defined %}
+    {% set counter_id = field.vars.id ~ '_counter' %}
+    {% set described = (help ? [help_id] : [])|merge(counted ? [counter_id] : []) %}
+    <div class="field{{ field.vars.errors|length ? ' has-error' }}"{% if counted %} data-controller="counter"{% endif %}>
         {{ form_label(field) }}
-        {{ form_widget(field, {attr: field.vars.attr|merge({class: 'field-input'}, help ? {'aria-describedby': help_id} : {})}) }}
+        {{ form_widget(field, {attr: field.vars.attr|merge({class: 'field-input'}, described ? {'aria-describedby': described|join(' ')} : {})}) }}
         {% if help %}<p class="field-help" id="{{ help_id }}">{{ help }}</p>{% endif %}
+        {% if counted %}<p class="field-counter" id="{{ counter_id }}" data-counter-target="output" hidden></p>{% endif %}
         {{ form_errors(field) }}
     </div>
 {% endmacro %}

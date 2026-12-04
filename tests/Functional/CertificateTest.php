@@ -114,6 +114,19 @@ final class CertificateTest extends WebDatabaseTestCase
         self::assertSelectorTextContains('.cert-entry-name', 'Пазителя на третия етаж');
     }
 
+    public function testTheFieldsWithALimitCountTheCharactersLeft(): void
+    {
+        $crawler = $this->client->request('GET', self::FORM);
+
+        foreach (['name' => '40', 'action' => '200'] as $field => $max) {
+            $input = $crawler->filter('#certificate_'.$field);
+            self::assertSame($max, $input->attr('maxlength'));
+            self::assertSame('counter', $input->closest('.field')->attr('data-controller'));
+            self::assertStringEndsWith('certificate_'.$field.'_counter', (string) $input->attr('aria-describedby'));
+            self::assertSame('output', $crawler->filter('#certificate_'.$field.'_counter[hidden]')->attr('data-counter-target'));
+        }
+    }
+
     public function testWrongTextsAreShownNextToTheirFields(): void
     {
         $crawler = $this->submit(['certificate[name]' => '   ', 'certificate[action]' => str_repeat('а', 201)]);
