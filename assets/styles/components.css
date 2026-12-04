@@ -145,6 +145,27 @@
     .joke-text { font-family: var(--font-serif); font-size: clamp(1.3rem, 3.2vw, 1.6rem); line-height: 1.5; color: var(--ink); }
     @media (prefers-reduced-motion: reduce), (max-width: 480px) { .joke-note { rotate: none; } }
 
+    /* ---------------- errand ("Заръка"): the task, the note received, the author's own note ---------------- */
+    .errand-task, .errand-gift { rotate: .5deg; }
+    .errand-task .eyebrow, .errand-gift .eyebrow { margin-bottom: .75rem; }
+    .errand-asked { color: var(--ink-soft); font-style: italic; }
+    .errand-gift blockquote { margin: 1rem 0 0; }
+    .errand-gift figcaption { margin-top: 1.25rem; color: var(--ink-soft); font-size: .95rem; }
+    .errand-how, .errand-mine { margin-top: 3rem; }
+    .errand-how ol { margin: 1.25rem 0 1rem; padding-left: 1.4rem; display: grid; gap: .6rem; list-style: decimal; }
+    .errand-how p { color: var(--ink-soft); }
+    .errand-mine { text-align: center; }
+    .errand-mine blockquote { margin: .75rem auto; max-width: 34rem; font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.5; }
+    .errand-state { font-weight: 700; }
+    .errand-programs {
+        margin-top: 3rem; padding: 1rem 1.25rem; border: 1px dashed var(--rule); border-radius: .7rem;
+        font-family: var(--font-mono); font-size: .88rem; line-height: 1.6; color: var(--ink-soft);
+    }
+    .errand-programs h2 { font-family: inherit; font-size: inherit; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+    .errand-programs p { margin-top: .5rem; }
+    .errand-aside { margin-top: 1rem; font-size: .88rem; color: var(--ink-soft); }
+    @media (prefers-reduced-motion: reduce), (max-width: 480px) { .errand-task, .errand-gift { rotate: none; } }
+
     /* ---------------- quest cards: small scrolls ---------------- */
     .card-grid {
         display: grid; gap: 2rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 23rem));

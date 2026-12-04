@@ -31,6 +31,7 @@ final class AdminAccessTest extends WebDatabaseTestCase
         yield 'коментари в блога' => ['/admin/wall-comment'];
         yield 'предизвикателства' => ['/admin/daily-challenges'];
         yield 'удостоверения' => ['/admin/certificates'];
+        yield 'заръки' => ['/admin/errands'];
     }
 
     private function url(string $pattern): string

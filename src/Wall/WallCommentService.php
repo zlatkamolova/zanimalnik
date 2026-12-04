@@ -37,7 +37,7 @@ final class WallCommentService
         'os' => [1, 60, 'Операционната система трябва да е най-много 60 знака.'],
     ];
 
-    private const LINK = '~https?://|www\.|(?<![a-z0-9-])[a-z0-9-]+\.(?:com|net|org|info|biz|bg|ru|io|eu|co|me|ly|xyz|top|site|online|shop|store|app|dev|ai|de|uk|cn|tk|cc|tv|club|link|click)(?![a-z0-9-])|\.бг(?![\p{L}\p{N}])~iu';
+    public const LINK = '~https?://|www\.|(?<![a-z0-9-])[a-z0-9-]+\.(?:com|net|org|info|biz|bg|ru|io|eu|co|me|ly|xyz|top|site|online|shop|store|app|dev|ai|de|uk|cn|tk|cc|tv|club|link|click)(?![a-z0-9-])|\.бг(?![\p{L}\p{N}])~iu';
 
     public function __construct(
         private readonly WallCommentRepository $comments,
