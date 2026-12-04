@@ -3,6 +3,7 @@
 namespace App\Certificate;
 
 use App\Entity\Certificate;
+use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 
@@ -34,7 +35,7 @@ final class CertificateIssuer
      *
      * @throws InvalidCertificate
      */
-    public function issue(mixed $name, mixed $action, mixed $design = null, mixed $legal = null, mixed $orientation = null): Certificate
+    public function issue(mixed $name, mixed $action, mixed $design = null, mixed $legal = null, mixed $orientation = null, ?User $owner = null): Certificate
     {
         ['name' => $name, 'action' => $action] = $this->clean(['name' => $name, 'action' => $action]);
 
@@ -44,6 +45,8 @@ final class CertificateIssuer
         $orientation = (\is_string($orientation) ? CertificateOrientation::tryFrom($orientation) : null) ?? CertificateOrientation::DEFAULT;
 
         $certificate = new Certificate($name, $action, $this->clock->now(), $design, $legal, $orientation);
+        // a logged-in visitor finds it later among their own certificates
+        $certificate->setUser($owner);
         $this->em->persist($certificate);
         $this->em->flush();
 

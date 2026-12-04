@@ -76,10 +76,12 @@
                     <ul>
                         {# the paths are chosen on the page of the quests itself #}
                         <li><a href="{{ path('app_quests') }}" {{ current_route in ['app_quests', 'app_quest', 'app_path'] ? 'aria-current="page"' }}>Куестове</a></li>
+                        {# the personal pages belong to "Дневник", wherever their addresses are #}
+                        {% set personal = current_user() and (current_route starts with 'app_journal' or current_route in ['app_profile', 'app_errand_notes']) %}
                         <li><a href="{{ path('app_certificates') }}" {{ current_route starts with 'app_certificate' ? 'aria-current="page"' }}>{{ 'menu'|trans({}, 'buro') }}</a></li>
-                        <li><a href="{{ path('app_errand') }}" {{ current_route starts with 'app_errand' ? 'aria-current="page"' }}>{{ 'menu'|trans({}, 'zaraka') }}</a></li>
+                        <li><a href="{{ path('app_errand') }}" {{ current_route starts with 'app_errand' and not personal ? 'aria-current="page"' }}>{{ 'menu'|trans({}, 'zaraka') }}</a></li>
                         {% if current_user() %}
-                            <li><a href="{{ path('app_journal') }}" class="nav-account" {{ current_route starts with 'app_journal' ? 'aria-current="page"' }}>Дневник</a></li>
+                            <li><a href="{{ path('app_journal') }}" class="nav-account" {{ personal ? 'aria-current="page"' }}>Дневник</a></li>
                         {% else %}
                             <li><a href="{{ path('app_user_login') }}" class="nav-account" {{ current_route == 'app_user_login' ? 'aria-current="page"' }}>Вход</a></li>
                         {% endif %}

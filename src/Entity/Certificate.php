@@ -12,7 +12,8 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * A joke certificate issued by the "Бюро за удостоверения". Created only by App\Certificate\CertificateIssuer.
- * Its number is the id. Nothing about the sender is kept (no address, no browser).
+ * Its number is the id. Nothing about the sender is kept (no address, no browser), except the account
+ * of a visitor who was logged in: the certificate is then listed among their own ("Дневник" → "Удостоверения").
  * It is public from the moment it is issued (page /u/{number}, the register) until the administrator
  * hides it. The status is only the advice of the check and never hides anything by itself.
  */
@@ -70,6 +71,11 @@ class Certificate
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $checkedAt = null;
 
+    /** The owner, when they were logged in (or opened the owner's page logged in later). */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'user_id', nullable: true, onDelete: 'SET NULL')]
+    private ?User $user = null;
+
     public function __construct(
         string $name,
         string $action,
@@ -101,6 +107,16 @@ class Certificate
     public static function formatNumber(int $id): string
     {
         return \sprintf('%06d', $id);
+    }
+
+    public function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    public function setUser(?User $user): void
+    {
+        $this->user = $user;
     }
 
     public function getSecret(): string

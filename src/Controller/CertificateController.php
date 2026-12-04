@@ -11,6 +11,8 @@ use App\Certificate\CertificateLegal;
 use App\Certificate\CertificatePdf;
 use App\Certificate\InvalidCertificate;
 use App\Entity\Certificate;
+use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
 use App\Form\CertificateType;
 use App\Repository\CertificateRepository;
 use App\Wall\FormStamp;
@@ -85,7 +87,7 @@ final class CertificateController extends AbstractController
                     // only a certificate that is really issued counts against the limit
                     $limit = $limiter->create((string) $request->getClientIp())->consume();
                     if ($limit->isAccepted()) {
-                        $certificate = $issuer->issue($texts['name'], $texts['action'], $form->get('design')->getData(), $form->get('legal')->getData(), $form->get('orientation')->getData());
+                        $certificate = $issuer->issue($texts['name'], $texts['action'], $form->get('design')->getData(), $form->get('legal')->getData(), $form->get('orientation')->getData(), $this->owner());
 
                         return $this->redirectToRoute('app_certificate_private', ['number' => $certificate->getId(), 'secret' => $certificate->getSecret()], Response::HTTP_SEE_OTHER);
                     }
@@ -117,11 +119,17 @@ final class CertificateController extends AbstractController
 
     /** The owner's page: opens only with the secret key; a wrong one gets the same page of the Bureau as everybody else. */
     #[Route('/udostoverenie/{number}/{secret}', name: 'app_certificate_private', requirements: self::PRIVATE, methods: ['GET'])]
-    public function private(string $number, string $secret): Response
+    public function private(string $number, string $secret, EntityManagerInterface $em): Response
     {
         $certificate = $this->owned($number, $secret);
         if (!$certificate) {
             return $this->bureau();
+        }
+
+        // whoever opens it has the key: a certificate issued before logging in becomes theirs, unless it is somebody's already
+        if ($this->owner() && null === $certificate->getUser()) {
+            $certificate->setUser($this->owner());
+            $em->flush();
         }
 
         return $this->secretResponse($this->render('certificate/private.html.twig', ['certificate' => $certificate]));
@@ -189,6 +197,13 @@ final class CertificateController extends AbstractController
         $certificate = $this->certificates->findPublicByNumber($number) ?? throw $this->createNotFoundException();
 
         return $this->document($request, $certificate, $image->png(...), 'png', 'image/png')->setPublic()->setMaxAge(3600);
+    }
+
+    private function owner(): ?User
+    {
+        $user = $this->getUser();
+
+        return $user instanceof User ? $user : null;
     }
 
     private function owned(string $number, string $secret): ?Certificate

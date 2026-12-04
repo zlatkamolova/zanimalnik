@@ -1,0 +1,38 @@
+{# "Удостоверения": the certificates of the Bureau issued by this visitor while logged in, each with a link to the owner's page. #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Моите удостоверения{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-3xl px-4 py-12">
+        {{ include('account/_header.html.twig', {
+            current: 'certificates',
+            title: 'Моите удостоверения',
+            lead: total ? total ~ (total == 1 ? ' удостоверение' : ' удостоверения') : null,
+        }) }}
+
+        {% if certificates is empty %}
+            <p class="empty-note">Още нямаш удостоверения. Издай си едно от Бюрото, докато си влязъл в профила си, и то ще се появи тук.</p>
+            <p class="mt-6 text-center"><a href="{{ path('app_certificates') }}" class="btn">Към Бюрото за удостоверения</a></p>
+        {% else %}
+            <ul class="account-list">
+                {% for certificate in certificates %}
+                    <li>
+                        <a href="{{ path('app_certificate_private', {number: certificate.id, secret: certificate.secret}) }}">№ {{ certificate.number }} · {{ certificate.createdAt|format_date(pattern: 'd MMMM y', locale: 'bg', timezone: 'Europe/Sofia') }}</a>
+                        <span><strong>{{ certificate.name }}</strong> — {{ certificate.action }}</span>
+                        <span class="account-list-state">{{ certificate.hidden ? 'свалено от публичния регистър' : 'в публичния регистър' }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+
+            {% if pages > 1 %}
+                <nav class="journal-pages" aria-label="Страници с удостоверения">
+                    {% if page > 1 %}<a href="{{ path('app_journal_certificates', {stranitsa: page - 1}) }}" class="btn btn-outline">← По-нови</a>{% endif %}
+                    <span>Страница {{ page }} от {{ pages }}</span>
+                    {% if page < pages %}<a href="{{ path('app_journal_certificates', {stranitsa: page + 1}) }}" class="btn btn-outline">По-стари →</a>{% endif %}
+                </nav>
+            {% endif %}
+        {% endif %}
+    </section>
+{% endblock %}

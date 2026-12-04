@@ -528,6 +528,8 @@ final class ErrandTest extends WebDatabaseTestCase
         // the page of the notes works without an account too, from what the browser remembers
         self::assertCount(1, $this->client->request('GET', '/zaraka/belezhki')->filter('.errand-notes li'));
         self::assertSelectorTextContains('.page-lead', 'Този браузър помни последните ти бележки.');
+        self::assertSelectorNotExists('.account-tabs');
+        self::assertSame('Заръка', $this->client->getCrawler()->filter('#site-nav a[aria-current="page"]')->text());
 
         $crawler = $this->client->request('GET', self::PAGE);
         self::assertCount(1, $crawler->filter('.errand-notes li'));
@@ -556,10 +558,11 @@ final class ErrandTest extends WebDatabaseTestCase
         $this->client->loginUser($user);
 
         // the journal links to the notes, which have a page of their own
-        self::assertSame('/zaraka/belezhki', $this->client->request('GET', '/dnevnik')->filter('.form-links a')->first()->attr('href'));
-        self::assertSelectorTextContains('.form-links', 'Бележки от „Заръка“');
-        $this->client->request('GET', '/zaraka/belezhki');
+        self::assertSame('/zaraka/belezhki', $this->client->request('GET', '/dnevnik')->filter('.account-tabs a')->eq(1)->attr('href'));
+        $crawler = $this->client->request('GET', '/zaraka/belezhki');
         self::assertSelectorTextSame('h1', 'Моите бележки');
+        self::assertSame('Бележки', $crawler->filter('.account-tabs a[aria-current="page"]')->text());
+        self::assertSame('Дневник', $crawler->filter('#site-nav a[aria-current="page"]')->text(), 'A personal page belongs to the journal in the main menu.');
         self::assertSelectorTextContains('.empty-note', 'Още нямаш бележки.');
         self::assertSame('noindex', $this->client->getResponse()->headers->get('X-Robots-Tag'));
         self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
@@ -616,6 +619,7 @@ final class ErrandTest extends WebDatabaseTestCase
         $crawler = $this->client->request('GET', '/zaraka/belezhki');
         self::assertCount(20, $crawler->filter('.errand-notes li'));
         self::assertSelectorTextContains('.journal-pages', 'Страница 1 от 2');
+        self::assertSelectorTextContains('.page-lead', '25 бележки от „Заръка“');
         self::assertCount(5, $this->client->click($crawler->selectLink('По-стари →')->link())->filter('.errand-notes li'));
 
         // the profile is for the account only

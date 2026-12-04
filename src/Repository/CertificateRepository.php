@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Certificate\CertificateStatus;
 use App\Entity\Certificate;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -30,6 +31,16 @@ class CertificateRepository extends ServiceEntityRepository
         $certificate = $this->findByNumber($number);
 
         return $certificate?->isPublic() ? $certificate : null;
+    }
+
+    /**
+     * The certificates of a logged-in owner, newest first; the hidden ones too, they are still theirs.
+     *
+     * @return list<Certificate>
+     */
+    public function findByOwner(User $user, int $page, int $perPage): array
+    {
+        return $this->findBy(['user' => $user], ['id' => 'DESC'], $perPage, ($page - 1) * $perPage);
     }
 
     /**
