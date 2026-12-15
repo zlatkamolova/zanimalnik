@@ -1,8 +1,9 @@
 {% extends 'base.html.twig' %}
 
+{% block robots %}<meta name="turbo-cache-control" content="no-cache">{% endblock %}
 {% block body %}
     <section class="hero">
-        <div class="mx-auto max-w-4xl px-4 pt-12 pb-8 text-center">
+        <div class="mx-auto max-w-4xl px-4 pt-6 pb-5 text-center">
             <p class="eyebrow">Куестове от реалния живот</p>
             <h1 class="hero-title">Занималник</h1>
             <svg class="hero-flourish" viewBox="0 0 360 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true">
@@ -16,23 +17,25 @@
         </div>
     </section>
 
-    <twig:SignOfTheDay/>
-    <p class="px-4 pb-6 text-center">
-        <a class="btn btn-outline" href="{{ path('app_tarot') }}">✧ Карта на деня</a>
-    </p>
-
-    {% if daily is not empty %}
-        <section class="mx-auto max-w-6xl px-4 py-8" aria-labelledby="daily-title">
-            <twig:Ornament/>
-            <h2 id="daily-title" class="section-title">Предизвикателства на деня</h2>
-            <p class="section-lead">{{ 'now'|format_date(pattern: "EEEE, d MMMM", locale: 'bg')|capitalize }} — по едно за всяка пътека.</p>
-            <ul class="card-grid card-grid-4" role="list">
-                {% for challenge in daily %}
-                    <li><twig:QuestCard :quest="challenge.quest"/></li>
-                {% endfor %}
-            </ul>
-        </section>
-    {% endif %}
+    <section class="tarot-front" aria-labelledby="tarot-title">
+        <div class="tarot-today">
+            <h2 id="tarot-title" class="eyebrow"><a href="{{ path('app_tarot') }}" data-turbo-prefetch="false">Таро · Карта на деня</a></h2>
+            <turbo-frame id="today-card" src="{{ path('app_tarot') }}" target="_top">
+                <a class="btn btn-outline" href="{{ path('app_tarot') }}">Виж картата на деня</a>
+            </turbo-frame>
+        </div>
+        <div class="tarot-invite">
+            <svg viewBox="0 0 160 60" width="160" height="60" aria-hidden="true" fill="none" stroke="currentColor">
+                <path d="M88 7a23 23 0 1 0 13 34A21 21 0 0 1 88 7Z" fill="currentColor"/>
+                <path d="M100 6q0 12 10 12-10 0-10 12 0-12-10-12 10 0 10-12ZM39 18q0 10 8 10-8 0-8 10 0-10-8-10 8 0 8-10ZM125 24v12m-6-6h12M16 31h9m111 0h9"/>
+                <circle cx="53" cy="12" r="1.5"/><circle cx="112" cy="44" r="1.5"/>
+            </svg>
+            <h2>Виртуална врачка</h2>
+            <p>Какво ти е на ума? Задай въпрос и изтегли отделна карта с лично тълкуване.</p>
+            <a class="btn" href="{{ path('app_tarot_question') }}" data-turbo-prefetch="false">Задай личен въпрос</a>
+            {% if not current_user() and guestOracle %}<small>Сега и без регистрация · веднъж на ден</small>{% endif %}
+        </div>
+    </section>
 
     {# the errand of the day: the one thing on this page that asks instead of telling; the last line is for
        language models that read the home page for somebody (see templates/errand/show.html.twig) #}
@@ -44,18 +47,18 @@
         <p class="errand-aside"><a href="{{ path('app_errand') }}#za-programi">{{ 'home.programs'|trans({}, 'zaraka') }}</a></p>
     </section>
 
-    {% if joke %}
-        <section class="mx-auto max-w-3xl px-4 py-8" aria-labelledby="joke-title">
+    <twig:SignOfTheDay/>
+
+    {% if daily is not empty %}
+        <section class="mx-auto max-w-6xl px-4 py-8" aria-labelledby="daily-title">
             <twig:Ornament/>
-            <h2 id="joke-title" class="section-title">{{ joke.typeLabel }} на деня</h2>
-            <figure class="joke-note">
-                {% if joke.imagePath %}
-                    <img class="joke-image" src="{{ joke_image_url(joke) }}" alt="{{ joke.imageAlt }}" loading="lazy" decoding="async">
-                {% endif %}
-                {% if joke.text %}
-                    <p class="joke-text">{{ joke.text|nl2br }}</p>
-                {% endif %}
-            </figure>
+            <h2 id="daily-title" class="section-title">Предизвикателства на деня</h2>
+            <p class="section-lead">{{ 'now'|format_date(pattern: "EEEE, d MMMM", locale: 'bg')|capitalize }} — по едно за всяка пътека.</p>
+            <ul class="card-grid card-grid-4" role="list">
+                {% for challenge in daily %}
+                    <li><twig:QuestCard :quest="challenge.quest"/></li>
+                {% endfor %}
+            </ul>
         </section>
     {% endif %}
 
@@ -75,6 +78,21 @@
         </ul>
     </section>
 
+    {% if joke %}
+        <section class="mx-auto max-w-3xl px-4 py-8" aria-labelledby="joke-title">
+            <twig:Ornament/>
+            <h2 id="joke-title" class="section-title">{{ joke.typeLabel }} на деня</h2>
+            <figure class="joke-note">
+                {% if joke.imagePath %}
+                    <img class="joke-image" src="{{ joke_image_url(joke) }}" alt="{{ joke.imageAlt }}" loading="lazy" decoding="async">
+                {% endif %}
+                {% if joke.text %}
+                    <p class="joke-text">{{ joke.text|nl2br }}</p>
+                {% endif %}
+            </figure>
+        </section>
+    {% endif %}
+
     <section class="mx-auto max-w-3xl px-4 py-8 text-center" aria-labelledby="journal-title">
         <twig:Ornament/>
         <h2 id="journal-title" class="section-title">Личен дневник</h2>
@@ -91,19 +109,4 @@
             {% endif %}
         </p>
     </section>
-
-    {% if latest is not empty %}
-        <section class="mx-auto max-w-6xl px-4 py-8" aria-labelledby="latest-title">
-            <twig:Ornament/>
-            <h2 id="latest-title" class="section-title">Последни куестове</h2>
-            <ul class="card-grid" role="list">
-                {% for quest in latest %}
-                    <li><twig:QuestCard :quest="quest"/></li>
-                {% endfor %}
-            </ul>
-            <p class="mt-8 text-center">
-                <a href="{{ path('app_quests') }}" class="btn">Всички куестове</a>
-            </p>
-        </section>
-    {% endif %}
 {% endblock %}

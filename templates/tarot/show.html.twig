@@ -3,30 +3,6 @@
 {% block description %}Една карта таро, тема за размисъл и малка задача за днес.{% endblock %}
 {% block robots %}<meta name="turbo-cache-control" content="no-cache">{% endblock %}
 
-{% macro spread(card, answer = null) %}
-    <div class="scroll-sheet grid items-center gap-6 sm:grid-cols-[11rem_1fr]">
-        <div class="mx-auto w-40 {{ card.reversed ? 'rotate-180' }}">
-            {% if card.image %}
-                <img class="w-full rounded-lg shadow-lg" src="{{ asset(card.image) }}" alt="{{ card.name }}">
-            {% else %}
-                <div class="grid aspect-[3/5] place-items-center rounded-lg border-4 border-double bg-[var(--parchment-deep)] text-center" aria-hidden="true">
-                    <span>✦</span><span class="text-6xl">☾</span><span>{{ card.name }}</span>
-                </div>
-            {% endif %}
-        </div>
-        <div class="min-w-0 space-y-3">
-            <p class="eyebrow">{{ card.reversed ? 'Обърната' : 'Права' }} · {{ card.keywords }}</p>
-            <h2 class="section-title">{{ card.name }}</h2>
-            {% if answer is not null %}
-                <p class="whitespace-pre-line break-words">{{ answer }}</p>
-            {% else %}
-                <p>{{ card.meaning }}</p>
-                <p class="border-l-2 pl-4"><strong>Странична задача</strong><br>{{ card.task }}</p>
-            {% endif %}
-        </div>
-    </div>
-{% endmacro %}
-
 {% block body %}
     <article class="mx-auto max-w-3xl space-y-6 px-4 py-10">
         <header class="text-center">
@@ -34,42 +10,14 @@
             <h1 class="page-title">Карта на деня</h1>
             <p class="page-lead">Бъдещето си е твоя работа. Ето една идея за днес.</p>
         </header>
-        {{ _self.spread(card) }}
+        <turbo-frame id="today-card" class="block">
+            {{ include('tarot/_spread.html.twig', {card: card, answer: null}, with_context = false) }}
+        </turbo-frame>
         <twig:Ornament/>
-        <section id="vrachka" class="space-y-4">
+        <section id="vrachka" class="space-y-4 text-center">
             <h2 class="section-title">Виртуална врачка</h2>
-            {% if guest %}
-                <p>Тази карта е твоя до полунощ в този браузър. Влез, за да видиш картата на профила си и да зададеш един въпрос на ден на врачката.</p>
-                <a class="btn" href="{{ path('app_user_login', {kam: path('app_tarot')}) }}">Вход</a>
-                <a class="btn btn-outline" href="{{ path('app_register', {kam: path('app_tarot')}) }}">Регистрация</a>
-            {% elseif reading %}
-                <p class="break-words">„{{ reading.question }}“</p>
-                {% if reading.answer is null %}
-                    <p role="status">{{ reading.busy ? 'Врачката още мисли. Презареди след малко.' : 'Врачката си изгуби думите. Ето какво означава картата сама по себе си.' }}</p>
-                {% endif %}
-                {{ _self.spread(second, reading.answer) }}
-                {% if reading.answer is null and not reading.busy and available and reading.attempts < maxAttempts %}
-                    <form method="post" action="{{ path('app_tarot_ask') }}" data-turbo="false">
-                        <input type="hidden" name="_token" value="{{ csrf_token('tarot-' ~ day) }}">
-                        <input type="hidden" name="retry" value="1">
-                        <button class="btn">Опитай пак</button> Същата карта, същият въпрос.
-                    </form>
-                {% else %}
-                    <p>Нов въпрос можеш да зададеш утре.</p>
-                {% endif %}
-            {% elseif available %}
-                <form method="post" action="{{ path('app_tarot_ask') }}" class="space-y-3" data-turbo="false">
-                    <input type="hidden" name="_token" value="{{ csrf_token('tarot-' ~ day) }}">
-                    <label class="block font-bold" for="question">Твоят въпрос</label>
-                    <textarea class="w-full rounded border p-3" id="question" name="question" required maxlength="200" rows="3" aria-describedby="hint"></textarea>
-                    <p id="hint">До 200 знака. Опитай с „На какво да обърна внимание днес в…“ вместо въпрос с „да“ или „не“.</p>
-                    <p>Имаш един въпрос на ден и отделна карта. За тълкуването изпращаме въпроса и картата до OpenAI.
-                        Пропусни имената и личните данни. Отговорът е за забавление.</p>
-                    <button class="btn">Изтегли карта</button>
-                </form>
-            {% else %}
-                <p>Врачката си почива. Картата на деня е на твое разположение.</p>
-            {% endif %}
+            <p>Имаш въпрос? За него ще изтеглиш отделна карта.</p>
+            <a class="btn" href="{{ path('app_tarot_question') }}" data-turbo-prefetch="false">Задай личен въпрос</a>
         </section>
         <p class="text-center text-sm">Илюстрации от Памела Колман Смит · 1909<br>Сканирани от Саския Янсен · <a href="https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck_(Roses_%26_Lilies)" rel="noreferrer" data-turbo="false">Уикимедия Общомедия</a></p>
     </article>

@@ -76,7 +76,7 @@
                     <ul>
                         {# the paths are chosen on the page of the quests itself #}
                         <li><a href="{{ path('app_quests') }}" {{ current_route in ['app_quests', 'app_quest', 'app_path'] ? 'aria-current="page"' }}>Куестове</a></li>
-                        <li><a href="{{ path('app_tarot') }}" {{ current_route == 'app_tarot' ? 'aria-current="page"' }}>Таро</a></li>
+                        <li><a href="{{ path('app_tarot') }}" {{ current_route starts with 'app_tarot' ? 'aria-current="page"' }}>Таро</a></li>
                         {# the personal pages belong to "Дневник", wherever their addresses are #}
                         {% set personal = current_user() and (current_route starts with 'app_journal' or current_route in ['app_profile', 'app_errand_notes']) %}
                         <li><a href="{{ path('app_certificates') }}" {{ current_route starts with 'app_certificate' ? 'aria-current="page"' }}>{{ 'menu'|trans({}, 'buro') }}</a></li>

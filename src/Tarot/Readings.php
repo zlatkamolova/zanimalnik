@@ -34,10 +34,41 @@ final readonly class Readings
             [$day, $draw['card_id'], $draw['reversed'], $user]);
     }
 
-    public function find(int $user, string $day): array|false
+    public function guestsReady(): bool
     {
-        return $this->db->fetchAssociative('SELECT *, COALESCE(busy_until > UTC_TIMESTAMP(), 0) AS busy
-            FROM tarot_reading WHERE user_id = ? AND draw_date = ?', [$user, $day]);
+        // Code is deployed a few minutes before the hosting cron runs migrations.
+        return (bool) $this->db->fetchOne("SELECT 1 FROM information_schema.TABLES
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'tarot_guest_reading'");
+    }
+
+    public function forgetGuests(): void
+    {
+        if ($this->guestsReady()) {
+            $this->db->executeStatement('DELETE FROM tarot_guest_reading WHERE draw_date < ?', [DailyCard::today()]);
+        }
+    }
+
+    public function networkUsed(GuestPass $guest, string $day): bool
+    {
+        return (bool) $this->db->fetchOne('SELECT 1 FROM tarot_guest_reading WHERE draw_date = ? AND ip_hash = ?',
+            [$day, $guest->network]);
+    }
+
+    // The IP hash only limits submissions. It never gives access to another browser's reading.
+    private function owner(int|GuestPass $user): array
+    {
+        return $user instanceof GuestPass
+            ? ['tarot_guest_reading', 'browser_hash', $user->browser]
+            : ['tarot_reading', 'user_id', $user];
+    }
+
+    public function find(int|GuestPass $user, string $day): array|false
+    {
+        [$table, $column, $id] = $this->owner($user);
+
+        return $this->db->fetchAssociative("SELECT card_id, reversed, question, answer, attempts,
+            COALESCE(busy_until > UTC_TIMESTAMP(), 0) AS busy
+            FROM $table WHERE $column = ? AND draw_date = ?", [$id, $day]);
     }
 
     public function available(string $day): bool
@@ -47,7 +78,7 @@ final readonly class Readings
     }
 
     /** Null question means an explicit retry. Never replace the original draw or question. */
-    public function submit(int $user, string $day, ?string $question): void
+    public function submit(int|GuestPass $user, string $day, ?string $question): void
     {
         if (!$this->available($day)) {
             return;
@@ -65,19 +96,30 @@ final readonly class Readings
                 if ($row) {
                     return false;
                 }
-                $inserted = $this->db->executeStatement('INSERT INTO tarot_reading
-                    (user_id, draw_date, card_id, reversed, question, model, created_at, attempts)
-                    SELECT id, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), 0 FROM users WHERE id = ?',
-                    [$day, random_int(0, 77), random_int(0, 1), $question, $this->oracle->model, $user]);
-                if (!$inserted) {
-                    return false;
+                if ($user instanceof GuestPass) {
+                    if ($this->networkUsed($user, $day)) {
+                        return false;
+                    }
+                    $this->db->executeStatement('INSERT INTO tarot_guest_reading
+                        (browser_hash, ip_hash, draw_date, card_id, reversed, question, model, created_at, attempts)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), 0)',
+                        [$user->browser, $user->network, $day, random_int(0, 77), random_int(0, 1), $question, $this->oracle->model]);
+                } else {
+                    $inserted = $this->db->executeStatement('INSERT INTO tarot_reading
+                        (user_id, draw_date, card_id, reversed, question, model, created_at, attempts)
+                        SELECT id, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), 0 FROM users WHERE id = ?',
+                        [$day, random_int(0, 77), random_int(0, 1), $question, $this->oracle->model, $user]);
+                    if (!$inserted) {
+                        return false;
+                    }
                 }
             } elseif (!$row || $row['busy'] || null !== $row['answer'] || $row['attempts'] >= self::MAX_ATTEMPTS) {
                 return false;
             }
-            $this->db->executeStatement('UPDATE tarot_reading SET attempts = attempts + 1,
+            [$table, $column, $id] = $this->owner($user);
+            $this->db->executeStatement("UPDATE $table SET attempts = attempts + 1,
                 busy_until = UTC_TIMESTAMP() + INTERVAL 60 SECOND, model = ?
-                WHERE user_id = ? AND draw_date = ?', [$this->oracle->model, $user, $day]);
+                WHERE $column = ? AND draw_date = ?", [$this->oracle->model, $id, $day]);
             $this->db->executeStatement('UPDATE tarot_usage SET requests = requests + 1 WHERE draw_date = ?', [$day]);
 
             return $this->find($user, $day);
@@ -95,9 +137,10 @@ final readonly class Readings
 
         $this->db->transactional(function () use ($result, $day, $user, $reading) {
             $this->db->executeStatement('UPDATE tarot_usage SET tokens = tokens + ? WHERE draw_date = ?', [$result['tokens'], $day]);
-            $this->db->executeStatement('UPDATE tarot_reading SET answer = ?, tokens = tokens + ?, busy_until = NULL
-                WHERE user_id = ? AND draw_date = ? AND attempts = ?',
-                [$result['answer'], $result['tokens'], $user, $day, $reading['attempts']]);
+            [$table, $column, $id] = $this->owner($user);
+            $this->db->executeStatement("UPDATE $table SET answer = ?, tokens = tokens + ?, busy_until = NULL
+                WHERE $column = ? AND draw_date = ? AND attempts = ?",
+                [$result['answer'], $result['tokens'], $id, $day, $reading['attempts']]);
         });
     }
 }
