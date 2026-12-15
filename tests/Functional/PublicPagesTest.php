@@ -62,11 +62,20 @@ final class PublicPagesTest extends WebDatabaseTestCase
     }
 
     #[DataProvider('pages')]
-    public function testNoCookiesOnPublicPages(string $url): void
+    public function testCookiesOnPublicPages(string $url): void
     {
         $this->client->request('GET', $url);
 
-        self::assertSame([], $this->client->getResponse()->headers->getCookies(), 'Only the sign-of-the-day cookie is allowed, and it is set in the browser.');
+        $cookies = $this->client->getResponse()->headers->getCookies();
+        if ('/karta-na-denya' === $url) {
+            self::assertCount(1, $cookies);
+            self::assertSame('zanimalnik_tarot', $cookies[0]->getName());
+            self::assertSame($url, $cookies[0]->getPath());
+            self::assertTrue($cookies[0]->isHttpOnly());
+            self::assertSame(strtotime('tomorrow'), $cookies[0]->getExpiresTime());
+        } else {
+            self::assertSame([], $cookies);
+        }
     }
 
     public function testPagesOfTheFormerSiteLeadToAboutTheSite(): void

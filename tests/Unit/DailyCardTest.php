@@ -11,7 +11,7 @@ final class DailyCardTest extends TestCase
     {
         $cards = new DailyCard('key');
         $day = '2026-12-15';
-        self::assertSame(['card_id' => 61, 'reversed' => 0], $cards->draw($day));
+        self::assertSame(['card_id' => 75, 'reversed' => 0], $cards->draw($day, str_repeat('ab', 16)));
         self::assertSame(['card_id' => 43, 'reversed' => 1], $cards->draw($day, 2));
         $seen = [];
         for ($i = 1; $i <= 10000; ++$i) {

@@ -15,6 +15,22 @@ final class TarotTest extends WebDatabaseTestCase
         $this->em->getConnection()->executeStatement('DELETE FROM tarot_usage');
     }
 
+    public function testBrowserKeepsItsOwnCardWithoutSavingHistory(): void
+    {
+        $path = '/karta-na-denya';
+        $first = $this->client->request('GET', $path)->filter('article img')->attr('src');
+        $cookie = $this->client->getResponse()->headers->getCookies()[0];
+        self::assertMatchesRegularExpression('/^[a-f0-9]{32}$/', $cookie->getValue());
+        $again = $this->client->request('GET', $path)->filter('article img')->attr('src');
+        self::assertSame($first, $again);
+        self::assertSame([], $this->client->getResponse()->headers->getCookies());
+        $this->client->getCookieJar()->clear();
+        $this->client->request('GET', $path);
+        $other = $this->client->getResponse()->headers->getCookies()[0];
+        self::assertNotSame($cookie->getValue(), $other->getValue());
+        self::assertSame(0, (int) $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM tarot_draw'));
+    }
+
     public function testGuestsAndPersonalHistoryWithoutKey(): void
     {
         $this->client->request('GET', '/karta-na-denya');

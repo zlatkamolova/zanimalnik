@@ -17,9 +17,9 @@ final readonly class DailyCard
     }
 
     /** @return array{card_id:int,reversed:int} */
-    public function draw(string $day, ?int $user = null): array
+    public function draw(string $day, int|string $user): array
     {
-        $seed = null === $user ? $day : $user.'|'.$day;
+        $seed = (is_int($user) ? $user : 'guest:'.$user).'|'.$day;
         $bytes = hash_hmac('sha256', $seed, $this->secret, true);
         // Unsigned big endian, reducing as we go to avoid signed integer overflow.
         $id = 0;

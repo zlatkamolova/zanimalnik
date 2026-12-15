@@ -8,6 +8,7 @@ use App\Tarot\DailyCard;
 use App\Tarot\Readings;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Target;
+use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
@@ -22,18 +23,33 @@ final class TarotController extends AbstractController
     {
         $day = DailyCard::today();
         $id = $this->getUser()?->getId();
-        $draw = $daily->draw($day, $id);
         if (null === $id) {
+            $guest = $request->cookies->all()['zanimalnik_tarot'] ?? null;
+            $new = !is_string($guest) || !preg_match('/\A[a-f0-9]{32}\z/', $guest);
+            if ($new) {
+                $guest = bin2hex(random_bytes(16));
+            }
+            $draw = $daily->draw($day, $guest);
+            $midnight = (new \DateTimeImmutable($day, new \DateTimeZone(Kernel::TIMEZONE)))->modify('+1 day');
+            // Share only the rendered face, never a visitor's cookie.
             $key = 'tarot.'.$day.'.'.hash('sha256', $request->getUriForPath('').json_encode($draw));
-            $html = $cache->get($key, function (ItemInterface $item) use ($day, $readings, $draw) {
-                $item->expiresAt((new \DateTimeImmutable($day, new \DateTimeZone(Kernel::TIMEZONE)))->modify('+1 day'));
+            $html = $cache->get($key, function (ItemInterface $item) use ($day, $readings, $draw, $midnight) {
+                $item->expiresAt($midnight);
 
                 return $this->renderView('tarot/show.html.twig', ['day' => $day, 'card' => $readings->card($draw), 'guest' => true]);
             });
 
-            return new Response($html, headers: ['Cache-Control' => 'private, no-store']);
+            $response = new Response($html, headers: ['Cache-Control' => 'private, no-store']);
+            if ($new) {
+                $response->headers->setCookie(Cookie::create('zanimalnik_tarot', $guest, $midnight,
+                    $request->getBaseUrl().$request->getPathInfo(), secure: $request->isSecure(),
+                    httpOnly: true, sameSite: Cookie::SAMESITE_LAX));
+            }
+
+            return $response;
         }
 
+        $draw = $daily->draw($day, $id);
         $readings->remember($id, $day, $draw);
         $reading = $readings->find($id, $day);
 

@@ -39,7 +39,7 @@
         <section id="vrachka" class="space-y-4">
             <h2 class="section-title">Виртуална врачка</h2>
             {% if guest %}
-                <p>Днес всички гости споделят тази карта. Влез за своя лична карта и един въпрос на ден към врачката.</p>
+                <p>Тази карта е твоя до полунощ в този браузър. Влез, за да видиш картата на профила си и да зададеш един въпрос на ден на врачката.</p>
                 <a class="btn" href="{{ path('app_user_login', {kam: path('app_tarot')}) }}">Вход</a>
                 <a class="btn btn-outline" href="{{ path('app_register', {kam: path('app_tarot')}) }}">Регистрация</a>
             {% elseif reading %}
