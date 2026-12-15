@@ -26,6 +26,9 @@ framework:
             limit: 10
             interval: '1 hour'
 
+        tarot_user: { policy: fixed_window, limit: 6, interval: '1 minute' }
+        tarot_ip: { policy: fixed_window, limit: 30, interval: '1 minute' }
+
 when@test:
     framework:
         rate_limiter:

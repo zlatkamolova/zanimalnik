@@ -17,6 +17,9 @@
     </section>
 
     <twig:SignOfTheDay/>
+    <p class="px-4 pb-6 text-center">
+        <a class="btn btn-outline" href="{{ path('app_tarot') }}">✧ Карта на деня</a>
+    </p>
 
     {% if daily is not empty %}
         <section class="mx-auto max-w-6xl px-4 py-8" aria-labelledby="daily-title">

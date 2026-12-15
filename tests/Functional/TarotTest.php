@@ -1,0 +1,146 @@
+<?php
+
+namespace App\Tests\Functional;
+
+use App\Tarot\DailyCard;
+use App\Tarot\Oracle;
+use App\Tarot\Readings;
+use App\Tests\Support\WebDatabaseTestCase;
+
+final class TarotTest extends WebDatabaseTestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->em->getConnection()->executeStatement('DELETE FROM tarot_usage');
+    }
+
+    public function testBrowserKeepsItsOwnCardWithoutSavingHistory(): void
+    {
+        $path = '/karta-na-denya';
+        $first = $this->client->request('GET', $path)->filter('article img')->attr('src');
+        $cookie = $this->client->getResponse()->headers->getCookies()[0];
+        self::assertMatchesRegularExpression('/^[a-f0-9]{32}$/', $cookie->getValue());
+        $again = $this->client->request('GET', $path)->filter('article img')->attr('src');
+        self::assertSame($first, $again);
+        self::assertSame([], $this->client->getResponse()->headers->getCookies());
+        $this->client->getCookieJar()->clear();
+        $this->client->request('GET', $path);
+        $other = $this->client->getResponse()->headers->getCookies()[0];
+        self::assertNotSame($cookie->getValue(), $other->getValue());
+        self::assertSame(0, (int) $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM tarot_draw'));
+    }
+
+    public function testGuestsAndPersonalHistoryWithoutKey(): void
+    {
+        $this->client->request('GET', '/karta-na-denya');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('textarea');
+        $this->client->request('POST', '/karta-na-denya/vapros');
+        self::assertResponseRedirects('/vhod');
+
+        $user = $this->createUser('cards@example.org', []);
+        $this->client->loginUser($user);
+        for ($i = 0; $i < 2; ++$i) {
+            $this->client->request('GET', '/karta-na-denya');
+            self::assertResponseIsSuccessful();
+            self::assertSelectorTextContains('#vrachka', 'Врачката си почива');
+        }
+        $db = $this->em->getConnection();
+        self::assertSame(1, (int) $db->fetchOne('SELECT COUNT(*) FROM tarot_draw'));
+        self::assertSame(156, (int) $db->fetchOne('SELECT COUNT(*) FROM tarot_meaning'));
+        $this->client->request('POST', '/karta-na-denya/vapros', ['question' => 'Как?']);
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testFormValidationRetryAndPrivateAnswer(): void
+    {
+        $this->client->disableReboot();
+        $oracle = new class('', 'fake') extends Oracle {
+            public int $calls = 0;
+
+            public function enabled(): bool
+            {
+                return true;
+            }
+
+            public function ask(array $card, string $question): array
+            {
+                if (1 === ++$this->calls) {
+                    throw new \RuntimeException('Offline');
+                }
+
+                return ['answer' => '<b>Личен отговор</b> '.$card['name'].' '.$question, 'tokens' => 80];
+            }
+        };
+        static::getContainer()->set(Oracle::class, $oracle);
+        $user = $this->createUser('form@example.org', []);
+        $other = $this->createUser('other@example.org', []);
+        $this->client->loginUser($user);
+        $page = $this->client->request('GET', '/karta-na-denya');
+        $token = $page->filter('#vrachka input[name="_token"]')->attr('value');
+        $url = '/karta-na-denya/vapros';
+        $this->client->request('POST', $url, ['_token' => $token, 'question' => str_repeat('а', 201)]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(0, $oracle->calls);
+        $this->client->request('POST', $url, ['_token' => $token, 'question' => 'Как да уча?']);
+        self::assertResponseStatusCodeSame(303);
+        $page = $this->client->followRedirect();
+        self::assertSelectorTextContains('#vrachka', 'Странична задача');
+        $this->client->submit($page->selectButton('Опитай пак')->form());
+        $this->client->followRedirect();
+        $this->client->request('GET', '/karta-na-denya');
+        self::assertSelectorTextContains('#vrachka', '<b>Личен отговор</b>');
+        self::assertSelectorNotExists('#vrachka b');
+        self::assertSame(2, $oracle->calls);
+        $this->client->loginUser($other);
+        $this->client->request('GET', '/karta-na-denya');
+        self::assertSelectorExists('#question');
+        self::assertSelectorTextNotContains('#vrachka', 'Как да уча?');
+    }
+
+    public function testOnlyOneDrawRetriesAndBudget(): void
+    {
+        $day = DailyCard::today();
+        $db = $this->em->getConnection();
+        $first = $this->createUser('one@example.org', [])->getId();
+        $next = $this->createUser('two@example.org', [])->getId();
+        $oracle = new class('', 'fake') extends Oracle {
+            public array $calls = [];
+            public bool $fail = true;
+
+            public function enabled(): bool
+            {
+                return true;
+            }
+
+            public function ask(array $card, string $question): array
+            {
+                $this->calls[] = [$card, $question];
+
+                return ['answer' => $this->fail ? null : $card['name'].' '.$question, 'tokens' => 20];
+            }
+        };
+        $service = new Readings($db, $oracle, 6, __DIR__);
+        $service->submit($first, $day, 'Къде?');
+        $service->submit($first, $day, 'Подмяна?');
+        for ($i = 0; $i < 5; ++$i) {
+            $service->submit($first, $day, null);
+        }
+        self::assertSame(array_fill(0, 4, $oracle->calls[0]), $oracle->calls);
+        self::assertNull($service->find($first, $day)['answer']);
+        self::assertFalse($service->find($next, $day));
+
+        $oracle->fail = false;
+        $service->submit($next, $day, 'Кога?');
+        $service->submit($next, $day, null);
+        $service->submit($next, $day, 'Друг?');
+        self::assertCount(5, $oracle->calls);
+        self::assertStringContainsString('Кога?', $service->find($next, $day)['answer']);
+        $third = $this->createUser('three@example.org', [])->getId();
+        $limited = new Readings($db, $oracle, 5, __DIR__);
+        $limited->submit($third, $day, 'Защо?');
+        self::assertFalse($service->find($third, $day));
+        self::assertSame(100, (int) $db->fetchOne('SELECT tokens FROM tarot_usage WHERE draw_date = ?', [$day]));
+    }
+}
