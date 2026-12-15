@@ -42,6 +42,21 @@ final class DailyCardTest extends TestCase
         }
     }
 
+    public function testLocalIllustrations(): void
+    {
+        $hashes = [];
+        for ($id = 0; $id < 78; ++$id) {
+            $file = dirname(__DIR__, 2).'/public_html/images/tarot/'.$id.'.webp';
+            self::assertFileExists($file);
+            $size = getimagesize($file);
+            self::assertSame(IMAGETYPE_WEBP, $size[2], $file);
+            self::assertSame(600, $size[1], $file);
+            self::assertLessThan($size[1], $size[0], $file);
+            $hashes[] = hash_file('sha256', $file);
+        }
+        self::assertCount(78, array_unique($hashes));
+    }
+
     public function testSofiaMidnight(): void
     {
         self::assertSame('2026-12-14', DailyCard::today(new \DateTimeImmutable('2026-12-14T21:59:59Z')));
