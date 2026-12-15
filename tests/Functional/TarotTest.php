@@ -15,6 +15,38 @@ final class TarotTest extends WebDatabaseTestCase
         $this->em->getConnection()->executeStatement('DELETE FROM tarot_usage');
     }
 
+    public function testDeletingAccountAlsoWorksWithoutDatabaseCascades(): void
+    {
+        $db = $this->em->getConnection();
+        $user = $this->createUser('remove@example.org', []);
+        $id = $user->getId();
+        $other = $this->createUser('keep@example.org', [])->getId();
+        $day = DailyCard::today();
+        $service = new Readings($db, new Oracle('', ''), 0, __DIR__);
+        // MariaDB LIKE copies columns and indexes but omits foreign keys.
+        $db->executeStatement('CREATE TEMPORARY TABLE copy_tarot_draw LIKE tarot_draw');
+        $db->executeStatement('ALTER TABLE copy_tarot_draw RENAME TO tarot_draw');
+        $db->executeStatement('CREATE TEMPORARY TABLE copy_tarot_reading LIKE tarot_reading');
+        $db->executeStatement('ALTER TABLE copy_tarot_reading RENAME TO tarot_reading');
+        try {
+            foreach ([$id, $other] as $owner) {
+                $service->remember($owner, $day, ['card_id' => 1, 'reversed' => 0]);
+                $db->insert('tarot_reading', [
+                    'user_id' => $owner, 'draw_date' => $day, 'card_id' => 3, 'reversed' => 1,
+                    'question' => 'Как?', 'model' => 'test', 'created_at' => $day, 'attempts' => 1,
+                ]);
+            }
+            $this->em->remove($user);
+            $this->em->flush();
+            $service->remember($id, $day, ['card_id' => 2, 'reversed' => 1]);
+            self::assertSame([$other], array_map('intval', $db->fetchFirstColumn('SELECT user_id FROM tarot_draw')));
+            self::assertFalse($service->find($id, $day));
+            self::assertNotFalse($service->find($other, $day));
+        } finally {
+            $db->executeStatement('DROP TEMPORARY TABLE tarot_reading, tarot_draw');
+        }
+    }
+
     public function testBrowserKeepsItsOwnCardWithoutSavingHistory(): void
     {
         $path = '/karta-na-denya';

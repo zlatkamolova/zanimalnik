@@ -30,8 +30,8 @@ final readonly class Readings
     public function remember(int $user, string $day, array $draw): void
     {
         $this->db->executeStatement('INSERT INTO tarot_draw (user_id, draw_date, card_id, reversed)
-            VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE user_id = user_id',
-            [$user, $day, $draw['card_id'], $draw['reversed']]);
+            SELECT id, ?, ?, ? FROM users WHERE id = ? ON DUPLICATE KEY UPDATE user_id = user_id',
+            [$day, $draw['card_id'], $draw['reversed'], $user]);
     }
 
     public function find(int $user, string $day): array|false
@@ -65,10 +65,13 @@ final readonly class Readings
                 if ($row) {
                     return false;
                 }
-                $this->db->executeStatement('INSERT INTO tarot_reading
+                $inserted = $this->db->executeStatement('INSERT INTO tarot_reading
                     (user_id, draw_date, card_id, reversed, question, model, created_at, attempts)
-                    VALUES (?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), 0)',
-                    [$user, $day, random_int(0, 77), random_int(0, 1), $question, $this->oracle->model]);
+                    SELECT id, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), 0 FROM users WHERE id = ?',
+                    [$day, random_int(0, 77), random_int(0, 1), $question, $this->oracle->model, $user]);
+                if (!$inserted) {
+                    return false;
+                }
             } elseif (!$row || $row['busy'] || null !== $row['answer'] || $row['attempts'] >= self::MAX_ATTEMPTS) {
                 return false;
             }
