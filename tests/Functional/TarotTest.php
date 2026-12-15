@@ -21,7 +21,7 @@ final class TarotTest extends WebDatabaseTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('textarea');
         $this->client->request('POST', '/karta-na-denya/vapros');
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseRedirects('/vhod');
 
         $user = $this->createUser('cards@example.org', []);
         $this->client->loginUser($user);
