@@ -10,6 +10,7 @@ parameters:
     env(OPENAI_API_KEY): ''
     env(OPENAI_MODEL): ''
     env(TAROT_DAILY_LIMIT): '200'
+    env(TAROT_GUEST_ENABLED): '1'
     env(TAROT_SECRET): '%kernel.secret%'
     # GoatCounter site code; empty = no visitor statistics (see .env / .env.prod)
     env(GOATCOUNTER_CODE): ''

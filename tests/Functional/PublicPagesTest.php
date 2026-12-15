@@ -165,6 +165,16 @@ final class PublicPagesTest extends WebDatabaseTestCase
         self::assertSelectorTextContains('.results-count', '1 куест');
     }
 
+    public function testHomePlacesTarotFirstAndJournalLast(): void
+    {
+        $page = $this->client->request('GET', '/');
+        $sections = $page->filter('main > section[aria-labelledby]')->each(fn (Crawler $s) => $s->attr('aria-labelledby'));
+        self::assertSame(['tarot-title', 'errand-title', 'sign-title', 'daily-title', 'paths-title', 'joke-title', 'journal-title'], $sections);
+        self::assertSelectorNotExists('#latest-title');
+        self::assertSelectorExists('#today-card[src="/karta-na-denya"]');
+        self::assertSelectorTextContains('a[href="/karta-na-denya/vapros"]', 'Задай личен въпрос');
+    }
+
     public function testHomeShowsOneDailyChallengePerPath(): void
     {
         $crawler = $this->client->request('GET', '/');

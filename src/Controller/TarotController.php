@@ -2,11 +2,12 @@
 
 namespace App\Controller;
 
-use App\Entity\User;
 use App\Kernel;
 use App\Tarot\DailyCard;
+use App\Tarot\GuestPass;
 use App\Tarot\Readings;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,50 +19,86 @@ use Symfony\Contracts\Cache\ItemInterface;
 
 final class TarotController extends AbstractController
 {
+    private const COOKIE = 'zanimalnik_tarot';
+
+    public function __construct(
+        #[Autowire('%env(bool:TAROT_GUEST_ENABLED)%')] private readonly bool $guestEnabled,
+        #[Autowire('%env(TAROT_SECRET)%')] private readonly string $secret,
+    ) {
+    }
+
+    private function browser(Request $request): ?string
+    {
+        $value = $request->cookies->all()[self::COOKIE] ?? null;
+
+        return is_string($value) && preg_match('/\A[a-f0-9]{32}\z/', $value) ? $value : null;
+    }
+
+    private function midnight(string $day): \DateTimeImmutable
+    {
+        return (new \DateTimeImmutable($day, new \DateTimeZone(Kernel::TIMEZONE)))->modify('+1 day');
+    }
+
+    private function response(Request $request, string $day, ?string $browser): Response
+    {
+        $response = new Response(headers: ['Cache-Control' => 'private, no-store']);
+        if (null !== $browser && null === $this->browser($request)) {
+            $response->headers->setCookie(Cookie::create(self::COOKIE, $browser, $this->midnight($day),
+                $this->generateUrl('app_tarot'), secure: $request->isSecure(),
+                httpOnly: true, sameSite: Cookie::SAMESITE_LAX));
+        }
+
+        return $response;
+    }
+
     #[Route('/karta-na-denya', name: 'app_tarot', methods: ['GET'])]
     public function show(Request $request, DailyCard $daily, Readings $readings, CacheInterface $cache): Response
     {
         $day = DailyCard::today();
         $id = $this->getUser()?->getId();
+        $browser = null === $id ? ($this->browser($request) ?? bin2hex(random_bytes(16))) : null;
+        $draw = $daily->draw($day, $id ?? $browser);
+        $response = $this->response($request, $day, $browser);
         if (null === $id) {
-            $guest = $request->cookies->all()['zanimalnik_tarot'] ?? null;
-            $new = !is_string($guest) || !preg_match('/\A[a-f0-9]{32}\z/', $guest);
-            if ($new) {
-                $guest = bin2hex(random_bytes(16));
-            }
-            $draw = $daily->draw($day, $guest);
-            $midnight = (new \DateTimeImmutable($day, new \DateTimeZone(Kernel::TIMEZONE)))->modify('+1 day');
-            // Share only the rendered face, never a visitor's cookie.
-            $key = 'tarot.'.$day.'.'.hash('sha256', $request->getUriForPath('').json_encode($draw));
-            $html = $cache->get($key, function (ItemInterface $item) use ($day, $readings, $draw, $midnight) {
-                $item->expiresAt($midnight);
+            // Cache only the daily card. Personal questions always have a separate, private response.
+            $key = 'tarot.daily.'.$day.'.'.hash('sha256', $request->getUriForPath('').json_encode($draw));
+            $html = $cache->get($key, function (ItemInterface $item) use ($day, $readings, $draw) {
+                $item->expiresAt($this->midnight($day));
 
-                return $this->renderView('tarot/show.html.twig', ['day' => $day, 'card' => $readings->card($draw), 'guest' => true]);
+                return $this->renderView('tarot/show.html.twig', ['day' => $day, 'card' => $readings->card($draw)]);
             });
 
-            $response = new Response($html, headers: ['Cache-Control' => 'private, no-store']);
-            if ($new) {
-                $response->headers->setCookie(Cookie::create('zanimalnik_tarot', $guest, $midnight,
-                    $request->getBaseUrl().$request->getPathInfo(), secure: $request->isSecure(),
-                    httpOnly: true, sameSite: Cookie::SAMESITE_LAX));
-            }
-
-            return $response;
+            return $response->setContent($html);
         }
 
-        $draw = $daily->draw($day, $id);
         $readings->remember($id, $day, $draw);
-        $reading = $readings->find($id, $day);
 
-        return $this->render('tarot/show.html.twig', [
+        return $this->render('tarot/show.html.twig', ['day' => $day, 'card' => $readings->card($draw)], $response);
+    }
+
+    #[Route('/karta-na-denya/vapros', name: 'app_tarot_question', methods: ['GET'])]
+    public function question(Request $request, Readings $readings): Response
+    {
+        $day = DailyCard::today();
+        $id = $this->getUser()?->getId();
+        $guest = null === $id;
+        $browser = $guest && $this->guestEnabled ? ($this->browser($request) ?? bin2hex(random_bytes(16))) : null;
+        $owner = $id;
+        if ($browser && $readings->guestsReady()) {
+            $owner = new GuestPass($browser, (string) $request->getClientIp(), $day, $this->secret);
+        }
+        $reading = null !== $owner ? $readings->find($owner, $day) : false;
+
+        return $this->render('tarot/question.html.twig', [
             'day' => $day,
-            'guest' => false,
-            'card' => $readings->card($draw),
+            'guest' => $guest,
+            'loginRequired' => $guest && !$this->guestEnabled,
+            'networkUsed' => !$reading && $owner instanceof GuestPass && $readings->networkUsed($owner, $day),
             'reading' => $reading,
             'second' => $reading ? $readings->card($reading) : null,
-            'available' => $readings->available($day),
+            'available' => null !== $owner && $readings->available($day),
             'maxAttempts' => Readings::MAX_ATTEMPTS,
-        ], new Response(headers: ['Cache-Control' => 'private, no-store']));
+        ], $this->response($request, $day, $browser));
     }
 
     #[Route('/karta-na-denya/vapros', name: 'app_tarot_ask', methods: ['POST'])]
@@ -71,22 +108,31 @@ final class TarotController extends AbstractController
         #[Target('tarot_user.limiter')] RateLimiterFactoryInterface $userLimit,
         #[Target('tarot_ip.limiter')] RateLimiterFactoryInterface $ipLimit,
     ): Response {
-        $user = $this->getUser();
         $day = DailyCard::today();
-        if (!$user instanceof User || !$this->isCsrfTokenValid('tarot-'.$day, $request->request->getString('_token'))) {
+        $owner = $this->getUser()?->getId();
+        $guest = null === $owner;
+        $token = ($guest ? 'tarot-guest-' : 'tarot-').$day;
+        if (!$this->isCsrfTokenValid($token, $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException();
         }
-        $id = $user->getId();
+        if ($guest) {
+            $browser = $this->browser($request);
+            if (!$this->guestEnabled || !$browser || !$readings->guestsReady()) {
+                throw $this->createAccessDeniedException();
+            }
+            $owner = new GuestPass($browser, (string) $request->getClientIp(), $day, $this->secret);
+        }
+        $limitKey = $guest ? 'guest-'.bin2hex($owner->browser) : (string) $owner;
         if (!$ipLimit->create($request->getClientIp())->consume()->isAccepted()
-            || !$userLimit->create((string) $id)->consume()->isAccepted()) {
+            || !$userLimit->create($limitKey)->consume()->isAccepted()) {
             return new Response('Изчакай минутка и опитай отново.', 429);
         }
         $question = $request->request->getBoolean('retry') ? null : trim($request->request->getString('question'));
         if (null !== $question && (!preg_match('/\S/u', $question) || mb_strlen($question) > 200)) {
             return new Response('Напиши въпрос от 1 до 200 знака.', 422);
         }
-        $readings->submit($id, $day, $question);
+        $readings->submit($owner, $day, $question);
 
-        return $this->redirectToRoute('app_tarot', ['_fragment' => 'vrachka'], 303);
+        return $this->redirectToRoute('app_tarot_question', [], 303);
     }
 }

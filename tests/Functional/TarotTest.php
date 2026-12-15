@@ -13,6 +13,7 @@ final class TarotTest extends WebDatabaseTestCase
     {
         parent::setUp();
         $this->em->getConnection()->executeStatement('DELETE FROM tarot_usage');
+        $this->em->getConnection()->executeStatement('DELETE FROM tarot_guest_reading');
     }
 
     public function testDeletingAccountAlsoWorksWithoutDatabaseCascades(): void
@@ -76,6 +77,8 @@ final class TarotTest extends WebDatabaseTestCase
         for ($i = 0; $i < 2; ++$i) {
             $this->client->request('GET', '/karta-na-denya');
             self::assertResponseIsSuccessful();
+            self::assertSelectorExists('#vrachka a[href="/karta-na-denya/vapros"]');
+            $this->client->request('GET', '/karta-na-denya/vapros');
             self::assertSelectorTextContains('#vrachka', 'Врачката си почива');
         }
         $db = $this->em->getConnection();
@@ -109,7 +112,7 @@ final class TarotTest extends WebDatabaseTestCase
         $user = $this->createUser('form@example.org', []);
         $other = $this->createUser('other@example.org', []);
         $this->client->loginUser($user);
-        $page = $this->client->request('GET', '/karta-na-denya');
+        $page = $this->client->request('GET', '/karta-na-denya/vapros');
         $token = $page->filter('#vrachka input[name="_token"]')->attr('value');
         $url = '/karta-na-denya/vapros';
         $this->client->request('POST', $url, ['_token' => $token, 'question' => str_repeat('а', 201)]);
@@ -121,14 +124,68 @@ final class TarotTest extends WebDatabaseTestCase
         self::assertSelectorTextContains('#vrachka', 'Странична задача');
         $this->client->submit($page->selectButton('Опитай пак')->form());
         $this->client->followRedirect();
-        $this->client->request('GET', '/karta-na-denya');
+        $this->client->request('GET', '/karta-na-denya/vapros');
         self::assertSelectorTextContains('#vrachka', '<b>Личен отговор</b>');
         self::assertSelectorNotExists('#vrachka b');
         self::assertSame(2, $oracle->calls);
         $this->client->loginUser($other);
-        $this->client->request('GET', '/karta-na-denya');
+        $this->client->request('GET', '/karta-na-denya/vapros');
         self::assertSelectorExists('#question');
         self::assertSelectorTextNotContains('#vrachka', 'Как да уча?');
+    }
+
+    public function testGuestQuestionIsPrivateAndLimitedByBothBrowserAndNetwork(): void
+    {
+        $this->client->disableReboot();
+        $oracle = new class('', 'fake') extends Oracle {
+            public int $calls = 0;
+
+            public function enabled(): bool
+            {
+                return true;
+            }
+
+            public function ask(array $card, string $question): array
+            {
+                ++$this->calls;
+
+                return ['answer' => 'Отговор за госта', 'tokens' => 28];
+            }
+        };
+        static::getContainer()->set(Oracle::class, $oracle);
+        $db = $this->em->getConnection();
+        $url = '/karta-na-denya/vapros';
+        $page = $this->client->request('GET', $url);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('textarea#question');
+        self::assertSelectorNotExists('article img');
+        self::assertSame(0, (int) $db->fetchOne('SELECT COUNT(*) FROM tarot_guest_reading'));
+        self::assertSame(0, (int) $db->fetchOne('SELECT COUNT(*) FROM tarot_usage'));
+        $form = $page->selectButton('Изтегли карта')->form(['question' => 'Личен въпрос?']);
+        $this->client->submit($form);
+        self::assertResponseRedirects($url, 303);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('#vrachka', 'Отговор за госта');
+        self::assertSelectorExists('article img');
+        $this->client->submit($form);
+        $this->client->request('GET', $url, [], [], ['REMOTE_ADDR' => '192.0.2.16']);
+        self::assertSelectorTextContains('#vrachka', 'Личен въпрос?');
+        self::assertSelectorNotExists('textarea');
+
+        $this->client->getCookieJar()->clear();
+        $this->client->request('GET', $url);
+        self::assertSelectorTextContains('#vrachka', 'от тази мрежа');
+        self::assertSelectorTextNotContains('#vrachka', 'Личен въпрос?');
+        self::assertSelectorNotExists('article img');
+        $other = $this->client->request('GET', $url, [], [], ['REMOTE_ADDR' => '192.0.2.17']);
+        self::assertSelectorExists('#question');
+        $this->client->request('POST', $url, ['question' => 'Друг?', '_token' => $other->filter('#vrachka input[name="_token"]')->attr('value')]);
+        self::assertSame(1, $oracle->calls);
+        self::assertSame(1, (int) $db->fetchOne('SELECT requests FROM tarot_usage'));
+        self::assertSame(1, (int) $db->fetchOne('SELECT COUNT(*) FROM tarot_guest_reading'));
+        $db->executeStatement('UPDATE tarot_guest_reading SET draw_date = DATE_SUB(draw_date, INTERVAL 1 DAY)');
+        (new Readings($db, $oracle, 1, __DIR__))->forgetGuests();
+        self::assertSame(0, (int) $db->fetchOne('SELECT COUNT(*) FROM tarot_guest_reading'));
     }
 
     public function testOnlyOneDrawRetriesAndBudget(): void

@@ -3,6 +3,7 @@
 namespace App\Command;
 
 use App\Errand\ErrandService;
+use App\Tarot\Readings;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -50,6 +51,7 @@ final class PostDeployCommand extends Command
         private readonly LoggerInterface $logger,
         private readonly Filesystem $filesystem = new Filesystem(),
         private readonly ?ErrandService $errands = null,
+        private readonly ?Readings $tarot = null,
     ) {
         parent::__construct();
     }
@@ -122,6 +124,7 @@ final class PostDeployCommand extends Command
     private function housekeeping(): void
     {
         try {
+            $this->tarot?->forgetGuests();
             $this->errands?->forgetOldSenders();
         } catch (\Throwable $e) {
             $this->logger->error('Housekeeping failed: {message}', ['message' => $e->getMessage()]);

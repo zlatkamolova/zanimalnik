@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+{% block title %}Личен въпрос към врачката{% endblock %}
+{% block description %}Задай личен въпрос и изтегли карта с тълкуване.{% endblock %}
+{% block robots %}<meta name="turbo-cache-control" content="no-cache"><meta name="robots" content="noindex">{% endblock %}
+{% block body %}
+    <article class="mx-auto max-w-3xl space-y-6 px-4 py-10">
+        <header class="text-center">
+            <p class="eyebrow">Таро · {{ day|format_date(pattern: 'd MMMM y', locale: 'bg') }}</p>
+            <h1 class="page-title">Виртуална врачка</h1>
+        </header>
+        <twig:Ornament/>
+        <section id="vrachka" class="space-y-4">
+            {% set tokenId = (guest ? 'tarot-guest-' : 'tarot-') ~ day %}
+            {% if loginRequired %}
+                <p>Влез в профила си, за да зададеш личен въпрос.</p>
+                <a class="btn" href="{{ path('app_user_login', {kam: path('app_tarot_question')}) }}">Вход</a>
+                <a class="btn btn-outline" href="{{ path('app_register', {kam: path('app_tarot_question')}) }}">Регистрация</a>
+            {% elseif reading %}
+                <p class="break-words">„{{ reading.question }}“</p>
+                {% if reading.answer is null %}
+                    <p role="status">{{ reading.busy ? 'Врачката още мисли. Презареди след малко.' : 'Врачката си изгуби думите. Ето какво означава картата сама по себе си.' }}</p>
+                {% endif %}
+                {{ include('tarot/_spread.html.twig', {card: second, answer: reading.answer}, with_context = false) }}
+                {% if reading.answer is null and not reading.busy and available and reading.attempts < maxAttempts %}
+                    <form method="post" action="{{ path('app_tarot_ask') }}" data-turbo="false">
+                        <input type="hidden" name="_token" value="{{ csrf_token(tokenId) }}">
+                        <input type="hidden" name="retry" value="1">
+                        <button class="btn">Опитай пак</button> Същата карта, същият въпрос.
+                    </form>
+                {% else %}
+                    <p>Нов въпрос можеш да зададеш утре.</p>
+                {% endif %}
+            {% elseif networkUsed %}
+                <p>Днес гост от тази мрежа вече зададе въпрос. Влез в профила си за свой въпрос или опитай утре.</p>
+                <a class="btn" href="{{ path('app_user_login', {kam: path('app_tarot_question')}) }}">Вход</a>
+            {% elseif available %}
+                <form method="post" action="{{ path('app_tarot_ask') }}" class="oracle-form space-y-4" data-turbo="false">
+                    <input type="hidden" name="_token" value="{{ csrf_token(tokenId) }}">
+                    <label class="block text-xl font-bold" for="question">Твоят въпрос</label>
+                    <textarea class="w-full rounded border p-3" id="question" name="question" required maxlength="200" rows="4" placeholder="На какво да обърна внимание днес в…" aria-describedby="hint"></textarea>
+                    <p id="hint">До 200 знака. Опитай с въпрос, на който не се отговаря само с „да“ или „не“.</p>
+                    <p>Когато натиснеш бутона, ще изтеглиш отделна карта. За тълкуването изпращаме въпроса и картата до OpenAI.
+                        Пропусни имената и личните данни. Отговорът е за забавление.</p>
+                    {% if guest %}
+                        <p class="text-sm">Без вход можеш да зададеш един въпрос на ден от този браузър и тази мрежа. Тълкуването остава достъпно в този браузър до полунощ. Ако ползваш споделено устройство, имай го предвид.</p>
+                    {% else %}
+                        <p class="text-sm">Имаш един личен въпрос на ден.</p>
+                    {% endif %}
+                    <button class="btn">Изтегли карта</button>
+                </form>
+            {% else %}
+                <p>Врачката си почива. Картата на деня е на твое разположение.</p>
+            {% endif %}
+        </section>
+        <p class="text-center"><a href="{{ path('app_tarot') }}" data-turbo-prefetch="false">Карта на деня</a></p>
+    </article>
+{% endblock %}

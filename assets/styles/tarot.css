@@ -1,0 +1,58 @@
+/* The daily card and the invitation are separate choices. */
+.tarot-front {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(19rem, 1fr);
+    max-width: 68rem;
+    margin: 1rem auto 1.75rem;
+    width: calc(100% - 2rem);
+    background: var(--paper) var(--grain);
+    border: 1px solid var(--rule);
+    border-radius: 1rem;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+.tarot-today { padding: clamp(1.1rem, 3vw, 2rem); align-self: center; }
+.tarot-today .eyebrow { font-size: .73rem; letter-spacing: .13em; }
+.tarot-today h2.eyebrow { text-align: center; margin-bottom: 1.1rem; }
+.tarot-today turbo-frame { display: grid; align-items: center; min-height: 15rem; }
+.tarot-today .scroll-sheet {
+    margin: 0; padding: 0; border: 0; background: none; box-shadow: none;
+    grid-template-columns: minmax(6rem, 28%) 1fr; gap: clamp(.85rem, 2vw, 1.7rem);
+}
+.tarot-today .scroll-sheet::before, .tarot-today .scroll-sheet::after { display: none; }
+.tarot-today .scroll-sheet > :first-child { width: 100%; }
+.tarot-today .section-title { text-align: left; font-size: clamp(1.55rem, 3vw, 2.1rem); }
+.tarot-today strong { color: var(--accent); }
+.tarot-invite {
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; padding: 2rem 1.5rem; gap: .85rem;
+    color: #fff3dc; background: var(--grain), radial-gradient(ellipse at top, #66374b, #321e30 85%);
+    outline: 1px solid #d5ab727a; outline-offset: -.65rem;
+}
+.tarot-invite svg, .tarot-invite small { color: #ffdaa0; }
+.tarot-invite h2 { font-size: clamp(1.9rem, 3vw, 2.35rem); color: inherit; }
+.tarot-invite p { max-width: 31ch; }
+.tarot-invite .btn {
+    color: #311a24; background: #ffdaa0; border-color: #ffdaa0;
+    padding: .9rem 1.4rem; font-size: 1.12rem; margin-top: .35rem; max-width: 100%;
+}
+.tarot-invite .btn:hover { background: #fff0cf; }
+.tarot-invite .btn:focus-visible { outline-color: white; }
+@media (max-width: 52rem) {
+    .tarot-front { grid-template-columns: 1fr; max-width: 39rem; }
+    .tarot-invite { grid-row: 1; padding: 1.5rem 1.2rem; gap: .45rem; }
+    .tarot-invite svg { height: 38px; }
+    .tarot-invite p { max-width: 40ch; }
+}
+@media (max-width: 30rem) {
+    .tarot-today .scroll-sheet { display: block; }
+    .tarot-today .scroll-sheet > :first-child { width: 5.5rem; float: left; margin: 0 1rem .75rem 0; }
+    .tarot-today .scroll-sheet p:last-child { clear: both; }
+}
+.oracle-form {
+    padding: clamp(1.2rem, 4vw, 2rem); background: var(--paper) var(--grain);
+    border: 1px solid var(--rule); border-radius: 1rem; box-shadow: var(--shadow);
+}
+.oracle-form textarea { display: block; font-size: 1.1rem; border-color: var(--control); background: var(--parchment); }
+.oracle-form #hint { color: var(--ink-soft); font-size: .9rem; }
+.oracle-form .btn { padding: .85rem 2rem; font-size: 1.1rem; }
