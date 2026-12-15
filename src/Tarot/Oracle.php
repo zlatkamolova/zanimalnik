@@ -31,13 +31,18 @@ class Oracle
     {
         $position = $card['reversed'] ? 'обърната' : 'права';
         $context = $card['name'].' ('.$position.') — '.$card['keywords'];
-        $payload = json_encode([
+        $body = [
             'model' => $this->model,
             'store' => false,
             'max_output_tokens' => 300,
             'instructions' => self::SYSTEM."\nКарта: ".$context,
             'input' => [['role' => 'user', 'content' => $question]],
-        ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+        ];
+        // Reserve the short output budget for the reading, as in the Terra integration for Vhod B.
+        if ('gpt-6.1-terra' === $this->model) {
+            $body['reasoning'] = ['effort' => 'none'];
+        }
+        $payload = json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
 
         $curl = curl_init('https://api.openai.com/v1/responses');
         curl_setopt_array($curl, [
