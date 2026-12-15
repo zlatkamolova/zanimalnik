@@ -45,3 +45,10 @@ when@test:
     parameters:
         # tests never write into the real public_html/uploads
         app.uploads_dir: '%kernel.project_dir%/var/test-uploads'
+    services:
+        App\Tarot\Oracle:
+            autowire: true
+            public: true
+            arguments:
+                $key: ''
+                $model: ''

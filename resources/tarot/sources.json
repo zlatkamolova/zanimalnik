@@ -1,0 +1,704 @@
+[
+  {
+    "id": 0,
+    "english": [
+      "beginnings trust",
+      "recklessness distraction"
+    ],
+    "commons": "RWS Tarot 00 Fool.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 1,
+    "english": [
+      "skill action",
+      "trickery wasted talent"
+    ],
+    "commons": "RWS Tarot 01 Magician.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 2,
+    "english": [
+      "intuition mystery",
+      "noise secrets"
+    ],
+    "commons": "RWS Tarot 02 High Priestess.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 3,
+    "english": [
+      "nurture creativity",
+      "neglect depletion"
+    ],
+    "commons": "RWS Tarot 03 Empress.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 4,
+    "english": [
+      "structure authority",
+      "rigidity control"
+    ],
+    "commons": "RWS Tarot 04 Emperor.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 5,
+    "english": [
+      "tradition learning",
+      "independence questioning"
+    ],
+    "commons": "RWS Tarot 05 Hierophant.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 6,
+    "english": [
+      "union choice",
+      "disharmony hesitation"
+    ],
+    "commons": "RWS Tarot 06 Lovers.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 7,
+    "english": [
+      "direction drive",
+      "haste obstacles"
+    ],
+    "commons": "RWS Tarot 07 Chariot.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 8,
+    "english": [
+      "courage kindness",
+      "self-doubt exhaustion"
+    ],
+    "commons": "RWS Tarot 08 Strength.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 9,
+    "english": [
+      "solitude wisdom",
+      "isolation withdrawal"
+    ],
+    "commons": "RWS Tarot 09 Hermit.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 10,
+    "english": [
+      "cycles change",
+      "resistance repetition"
+    ],
+    "commons": "RWS Tarot 10 Wheel of Fortune.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 11,
+    "english": [
+      "fairness truth",
+      "bias unfairness"
+    ],
+    "commons": "RWS Tarot 11 Justice.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 12,
+    "english": [
+      "pause perspective",
+      "delay stalling"
+    ],
+    "commons": "RWS Tarot 12 Hanged Man.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 13,
+    "english": [
+      "ending transformation",
+      "resistance attachment"
+    ],
+    "commons": "RWS Tarot 13 Death.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 14,
+    "english": [
+      "balance patience",
+      "excess imbalance"
+    ],
+    "commons": "RWS Tarot 14 Temperance.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 15,
+    "english": [
+      "temptation bondage",
+      "release awareness"
+    ],
+    "commons": "RWS Tarot 15 Devil.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 16,
+    "english": [
+      "upheaval revelation",
+      "avoidance tension"
+    ],
+    "commons": "RWS Tarot 16 Tower.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 17,
+    "english": [
+      "hope renewal",
+      "discouragement doubt"
+    ],
+    "commons": "RWS Tarot 17 Star.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 18,
+    "english": [
+      "uncertainty imagination",
+      "clarity relief"
+    ],
+    "commons": "RWS Tarot 18 Moon.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 19,
+    "english": [
+      "joy vitality",
+      "burnout muted joy"
+    ],
+    "commons": "RWS Tarot 19 Sun.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 20,
+    "english": [
+      "reflection awakening",
+      "self-criticism hesitation"
+    ],
+    "commons": "RWS Tarot 20 Judgement.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 21,
+    "english": [
+      "completion fulfillment",
+      "unfinished business"
+    ],
+    "commons": "RWS Tarot 21 World.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 22,
+    "english": [
+      "spark inspiration",
+      "delay hesitation"
+    ],
+    "commons": "Wands01.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 23,
+    "english": [
+      "planning discovery",
+      "fear hesitation"
+    ],
+    "commons": "Wands02.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 24,
+    "english": [
+      "expansion foresight",
+      "delay obstacles"
+    ],
+    "commons": "Wands03.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 25,
+    "english": [
+      "celebration home",
+      "disconnection instability"
+    ],
+    "commons": "Wands04.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 26,
+    "english": [
+      "competition tension",
+      "truce compromise"
+    ],
+    "commons": "Wands05.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 27,
+    "english": [
+      "victory recognition",
+      "ego overlooked effort"
+    ],
+    "commons": "Wands06.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 28,
+    "english": [
+      "defence boundaries",
+      "overwhelm exhaustion"
+    ],
+    "commons": "Wands07.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 29,
+    "english": [
+      "speed messages",
+      "confusion delays"
+    ],
+    "commons": "Wands08.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 30,
+    "english": [
+      "resilience vigilance",
+      "suspicion fatigue"
+    ],
+    "commons": "Wands09.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 31,
+    "english": [
+      "burden duty",
+      "release delegation"
+    ],
+    "commons": "Wands10.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 32,
+    "english": [
+      "curiosity news",
+      "distraction impatience"
+    ],
+    "commons": "Wands11.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 33,
+    "english": [
+      "adventure energy",
+      "impulse anger"
+    ],
+    "commons": "Wands12.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 34,
+    "english": [
+      "warmth confidence",
+      "jealousy comparison"
+    ],
+    "commons": "Wands13.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 35,
+    "english": [
+      "vision leadership",
+      "domination impatience"
+    ],
+    "commons": "Wands14.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 36,
+    "english": [
+      "openness emotion",
+      "emptiness repression"
+    ],
+    "commons": "Cups01.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 37,
+    "english": [
+      "partnership trust",
+      "distance imbalance"
+    ],
+    "commons": "Cups02.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 38,
+    "english": [
+      "friendship joy",
+      "gossip isolation"
+    ],
+    "commons": "Cups03.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 39,
+    "english": [
+      "boredom reflection",
+      "renewed interest"
+    ],
+    "commons": "Cups04.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 40,
+    "english": [
+      "loss regret",
+      "acceptance recovery"
+    ],
+    "commons": "Cups05.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 41,
+    "english": [
+      "childhood gifts",
+      "nostalgia growth"
+    ],
+    "commons": "Cups06.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 42,
+    "english": [
+      "imagination options",
+      "focus decision"
+    ],
+    "commons": "Cups07.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 43,
+    "english": [
+      "departure seeking",
+      "stagnation return"
+    ],
+    "commons": "Cups08.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 44,
+    "english": [
+      "satisfaction pleasure",
+      "excess emptiness"
+    ],
+    "commons": "Cups09.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 45,
+    "english": [
+      "harmony belonging",
+      "tension expectations"
+    ],
+    "commons": "Cups10.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 46,
+    "english": [
+      "surprise creativity",
+      "shyness sensitivity"
+    ],
+    "commons": "Cups11.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 47,
+    "english": [
+      "invitation romance",
+      "illusion moodiness"
+    ],
+    "commons": "Cups12.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 48,
+    "english": [
+      "empathy intuition",
+      "overload boundaries"
+    ],
+    "commons": "Cups13.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 49,
+    "english": [
+      "calm maturity",
+      "suppression withdrawal"
+    ],
+    "commons": "Cups14.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 50,
+    "english": [
+      "clarity truth",
+      "noise confusion"
+    ],
+    "commons": "Swords01.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 51,
+    "english": [
+      "stalemate choices",
+      "overload pressure"
+    ],
+    "commons": "Swords02.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 52,
+    "english": [
+      "pain sadness",
+      "healing forgiveness"
+    ],
+    "commons": "Swords03.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 53,
+    "english": [
+      "rest silence",
+      "restlessness recovery"
+    ],
+    "commons": "Swords04.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 54,
+    "english": [
+      "conflict cost",
+      "reconciliation resentment"
+    ],
+    "commons": "Swords05.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 55,
+    "english": [
+      "transition support",
+      "baggage resistance"
+    ],
+    "commons": "Swords06.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 56,
+    "english": [
+      "strategy secrecy",
+      "confession honesty"
+    ],
+    "commons": "Swords07.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 57,
+    "english": [
+      "restriction fear",
+      "freedom courage"
+    ],
+    "commons": "Swords08.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 58,
+    "english": [
+      "anxiety worry",
+      "relief help"
+    ],
+    "commons": "Swords09.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 59,
+    "english": [
+      "ending exhaustion",
+      "recovery resilience"
+    ],
+    "commons": "Swords10.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 60,
+    "english": [
+      "curiosity observation",
+      "rumours suspicion"
+    ],
+    "commons": "Swords11.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 61,
+    "english": [
+      "determination speed",
+      "impulse haste"
+    ],
+    "commons": "Swords12.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 62,
+    "english": [
+      "independence honesty",
+      "coldness criticism"
+    ],
+    "commons": "Swords13.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 63,
+    "english": [
+      "reason fairness",
+      "dogma pressure"
+    ],
+    "commons": "Swords14.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 64,
+    "english": [
+      "opportunity foundation",
+      "delay insecurity"
+    ],
+    "commons": "Pents01.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 65,
+    "english": [
+      "flexibility balance",
+      "chaos overload"
+    ],
+    "commons": "Pents02.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 66,
+    "english": [
+      "teamwork skill",
+      "discord coordination"
+    ],
+    "commons": "Pents03.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 67,
+    "english": [
+      "security control",
+      "generosity release"
+    ],
+    "commons": "Pents04.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 68,
+    "english": [
+      "hardship isolation",
+      "help recovery"
+    ],
+    "commons": "Pents05.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 69,
+    "english": [
+      "giving receiving",
+      "debt conditions"
+    ],
+    "commons": "Pents06.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 70,
+    "english": [
+      "patience growth",
+      "doubt impatience"
+    ],
+    "commons": "Pents07.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 71,
+    "english": [
+      "practice mastery",
+      "perfectionism boredom"
+    ],
+    "commons": "Pents08.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 72,
+    "english": [
+      "independence comfort",
+      "appearances exhaustion"
+    ],
+    "commons": "Pents09.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 73,
+    "english": [
+      "legacy community",
+      "conflict change"
+    ],
+    "commons": "Pents10.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 74,
+    "english": [
+      "learning effort",
+      "delay distraction"
+    ],
+    "commons": "Pents11.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 75,
+    "english": [
+      "reliability persistence",
+      "routine stubbornness"
+    ],
+    "commons": "Pents12.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 76,
+    "english": [
+      "care practicality",
+      "neglect fatigue"
+    ],
+    "commons": "Pents13.jpg",
+    "verified1909": false
+  },
+  {
+    "id": 77,
+    "english": [
+      "stability generosity",
+      "greed control"
+    ],
+    "commons": "Pents14.jpg",
+    "verified1909": false
+  }
+]

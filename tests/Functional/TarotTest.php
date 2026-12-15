@@ -37,6 +37,52 @@ final class TarotTest extends WebDatabaseTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
+    public function testFormValidationRetryAndPrivateAnswer(): void
+    {
+        $this->client->disableReboot();
+        $oracle = new class('', 'fake') extends Oracle {
+            public int $calls = 0;
+
+            public function enabled(): bool
+            {
+                return true;
+            }
+
+            public function ask(array $card, string $question): array
+            {
+                if (1 === ++$this->calls) {
+                    throw new \RuntimeException('Offline');
+                }
+
+                return ['answer' => '<b>Личен отговор</b> '.$card['name'].' '.$question, 'tokens' => 80];
+            }
+        };
+        static::getContainer()->set(Oracle::class, $oracle);
+        $user = $this->createUser('form@example.org', []);
+        $other = $this->createUser('other@example.org', []);
+        $this->client->loginUser($user);
+        $page = $this->client->request('GET', '/karta-na-denya');
+        $token = $page->filter('#vrachka input[name="_token"]')->attr('value');
+        $url = '/karta-na-denya/vapros';
+        $this->client->request('POST', $url, ['_token' => $token, 'question' => str_repeat('а', 201)]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(0, $oracle->calls);
+        $this->client->request('POST', $url, ['_token' => $token, 'question' => 'Как да уча?']);
+        self::assertResponseStatusCodeSame(303);
+        $page = $this->client->followRedirect();
+        self::assertSelectorTextContains('#vrachka', 'Странична задача');
+        $this->client->submit($page->selectButton('Опитай пак')->form());
+        $this->client->followRedirect();
+        $this->client->request('GET', '/karta-na-denya');
+        self::assertSelectorTextContains('#vrachka', '<b>Личен отговор</b>');
+        self::assertSelectorNotExists('#vrachka b');
+        self::assertSame(2, $oracle->calls);
+        $this->client->loginUser($other);
+        $this->client->request('GET', '/karta-na-denya');
+        self::assertSelectorExists('#question');
+        self::assertSelectorTextNotContains('#vrachka', 'Как да уча?');
+    }
+
     public function testOnlyOneDrawRetriesAndBudget(): void
     {
         $day = DailyCard::today();

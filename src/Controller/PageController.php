@@ -55,6 +55,7 @@ final class PageController extends AbstractController
         $entries = [
             ['loc' => $url('app_home'), 'priority' => '1.0'],
             ['loc' => $url('app_quests'), 'priority' => '0.8'],
+            ['loc' => $url('app_tarot'), 'priority' => '0.8'],
             ['loc' => $url('app_about'), 'priority' => '0.3'],
         ];
         foreach ($catalog->paths() as $path) {
