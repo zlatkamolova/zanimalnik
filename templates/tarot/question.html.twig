@@ -30,6 +30,15 @@
                 {% else %}
                     <p>Нов въпрос можеш да зададеш утре.</p>
                 {% endif %}
+                {% if guest and not reading.busy %}
+                    <aside class="oracle-form space-y-3 text-center">
+                        <h2 class="section-title">Искаш ли да запазиш този разговор с врачката?</h2>
+                        <p>Създай безплатен профил до полунощ. После можеш да препрочетеш тълкуването, да добавиш бележка и да кажеш дали врачката е познала.</p>
+                        <a class="btn" href="{{ path('app_tarot_register') }}" data-turbo-prefetch="false">Запази в дневника</a>
+                    </aside>
+                {% endif %}
+            {% elseif spent %}
+                <p>Вече зададе въпроса си за днес. Утре можеш да зададеш нов.</p>
             {% elseif networkUsed %}
                 <p>Днес гост от тази мрежа вече зададе въпрос. Влез в профила си за свой въпрос или опитай утре.</p>
                 <a class="btn" href="{{ path('app_user_login', {kam: path('app_tarot_question')}) }}">Вход</a>
@@ -50,6 +59,9 @@
                 </form>
             {% else %}
                 <p>Врачката си почива. Картата на деня е на твое разположение.</p>
+            {% endif %}
+            {% if not guest %}
+                <p class="text-center"><a href="{{ path('app_journal_questions') }}">Моите въпроси</a></p>
             {% endif %}
         </section>
         <p class="text-center"><a href="{{ path('app_tarot') }}" data-turbo-prefetch="false">Карта на деня</a></p>

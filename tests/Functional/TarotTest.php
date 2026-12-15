@@ -31,7 +31,10 @@ final class TarotTest extends WebDatabaseTestCase
         $db->executeStatement('ALTER TABLE copy_tarot_reading RENAME TO tarot_reading');
         try {
             foreach ([$id, $other] as $owner) {
-                $service->remember($owner, $day, ['card_id' => 1, 'reversed' => 0]);
+                // Legacy daily draws must still be removed with their owner.
+                $db->insert('tarot_draw', [
+                    'user_id' => $owner, 'draw_date' => $day, 'card_id' => 1, 'reversed' => 0,
+                ]);
                 $db->insert('tarot_reading', [
                     'user_id' => $owner, 'draw_date' => $day, 'card_id' => 3, 'reversed' => 1,
                     'question' => 'Как?', 'model' => 'test', 'created_at' => $day, 'attempts' => 1,
@@ -39,7 +42,6 @@ final class TarotTest extends WebDatabaseTestCase
             }
             $this->em->remove($user);
             $this->em->flush();
-            $service->remember($id, $day, ['card_id' => 2, 'reversed' => 1]);
             self::assertSame([$other], array_map('intval', $db->fetchFirstColumn('SELECT user_id FROM tarot_draw')));
             self::assertFalse($service->find($id, $day));
             self::assertNotFalse($service->find($other, $day));
@@ -82,7 +84,7 @@ final class TarotTest extends WebDatabaseTestCase
             self::assertSelectorTextContains('#vrachka', 'Врачката си почива');
         }
         $db = $this->em->getConnection();
-        self::assertSame(1, (int) $db->fetchOne('SELECT COUNT(*) FROM tarot_draw'));
+        self::assertSame(0, (int) $db->fetchOne('SELECT COUNT(*) FROM tarot_draw'));
         self::assertSame(156, (int) $db->fetchOne('SELECT COUNT(*) FROM tarot_meaning'));
         $this->client->request('POST', '/karta-na-denya/vapros', ['question' => 'Как?']);
         self::assertResponseStatusCodeSame(403);
