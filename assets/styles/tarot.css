@@ -56,3 +56,17 @@
 .oracle-form textarea { display: block; font-size: 1.1rem; border-color: var(--control); background: var(--parchment); }
 .oracle-form #hint { color: var(--ink-soft); font-size: .9rem; }
 .oracle-form .btn { padding: .85rem 2rem; font-size: 1.1rem; }
+
+.reading-entry { border-top: 1px solid var(--rule); padding: 1.3rem .6rem; scroll-margin-top: 6rem; }
+.reading-entry > summary { cursor: pointer; color: var(--ink-soft); overflow-wrap: anywhere; }
+.reading-entry > summary strong { color: var(--ink); margin: .4rem 0; font-size: 1.15rem; }
+.reading-entry > summary::marker { color: var(--accent); }
+.reading-ratings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .6rem; }
+.reading-ratings label {
+    display: flex; align-items: center; gap: .5rem; padding: .8rem;
+    cursor: pointer; border: 1px solid var(--rule); border-radius: .6rem;
+}
+.reading-ratings label:has(:checked) { background: var(--parchment-deep); border-color: var(--accent); }
+.reading-entry input[type=radio] { accent-color: var(--accent); }
+.reading-meta { color: var(--ink-soft); line-height: 1.6; }
+.reading-meta strong { color: var(--accent); }

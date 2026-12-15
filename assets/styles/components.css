@@ -177,9 +177,9 @@
     }
     .account-tabs a:hover { color: var(--ink); }
     .account-tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
-    /* four sections in one row on a phone too */
+    /* Allow the personal sections to wrap on small screens. */
     @media (max-width: 480px) {
-        .account-tabs ul { flex-wrap: nowrap; justify-content: space-between; gap: 0; overflow-x: auto; }
+        .account-tabs ul { flex-wrap: wrap; justify-content: center; gap: 0 .45rem; }
         .account-tabs a { padding: 0 .25rem; font-size: min(.9rem, 3.6vw); white-space: nowrap; }
     }
     .account-forms { max-width: 28rem; margin-inline: auto; }

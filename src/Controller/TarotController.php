@@ -19,19 +19,10 @@ use Symfony\Contracts\Cache\ItemInterface;
 
 final class TarotController extends AbstractController
 {
-    private const COOKIE = 'zanimalnik_tarot';
-
     public function __construct(
         #[Autowire('%env(bool:TAROT_GUEST_ENABLED)%')] private readonly bool $guestEnabled,
         #[Autowire('%env(TAROT_SECRET)%')] private readonly string $secret,
     ) {
-    }
-
-    private function browser(Request $request): ?string
-    {
-        $value = $request->cookies->all()[self::COOKIE] ?? null;
-
-        return is_string($value) && preg_match('/\A[a-f0-9]{32}\z/', $value) ? $value : null;
     }
 
     private function midnight(string $day): \DateTimeImmutable
@@ -42,8 +33,8 @@ final class TarotController extends AbstractController
     private function response(Request $request, string $day, ?string $browser): Response
     {
         $response = new Response(headers: ['Cache-Control' => 'private, no-store']);
-        if (null !== $browser && null === $this->browser($request)) {
-            $response->headers->setCookie(Cookie::create(self::COOKIE, $browser, $this->midnight($day),
+        if (null !== $browser && null === GuestPass::cookie($request)) {
+            $response->headers->setCookie(Cookie::create(GuestPass::COOKIE, $browser, $this->midnight($day),
                 $this->generateUrl('app_tarot'), secure: $request->isSecure(),
                 httpOnly: true, sameSite: Cookie::SAMESITE_LAX));
         }
@@ -56,7 +47,7 @@ final class TarotController extends AbstractController
     {
         $day = DailyCard::today();
         $id = $this->getUser()?->getId();
-        $browser = null === $id ? ($this->browser($request) ?? bin2hex(random_bytes(16))) : null;
+        $browser = null === $id ? (GuestPass::cookie($request) ?? bin2hex(random_bytes(16))) : null;
         $draw = $daily->draw($day, $id ?? $browser);
         $response = $this->response($request, $day, $browser);
         if (null === $id) {
@@ -71,8 +62,6 @@ final class TarotController extends AbstractController
             return $response->setContent($html);
         }
 
-        $readings->remember($id, $day, $draw);
-
         return $this->render('tarot/show.html.twig', ['day' => $day, 'card' => $readings->card($draw)], $response);
     }
 
@@ -82,7 +71,7 @@ final class TarotController extends AbstractController
         $day = DailyCard::today();
         $id = $this->getUser()?->getId();
         $guest = null === $id;
-        $browser = $guest && $this->guestEnabled ? ($this->browser($request) ?? bin2hex(random_bytes(16))) : null;
+        $browser = $guest && $this->guestEnabled ? (GuestPass::cookie($request) ?? bin2hex(random_bytes(16))) : null;
         $owner = $id;
         if ($browser && $readings->guestsReady()) {
             $owner = new GuestPass($browser, (string) $request->getClientIp(), $day, $this->secret);
@@ -93,6 +82,7 @@ final class TarotController extends AbstractController
             'day' => $day,
             'guest' => $guest,
             'loginRequired' => $guest && !$this->guestEnabled,
+            'spent' => !$reading && null !== $owner && $readings->spent($owner, $day),
             'networkUsed' => !$reading && $owner instanceof GuestPass && $readings->networkUsed($owner, $day),
             'reading' => $reading,
             'second' => $reading ? $readings->card($reading) : null,
@@ -116,7 +106,7 @@ final class TarotController extends AbstractController
             throw $this->createAccessDeniedException();
         }
         if ($guest) {
-            $browser = $this->browser($request);
+            $browser = GuestPass::cookie($request);
             if (!$this->guestEnabled || !$browser || !$readings->guestsReady()) {
                 throw $this->createAccessDeniedException();
             }

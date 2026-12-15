@@ -7,8 +7,11 @@
 {% block body %}
     <section class="mx-auto max-w-md px-4 py-12">
         <h1 class="page-title text-center">Регистрация</h1>
-        <p class="page-lead text-center">С профил получаваш личен дневник: отбелязваш изпълнените куестове и пазиш бележки за тях. Вижда го само ти — освен бележките, които сам решиш да покажеш под някой куест.</p>
-
+        {% if saveReading %}
+            <p class="page-lead text-center">Създай профил до полунощ, за да запазиш днешния си въпрос, картата към него и тълкуването в „Моите въпроси“.</p>
+        {% else %}
+            <p class="page-lead text-center">С профил получаваш личен дневник. В него пазиш изпълнените куестове, удостоверенията си, бележките от заръки и личните си въпроси към врачката. Само ти решаваш кои бележки да покажеш под куестовете.</p>
+        {% endif %}
         {{ form_start(form, {attr: {class: 'form-card'}}) }}
             {{ form_errors(form) }}
             {{ f.row(form.email, 'С него влизаш. Писмо получаваш само ако забравиш паролата си.') }}
@@ -25,7 +28,7 @@
                 {{ form_label(form.website) }}
                 {{ form_widget(form.website) }}
             </div>
-            <button type="submit" class="btn">Създай профил</button>
+            <button type="submit" class="btn">{{ saveReading ? 'Създай профил и запази въпроса' : 'Създай профил' }}</button>
         {{ form_end(form) }}
 
         <p class="form-links">

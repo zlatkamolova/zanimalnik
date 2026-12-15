@@ -1,0 +1,70 @@
+{% extends 'base.html.twig' %}
+{% import '_form.html.twig' as f %}
+{% block title %}Моите въпроси{% endblock %}
+{% block robots %}<meta name="robots" content="noindex"><meta name="turbo-cache-control" content="no-cache">{% endblock %}
+{% block body %}
+    <section class="mx-auto max-w-3xl px-4 py-10">
+        {{ include('account/_header.html.twig', {
+            current: 'questions', title: 'Моите въпроси',
+            lead: 'Само ти виждаш разговорите си с врачката и личните си бележки.'
+        }) }}
+        {{ f.flashes() }}
+        {% if entries is empty %}
+            <p class="empty-note">Още нямаш лични въпроси. След първия разговор тук ще намериш въпроса, картата и тълкуването.</p>
+        {% endif %}
+        <p class="my-6 text-center"><a class="btn" href="{{ path('app_tarot_question') }}">Към виртуалната врачка</a></p>
+
+        {% for entry in entries %}
+            {% set day = entry.draw_date %}
+            {% set token = 'question-' ~ app.user.id ~ '-' ~ day ~ '-' %}
+            <details class="reading-entry" id="question-{{ day }}" {{ (expanded ? expanded == day : loop.first) ? 'open' }}>
+                <summary>
+                    <time datetime="{{ day }}" class="journal-date">{{ day|format_date(pattern: 'd MMMM y', locale: 'bg') }}</time>
+                    <strong class="block break-words">{{ entry.question }}</strong>
+                    <span>{{ entry.card.name }} · {{ entry.reversed ? 'обърната' : 'права' }}</span>
+                    {% if entry.rating %}<span class="ml-2">{{ ratings[entry.rating] }}</span>{% endif %}
+                </summary>
+                {% if entry.answer is null %}
+                    <p class="mt-4">Няма лично тълкуване. Ето значението на изтеглената карта.</p>
+                {% endif %}
+                {{ include('tarot/_spread.html.twig', {card: entry.card, answer: entry.answer}, with_context = false) }}
+                <form method="post" class="oracle-form mt-8 space-y-4" data-turbo="false"
+                      action="{{ path('app_journal_questions_change', {day: day, action: 'save'}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token(token ~ 'save') }}">
+                    <input type="hidden" name="stranitsa" value="{{ page }}">
+                    <fieldset>
+                        <legend class="mb-3 text-lg font-bold">Позна ли врачката?</legend>
+                        <div class="reading-ratings">
+                            {% for value, label in ratings %}
+                                <label><input type="radio" name="rating" value="{{ value }}" {% if value == 'meta' %}aria-describedby="meta-{{ day }}"{% endif %} {{ entry.rating == value ? 'checked' }}> {{ label }}</label>
+                            {% endfor %}
+                        </div>
+                        <p id="meta-{{ day }}" class="reading-meta mt-3 text-sm"><strong>🌀 Мета шок.</strong> Нищо не позна. Всичко се случи. Изпаднах в мета шок и преосмислих нишките, от които е изтъкана реалността.</p>
+                        <label class="mt-3 inline-block text-sm"><input type="radio" name="rating" value="" {{ not entry.rating ? 'checked' }}> Без оценка</label>
+                    </fieldset>
+                    <label class="block font-bold" for="note-{{ day }}">Лична бележка</label>
+                    <textarea id="note-{{ day }}" class="w-full rounded border p-3" name="note" rows="3" maxlength="2000"
+                              placeholder="Какво се случи после?">{{ entry.personal_note }}</textarea>
+                    <button class="btn">Запази промените</button>
+                </form>
+                <details class="mt-5">
+                    <summary class="cursor-pointer">Изтрий въпроса</summary>
+                    <form method="post" class="mt-3 space-y-3" data-turbo="false"
+                          action="{{ path('app_journal_questions_change', {day: day, action: 'delete'}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token(token ~ 'delete') }}">
+                        <input type="hidden" name="stranitsa" value="{{ page }}">
+                        <p>Въпросът, тълкуването, бележката и оценката ще бъдат изтрити завинаги. Дневният лимит остава същият.</p>
+                        <button class="btn btn-danger">Да, изтрий завинаги</button>
+                    </form>
+                </details>
+            </details>
+        {% endfor %}
+        {% if pages > 1 %}
+            <nav class="journal-pages" aria-label="Страници с лични въпроси">
+                {% if page > 1 %}<a class="btn btn-outline" href="{{ path('app_journal_questions', {stranitsa: page - 1}) }}">← По-нови</a>{% endif %}
+                <span>Страница {{ page }} от {{ pages }}</span>
+                {% if page < pages %}<a class="btn btn-outline" href="{{ path('app_journal_questions', {stranitsa: page + 1}) }}">По-стари →</a>{% endif %}
+            </nav>
+        {% endif %}
+    </section>
+{% endblock %}

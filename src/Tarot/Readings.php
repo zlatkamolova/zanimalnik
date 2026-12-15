@@ -27,13 +27,6 @@ final readonly class Readings
         return $row;
     }
 
-    public function remember(int $user, string $day, array $draw): void
-    {
-        $this->db->executeStatement('INSERT INTO tarot_draw (user_id, draw_date, card_id, reversed)
-            SELECT id, ?, ?, ? FROM users WHERE id = ? ON DUPLICATE KEY UPDATE user_id = user_id',
-            [$day, $draw['card_id'], $draw['reversed'], $user]);
-    }
-
     public function guestsReady(): bool
     {
         // Code is deployed a few minutes before the hosting cron runs migrations.
@@ -43,6 +36,7 @@ final readonly class Readings
 
     public function forgetGuests(): void
     {
+        $this->db->executeStatement("DELETE FROM tarot_reading WHERE draw_date < ? AND question = ''", [DailyCard::today()]);
         if ($this->guestsReady()) {
             $this->db->executeStatement('DELETE FROM tarot_guest_reading WHERE draw_date < ?', [DailyCard::today()]);
         }
@@ -68,7 +62,56 @@ final readonly class Readings
 
         return $this->db->fetchAssociative("SELECT card_id, reversed, question, answer, attempts,
             COALESCE(busy_until > UTC_TIMESTAMP(), 0) AS busy
-            FROM $table WHERE $column = ? AND draw_date = ?", [$id, $day]);
+            FROM $table WHERE $column = ? AND draw_date = ? AND question <> ''", [$id, $day]);
+    }
+
+    // A deleted or transferred question leaves just a daily quota marker until cleanup.
+    public function spent(int|GuestPass $user, string $day): bool
+    {
+        [$table, $column, $id] = $this->owner($user);
+
+        return (bool) $this->db->fetchOne("SELECT 1 FROM $table WHERE $column = ? AND draw_date = ?", [$id, $day]);
+    }
+
+    public function transfer(GuestPass $guest, int $user, string $day): bool
+    {
+        return $this->db->transactional(function () use ($guest, $user, $day) {
+            if ($day !== DailyCard::today() || $this->spent($user, $day)) {
+                return false;
+            }
+            $copied = $this->db->executeStatement("INSERT INTO tarot_reading
+                (user_id, draw_date, card_id, reversed, question, answer, model, tokens, created_at, attempts)
+                SELECT ?, draw_date, card_id, reversed, question, answer, model, tokens, created_at, attempts
+                FROM tarot_guest_reading WHERE browser_hash = ? AND draw_date = ? AND question <> ''
+                    AND (busy_until IS NULL OR busy_until <= UTC_TIMESTAMP()) FOR UPDATE",
+                [$user, $guest->browser, $day]);
+            if (!$copied) {
+                return false;
+            }
+            $this->erase($guest, $day);
+
+            return true;
+        });
+    }
+
+    public function erase(int|GuestPass $user, string $day): void
+    {
+        [$table, $column, $id] = $this->owner($user);
+        if ($day < DailyCard::today()) {
+            $this->db->delete($table, [$column => $id, 'draw_date' => $day]);
+
+            return;
+        }
+
+        // Do not release today's slot, including when a provider call is still in flight.
+        $fields = [
+            'question' => '', 'answer' => null, 'card_id' => 0, 'reversed' => 0, 'attempts' => 0,
+            'busy_until' => null, 'tokens' => 0, 'model' => '', 'created_at' => $day.' 00:00:00',
+        ];
+        if (is_int($user)) {
+            $fields += ['personal_note' => null, 'rating' => null];
+        }
+        $this->db->update($table, $fields, [$column => $id, 'draw_date' => $day]);
     }
 
     public function available(string $day): bool
@@ -91,9 +134,9 @@ final readonly class Readings
             if (DailyCard::today() !== $day || !$this->available($day)) {
                 return false;
             }
-            $row = $this->find($user, $day);
+            $row = null === $question ? $this->find($user, $day) : false;
             if (null !== $question) {
-                if ($row) {
+                if ($this->spent($user, $day)) {
                     return false;
                 }
                 if ($user instanceof GuestPass) {
@@ -117,9 +160,13 @@ final readonly class Readings
                 return false;
             }
             [$table, $column, $id] = $this->owner($user);
-            $this->db->executeStatement("UPDATE $table SET attempts = attempts + 1,
+            $reserved = $this->db->executeStatement("UPDATE $table SET attempts = attempts + 1,
                 busy_until = UTC_TIMESTAMP() + INTERVAL 60 SECOND, model = ?
-                WHERE $column = ? AND draw_date = ?", [$this->oracle->model, $id, $day]);
+                WHERE $column = ? AND draw_date = ? AND question <> ''", [$this->oracle->model, $id, $day]);
+            if (!$reserved) {
+                // A concurrent deletion or transfer can invalidate a pending retry.
+                return false;
+            }
             $this->db->executeStatement('UPDATE tarot_usage SET requests = requests + 1 WHERE draw_date = ?', [$day]);
 
             return $this->find($user, $day);
@@ -139,7 +186,7 @@ final readonly class Readings
             $this->db->executeStatement('UPDATE tarot_usage SET tokens = tokens + ? WHERE draw_date = ?', [$result['tokens'], $day]);
             [$table, $column, $id] = $this->owner($user);
             $this->db->executeStatement("UPDATE $table SET answer = ?, tokens = tokens + ?, busy_until = NULL
-                WHERE $column = ? AND draw_date = ? AND attempts = ?",
+                WHERE $column = ? AND draw_date = ? AND attempts = ? AND question <> ''",
                 [$result['answer'], $result['tokens'], $id, $day, $reading['attempts']]);
         });
     }

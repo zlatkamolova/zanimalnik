@@ -135,11 +135,11 @@ final class CertificateTest extends WebDatabaseTestCase
         $user = $this->createUser('mila@example.com', ['ROLE_USER']);
         $this->client->loginUser($user);
 
-        // the same head and the same four sections on every personal page; "Дневник" stays lit in the main menu
-        foreach (['/dnevnik' => 'Дневник', '/zaraka/belezhki' => 'Бележки', '/dnevnik/udostoverenia' => 'Удостоверения', '/profil' => 'Профил'] as $url => $section) {
+        // the same head and the same five sections on every personal page; "Дневник" stays lit in the main menu
+        foreach (['/dnevnik' => 'Дневник', '/zaraka/belezhki' => 'Бележки', '/dnevnik/udostoverenia' => 'Удостоверения', '/dnevnik/vaprosi' => 'Моите въпроси', '/profil' => 'Профил'] as $url => $section) {
             $crawler = $this->client->request('GET', $url);
             self::assertResponseIsSuccessful($url);
-            self::assertSame(['Дневник', 'Бележки', 'Удостоверения', 'Профил'], $crawler->filter('.account-tabs a')->each(static fn ($a) => $a->text()), $url);
+            self::assertSame(['Дневник', 'Бележки', 'Удостоверения', 'Моите въпроси', 'Профил'], $crawler->filter('.account-tabs a')->each(static fn ($a) => $a->text()), $url);
             self::assertSame($section, $crawler->filter('.account-tabs a[aria-current="page"]')->text(), $url);
             self::assertSame('Дневник', $crawler->filter('#site-nav a[aria-current="page"]')->text(), $url);
             self::assertSelectorTextContains('.account-head .eyebrow', 'mila@example.com', $url);
