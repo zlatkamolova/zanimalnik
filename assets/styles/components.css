@@ -309,8 +309,19 @@
     .field-input:hover { border-color: var(--ink); }
     .field-input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
     .field-help { font-size: .88rem; color: var(--ink-soft); }
-    .field-counter { font-size: .88rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-    .field-counter.is-low { color: var(--ink); font-weight: 700; }
+    .field-meter { display: flex; align-items: center; justify-content: flex-end; gap: .9rem; }
+    .field-counter {
+        width: 10.5em; text-align: right; font-size: .88rem; font-variant-numeric: tabular-nums; color: var(--ink-soft);
+    }
+    .field-meter progress {
+        flex: 1; min-width: 0; height: .3rem; border: 0; border-radius: 1rem; overflow: hidden;
+        appearance: none; background: var(--parchment-deep); color: var(--accent);
+    }
+    .field-meter progress::-webkit-progress-bar { background: var(--parchment-deep); }
+    .field-meter progress::-webkit-progress-value { background: currentColor; }
+    .field-meter progress::-moz-progress-bar { background: currentColor; }
+    .field-counter.is-low { font-weight: 700; color: var(--danger); }
+    .field-meter:has(.is-low) progress { color: var(--danger); }
     .field ul, .form-card > ul { list-style: none; padding: 0; margin: 0; color: var(--danger); font-weight: 700; font-size: .95rem; }
     .field.has-error .field-input { border-color: var(--danger); }
     .field-check { display: flex; align-items: flex-start; gap: .6rem; min-height: 44px; padding-block: .5rem; cursor: pointer; }

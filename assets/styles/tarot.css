@@ -58,7 +58,11 @@
     border: 1px solid var(--rule); border-radius: 1rem; box-shadow: var(--shadow);
 }
 .oracle-form textarea { display: block; font-size: 1.1rem; border-color: var(--control); background: var(--parchment); }
-.oracle-form #hint { color: var(--ink-soft); font-size: .9rem; }
+.oracle-question { display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; }
+.oracle-guest-note {
+    border-top: 1px solid var(--rule); padding-top: 1rem;
+    color: var(--ink-soft); font-size: .9rem; line-height: 1.6;
+}
 .oracle-form .btn { padding: .85rem 2rem; font-size: 1.1rem; }
 
 .reading-entry { border-top: 1px solid var(--rule); padding: 1.3rem .6rem; scroll-margin-top: 6rem; }

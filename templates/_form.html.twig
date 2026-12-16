@@ -8,9 +8,16 @@
     <div class="field{{ field.vars.errors|length ? ' has-error' }}"{% if counted %} data-controller="counter"{% endif %}>
         {{ form_label(field) }}
         {{ form_widget(field, {attr: field.vars.attr|merge({class: 'field-input'}, described ? {'aria-describedby': described|join(' ')} : {})}) }}
+        {% if counted %}{{ _self.counter(counter_id, field.vars.attr.maxlength) }}{% endif %}
         {% if help %}<p class="field-help" id="{{ help_id }}">{{ help }}</p>{% endif %}
-        {% if counted %}<p class="field-counter" id="{{ counter_id }}" data-counter-target="output" hidden></p>{% endif %}
         {{ form_errors(field) }}
+    </div>
+{% endmacro %}
+
+{% macro counter(id, limit) %}
+    <div class="field-meter">
+        <progress data-counter-target="progress" aria-hidden="true" hidden></progress>
+        <span id="{{ id }}" class="field-counter" data-counter-target="output">До {{ limit }} знака.</span>
     </div>
 {% endmacro %}
 

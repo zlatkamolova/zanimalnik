@@ -123,7 +123,8 @@ final class CertificateTest extends WebDatabaseTestCase
             self::assertSame($max, $input->attr('maxlength'));
             self::assertSame('counter', $input->closest('.field')->attr('data-controller'));
             self::assertStringEndsWith('certificate_'.$field.'_counter', (string) $input->attr('aria-describedby'));
-            self::assertSame('output', $crawler->filter('#certificate_'.$field.'_counter[hidden]')->attr('data-counter-target'));
+            self::assertSelectorTextSame('#certificate_'.$field.'_counter[data-counter-target="output"]', 'До '.$max.' знака.');
+            self::assertCount(1, $input->closest('.field')->filter('progress[data-counter-target="progress"][hidden]'));
         }
     }
 

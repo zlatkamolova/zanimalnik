@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% import '_form.html.twig' as f %}
 {% block title %}Личен въпрос към врачката{% endblock %}
 {% block description %}Задай личен въпрос и изтегли карта с тълкуване.{% endblock %}
 {% block robots %}<meta name="turbo-cache-control" content="no-cache"><meta name="robots" content="noindex">{% endblock %}
@@ -41,17 +42,17 @@
             {% elseif available %}
                 <form method="post" action="{{ path('app_tarot_ask') }}" class="oracle-form space-y-4" data-turbo="false">
                     <input type="hidden" name="_token" value="{{ csrf_token(tokenId) }}">
-                    <label class="block text-xl font-bold" for="question">Твоят въпрос</label>
-                    <textarea class="w-full rounded border p-3" id="question" name="question" required maxlength="200" rows="4" placeholder="На какво да обърна внимание днес в…" aria-describedby="hint"></textarea>
-                    <p id="hint">До 200 знака. Опитай с въпрос, на който не се отговаря само с „да“ или „не“.</p>
-                    <p>Когато натиснеш бутона, ще изтеглиш отделна карта. За тълкуването изпращаме въпроса и картата до OpenAI.
-                        Пропусни имената и личните данни. Отговорът е за забавление.</p>
-                    {% if guest %}
-                        <p class="text-sm">Можеш да зададеш един въпрос на ден. Тълкуването остава достъпно в този браузър до полунощ.</p>
-                    {% else %}
-                        <p class="text-sm">Имаш един личен въпрос на ден.</p>
-                    {% endif %}
+                    {% set questionLimit = 200 %}
+                    <div class="oracle-question" data-controller="counter">
+                        <label class="block text-xl font-bold" for="question">Твоят въпрос</label>
+                        <textarea class="field-input" id="question" name="question" required maxlength="{{ questionLimit }}" rows="4" placeholder="На какво да обърна внимание днес в…" aria-describedby="question_counter"></textarea>
+                        {{ f.counter('question_counter', questionLimit) }}
+                    </div>
+                    <p>Когато натиснеш бутона, ще изтеглиш отделна карта. Врачката ще я разтълкува според въпроса ти.</p>
                     <button class="btn">Изтегли карта</button>
+                    {% if guest %}
+                        <p class="oracle-guest-note">Можеш да зададеш един въпрос на ден. Тълкуването остава достъпно в този браузър до полунощ.</p>
+                    {% endif %}
                 </form>
             {% else %}
                 <p>Врачката си почива. Картата на деня е на твое разположение.</p>

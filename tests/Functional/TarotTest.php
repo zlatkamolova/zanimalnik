@@ -141,6 +141,10 @@ final class TarotTest extends WebDatabaseTestCase
         $other = $this->createUser('other@example.org', []);
         $this->client->loginUser($user);
         $page = $this->client->request('GET', '/karta-na-denya/vapros');
+        self::assertSelectorExists('[data-controller="counter"] textarea#question[maxlength="200"][aria-describedby="question_counter"]');
+        self::assertSelectorExists('#question_counter[data-counter-target="output"]');
+        self::assertSelectorExists('progress[data-counter-target="progress"][hidden]');
+        self::assertSelectorTextNotContains('#vrachka', 'в този браузър до полунощ');
         $token = $page->filter('#vrachka input[name="_token"]')->attr('value');
         $url = '/karta-na-denya/vapros';
         $this->client->request('POST', $url, ['_token' => $token, 'question' => str_repeat('а', 201)]);
@@ -185,7 +189,11 @@ final class TarotTest extends WebDatabaseTestCase
         $url = '/karta-na-denya/vapros';
         $page = $this->client->request('GET', $url);
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('textarea#question');
+        self::assertSelectorExists('[data-controller="counter"] textarea#question[maxlength="200"][aria-describedby="question_counter"]');
+        self::assertSelectorTextSame('#question_counter[data-counter-target="output"]', 'До 200 знака.');
+        self::assertSelectorExists('progress[data-counter-target="progress"][hidden]');
+        self::assertSelectorTextContains('#vrachka', 'Врачката ще я разтълкува според въпроса ти.');
+        self::assertSelectorTextSame('.oracle-guest-note', 'Можеш да зададеш един въпрос на ден. Тълкуването остава достъпно в този браузър до полунощ.');
         self::assertSelectorNotExists('article img');
         self::assertSame(0, (int) $db->fetchOne('SELECT COUNT(*) FROM tarot_guest_reading'));
         self::assertSame(0, (int) $db->fetchOne('SELECT COUNT(*) FROM tarot_usage'));

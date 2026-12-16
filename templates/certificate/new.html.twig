@@ -21,7 +21,7 @@
         <div class="cert-desk-form">
         {{ form_start(form, {attr: {class: 'form-card'}}) }}
             {{ form_errors(form) }}
-            {{ f.row(form.name, 'form.name_help'|trans) }}
+            {{ f.row(form.name) }}
             {{ f.row(form.action, 'form.action_help'|trans) }}
 
             {# the solemn text of the institution: every variant is shown in full, so the choice is an informed one #}
