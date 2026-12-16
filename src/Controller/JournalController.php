@@ -2,12 +2,14 @@
 
 namespace App\Controller;
 
-use App\Repository\CertificateRepository;
 use App\Catalog\QuestCatalog;
 use App\Entity\JournalEntry;
 use App\Entity\User;
 use App\Form\JournalEntryType;
+use App\Journal\Timeline;
+use App\Repository\CertificateRepository;
 use App\Repository\JournalEntryRepository;
+use App\Tarot\Readings;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -24,7 +26,16 @@ final class JournalController extends AbstractController
     private const PER_PAGE = 20;
 
     #[Route('/dnevnik', name: 'app_journal', methods: ['GET'])]
-    public function index(Request $request, #[CurrentUser] User $user, JournalEntryRepository $entries): Response
+    public function index(Request $request, #[CurrentUser] User $user, Timeline $timeline): Response
+    {
+        $data = $timeline->page($user, $request->query->getInt('stranitsa', 1), self::PER_PAGE);
+
+        return $this->render('journal/timeline.html.twig', $data + ['ratings' => Readings::RATINGS],
+            new Response(headers: ['Cache-Control' => 'private, no-store', 'Referrer-Policy' => 'no-referrer', 'X-Robots-Tag' => 'noindex']));
+    }
+
+    #[Route('/dnevnik/kuesti', name: 'app_journal_quests', methods: ['GET'])]
+    public function quests(Request $request, #[CurrentUser] User $user, JournalEntryRepository $entries): Response
     {
         $total = $entries->countFor($user);
         $pages = max(1, (int) ceil($total / self::PER_PAGE));
@@ -39,7 +50,6 @@ final class JournalController extends AbstractController
         ]);
     }
 
-    /** The form itself is on the quest page. */
     /** "Удостоверения": the certificates of the Bureau that this visitor issued while logged in. */
     #[Route('/dnevnik/udostoverenia', name: 'app_journal_certificates', methods: ['GET'])]
     public function certificates(Request $request, #[CurrentUser] User $user, CertificateRepository $certificates): Response

@@ -585,10 +585,10 @@ final class ErrandTest extends WebDatabaseTestCase
         $this->client->loginUser($user);
 
         // the journal links to the notes, which have a page of their own
-        self::assertSame('/zaraka/belezhki', $this->client->request('GET', '/dnevnik')->filter('.account-tabs a')->eq(2)->attr('href'));
+        self::assertSame('/zaraka/belezhki', $this->client->request('GET', '/dnevnik')->filter('.journal-filter a')->eq(3)->attr('href'));
         $crawler = $this->client->request('GET', '/zaraka/belezhki');
         self::assertSelectorTextSame('h1', 'Изпълнени заръки');
-        self::assertSame('Изпълнени заръки', $crawler->filter('.account-tabs a[aria-current="page"]')->text());
+        self::assertSame('Заръки', $crawler->filter('.journal-filter a[aria-current="page"]')->text());
         self::assertSame('Дневник', $crawler->filter('#site-nav a[aria-current="page"]')->text(), 'A personal page belongs to the journal in the main menu.');
         self::assertSelectorTextContains('.empty-note', 'Още нямаш бележки.');
         self::assertSame('noindex', $this->client->getResponse()->headers->get('X-Robots-Tag'));

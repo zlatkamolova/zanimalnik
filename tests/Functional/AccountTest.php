@@ -51,7 +51,7 @@ final class AccountTest extends WebDatabaseTestCase
         self::assertTrue(static::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid($user, 'tainstvena-parola'));
 
         $this->client->followRedirect();
-        self::assertSelectorTextContains('h1', 'Изиграни куестове');
+        self::assertSelectorTextContains('h1', 'Моят дневник');
         self::assertSelectorTextContains('.flash', 'Профилът е създаден.');
         self::assertSelectorTextContains('.eyebrow', 'Мила');
         self::assertSelectorTextContains('.empty-note', 'Дневникът още е празен.');
@@ -106,7 +106,7 @@ final class AccountTest extends WebDatabaseTestCase
         self::assertResponseRedirects('/vhod');
         $this->client->followRedirect();
         self::assertSelectorTextContains('.form-error', 'Грешен имейл или парола.');
-        self::assertSelectorTextContains('#site-nav', 'Вход');
+        self::assertSelectorTextContains('.site-account', 'Вход');
     }
 
     public function testLoginGoesBackToTheQuestAndNeverToAnotherSite(): void
@@ -198,6 +198,9 @@ final class AccountTest extends WebDatabaseTestCase
         $this->client->loginUser($this->createUser('mila@example.com', [], 'stara-parola-123'));
 
         $crawler = $this->client->request('GET', '/profil');
+        self::assertSelectorNotExists('.journal-filter, .profile-section[open]');
+        self::assertSelectorExists('.site-account[aria-current="page"][href="/profil"]');
+        self::assertSelectorTextContains('.profile-email', 'mila@example.com');
         $this->client->submit($crawler->filter('form[name="name"]')->form(['name[displayName]' => 'Скитницата']), [], self::ORIGIN);
         self::assertResponseRedirects('/profil');
         self::assertSame('Скитницата', $this->user('mila@example.com')->getDisplayName());
@@ -205,7 +208,7 @@ final class AccountTest extends WebDatabaseTestCase
         $crawler = $this->client->request('GET', '/profil');
         $this->client->submit($crawler->filter('form[name="password"]')->form(['password[current]' => 'greshna', 'password[new]' => 'chisto-nova-parola']), [], self::ORIGIN);
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('body', 'Текущата парола не е вярна.');
+        self::assertSelectorTextContains('.profile-section[open]', 'Текущата парола не е вярна.');
 
         $crawler = $this->client->request('GET', '/profil');
         $this->client->submit($crawler->filter('form[name="password"]')->form(['password[current]' => 'stara-parola-123', 'password[new]' => 'chisto-nova-parola']), [], self::ORIGIN);

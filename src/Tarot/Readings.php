@@ -8,6 +8,12 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 final readonly class Readings
 {
     public const MAX_ATTEMPTS = 4;
+    public const RATINGS = [
+        'no' => '😂 Нито дума!',
+        'partly' => '🤔 Има нещо вярно.',
+        'yes' => '😳 Плашещо точно!',
+        'meta' => '🌀 Мета шок.',
+    ];
 
     public function __construct(
         private Connection $db,

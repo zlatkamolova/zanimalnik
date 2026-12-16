@@ -16,12 +16,6 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 final class QuestionJournalController extends AbstractController
 {
     private const PER_PAGE = 10;
-    private const RATINGS = [
-        'no' => '😂 Нито дума!',
-        'partly' => '🤔 Има нещо вярно.',
-        'yes' => '😳 Плашещо точно!',
-        'meta' => '🌀 Мета шок.',
-    ];
 
     #[Route('', name: '', methods: ['GET'])]
     public function index(#[CurrentUser] User $user, Request $request, Connection $db, Readings $readings): Response
@@ -30,6 +24,12 @@ final class QuestionJournalController extends AbstractController
         $total = (int) $db->fetchOne('SELECT COUNT(*)'.$filter, [$user->getId()]);
         $pages = max(1, (int) ceil($total / self::PER_PAGE));
         $page = min($pages, max(1, $request->query->getInt('stranitsa', 1)));
+        $expanded = $request->query->getString('otvori');
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/D', $expanded)) {
+            // A timeline link can point to an older question, even past the first ten.
+            $newer = (int) $db->fetchOne('SELECT COUNT(*)'.$filter.' AND draw_date > ?', [$user->getId(), $expanded]);
+            $page = min($pages, 1 + intdiv($newer, self::PER_PAGE));
+        }
         $query = 'SELECT draw_date, card_id, reversed, question, answer, personal_note, rating'.$filter.' ORDER BY draw_date DESC';
         try {
             $entries = $db->fetchAllAssociative($db->getDatabasePlatform()->modifyLimitQuery(
@@ -49,8 +49,8 @@ final class QuestionJournalController extends AbstractController
             'entries' => $entries,
             'page' => $page,
             'pages' => $pages,
-            'ratings' => self::RATINGS,
-            'expanded' => $request->query->getString('otvori'),
+            'ratings' => Readings::RATINGS,
+            'expanded' => $expanded,
             'editNote' => $request->query->getBoolean('belezhka'),
         ], new Response(headers: ['Cache-Control' => 'private, no-store']));
     }
@@ -73,7 +73,7 @@ final class QuestionJournalController extends AbstractController
         } else {
             $note = trim($request->request->getString('note'));
             $rating = $request->request->getString('rating');
-            if (mb_strlen($note) > 2000 || ('save' === $action && !isset(self::RATINGS[$rating]))
+            if (mb_strlen($note) > 2000 || ('save' === $action && !isset(Readings::RATINGS[$rating]))
                 || ('note' === $action && ('' !== $rating || !$request->request->has('note')))) {
                 return new Response('Провери оценката и дължината на бележката (до 2000 знака).', 422);
             }

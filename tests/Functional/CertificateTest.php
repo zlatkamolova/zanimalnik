@@ -137,22 +137,23 @@ final class CertificateTest extends WebDatabaseTestCase
         $user = $this->createUser('mila@example.com', ['ROLE_USER']);
         $this->client->loginUser($user);
 
-        // the same head and the same five sections on every personal page; "Дневник" stays lit in the main menu
+        // one filter across the four histories and the timeline; "Дневник" stays lit in the main menu
         $sections = [
-            '/dnevnik' => 'Изиграни куестове',
+            '/dnevnik' => 'Всички записи',
+            '/dnevnik/kuesti' => 'Куестове',
             '/dnevnik/vaprosi' => 'Таро въпроси',
-            '/zaraka/belezhki' => 'Изпълнени заръки',
+            '/zaraka/belezhki' => 'Заръки',
             '/dnevnik/udostoverenia' => 'Удостоверения',
-            '/profil' => 'Профил',
         ];
         foreach ($sections as $url => $section) {
             $crawler = $this->client->request('GET', $url);
             self::assertResponseIsSuccessful($url);
-            self::assertSame(array_values($sections), $crawler->filter('.account-tabs a')->each(static fn ($a) => $a->text()), $url);
-            self::assertSame(array_keys($sections), $crawler->filter('.account-tabs a')->each(static fn ($a) => $a->attr('href')), $url);
-            self::assertSame($section, $crawler->filter('.account-tabs a[aria-current="page"]')->text(), $url);
+            self::assertSame(array_values($sections), $crawler->filter('.journal-filter a')->each(static fn ($a) => $a->text()), $url);
+            self::assertSame(array_keys($sections), $crawler->filter('.journal-filter a')->each(static fn ($a) => $a->attr('href')), $url);
+            self::assertSame($section, $crawler->filter('.journal-filter a[aria-current="page"]')->text(), $url);
             self::assertSame('Дневник', $crawler->filter('#site-nav a[aria-current="page"]')->text(), $url);
-            self::assertSelectorTextContains('.account-head .eyebrow', 'mila@example.com', $url);
+            self::assertSelectorTextNotContains('.account-head', 'mila@example.com', $url);
+            self::assertSelectorExists('.site-account[href="/profil"]');
         }
         $this->client->request('GET', '/dnevnik/udostoverenia');
         self::assertSelectorTextContains('.empty-note', 'Още нямаш удостоверения.');
@@ -696,7 +697,7 @@ final class CertificateTest extends WebDatabaseTestCase
 
         $crawler = $this->client->request('GET', self::FORM);
         self::assertSame('page', $crawler->filter('#site-nav a[href="/udostoverenia"]')->attr('aria-current'));
-        self::assertSame('Бюро за удостоверения', $crawler->filter('#site-nav a[href="/udostoverenia"]')->text());
+        self::assertSame('Бюро за удостоверения', $crawler->filter('#site-nav a[href="/udostoverenia"]')->attr('aria-label'));
         // it is in the menu, so the footer does not repeat it
         self::assertCount(0, $crawler->filter('.site-footer a[href="/udostoverenia"]'));
     }

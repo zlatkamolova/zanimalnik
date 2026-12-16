@@ -1,24 +1,23 @@
-{#
-  The head of every personal page of a logged-in visitor: whose it is, the title, one line of numbers and the same
-  five sections in the same order ("Дневник" in the main menu opens the first one).
-  Usage: {{ include('account/_header.html.twig', {current: 'journal', title: '…', lead: '…'}) }}
-#}
+{% import '_icons.html.twig' as icons %}
 {% set sections = {
-    journal: {label: 'Изиграни куестове', url: path('app_journal')},
-    questions: {label: 'Таро въпроси', url: path('app_journal_questions')},
-    notes: {label: 'mine.journal_title'|trans({}, 'zaraka'), url: path('app_errand_notes')},
-    certificates: {label: 'Удостоверения', url: path('app_journal_certificates')},
-    profile: {label: 'Профил', url: path('app_profile')},
+    journal: {label: 'Всички записи', url: path('app_journal'), icon: 'journal'},
+    quests: {label: 'Куестове', url: path('app_journal_quests'), icon: 'quest'},
+    questions: {label: 'Таро въпроси', url: path('app_journal_questions'), icon: 'tarot'},
+    notes: {label: 'Заръки', url: path('app_errand_notes'), icon: 'errand'},
+    certificates: {label: 'Удостоверения', url: path('app_journal_certificates'), icon: 'certificate'},
 } %}
 <header class="account-head">
-    <p class="eyebrow text-center">{{ app.user.displayName ?: app.user.email }}</p>
+    {% if app.user.displayName %}<p class="eyebrow text-center">{{ app.user.displayName }}</p>{% endif %}
     <h1 class="page-title text-center">{{ title }}</h1>
     {% if lead|default %}<p class="page-lead text-center">{{ lead }}</p>{% endif %}
-    <nav class="account-tabs" aria-label="Моите страници">
-        <ul>
+    <details class="journal-filter" data-controller="menu">
+        <summary aria-label="Филтър на дневника, {{ sections[current].label }}">
+            {{ icons.draw(sections[current].icon) }}{{ sections[current].label }}{{ icons.draw('down') }}
+        </summary>
+        <nav aria-label="Записи в дневника" data-turbo-prefetch="false">
             {% for key, section in sections %}
-                <li><a href="{{ section.url }}" {{ key == current ? 'aria-current="page"' }}>{{ section.label }}</a></li>
+                <a href="{{ section.url }}" {{ key == current ? 'aria-current="page"' }}>{{ icons.draw(section.icon) }}{{ section.label }}</a>
             {% endfor %}
-        </ul>
-    </nav>
+        </nav>
+    </details>
 </header>

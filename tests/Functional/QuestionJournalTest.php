@@ -62,7 +62,7 @@ final class QuestionJournalTest extends WebDatabaseTestCase
         self::assertResponseStatusCodeSame(403);
         $this->client->click($page->selectLink('По-стари')->link());
         self::assertSelectorCount(1, '.reading-entry');
-        self::assertSelectorTextContains('summary', 'Въпрос 1');
+        self::assertSelectorTextContains('.reading-entry > summary', 'Въпрос 1');
     }
 
     public function testOnlyTheFirstRatingIsSavedAndNotesRemainEditable(): void
@@ -170,7 +170,7 @@ final class QuestionJournalTest extends WebDatabaseTestCase
         self::assertResponseRedirects(self::HISTORY);
         $page = $this->client->followRedirect();
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('summary', 'Как да празнувам?');
+        self::assertSelectorTextContains('.reading-entry > summary', 'Как да празнувам?');
         self::assertSelectorTextContains('.scroll-sheet', 'Малка подсказка');
         self::assertSame($card, $page->filter('.reading-entry img')->attr('src'));
         self::assertSame('', $db->fetchOne('SELECT question FROM tarot_guest_reading'));
@@ -183,7 +183,7 @@ final class QuestionJournalTest extends WebDatabaseTestCase
             'rating' => 'meta', 'note' => '<b>Познала е!</b>',
         ]));
         $page = $this->client->followRedirect();
-        self::assertSelectorTextContains('summary', '🌀 Мета шок.');
+        self::assertSelectorTextContains('.reading-entry > summary', '🌀 Мета шок.');
         self::assertSelectorTextSame('.reading-note', '<b>Познала е!</b>');
         self::assertSelectorNotExists('.reading-note b, textarea');
         self::assertSelectorNotExists('input[name="rating"]');

@@ -278,7 +278,10 @@ final class PublicPagesTest extends WebDatabaseTestCase
         self::assertSame('Куестове', $crawler->filter('#site-nav a[href="/kuesti"]')->text());
         self::assertSame('page', $crawler->filter('#site-nav a[href="/kuesti"]')->attr('aria-current'));
         self::assertCount(0, $crawler->filter('#site-nav a[href^="/pateki/"]'));
-        self::assertSame('Бюро за удостоверения', $crawler->filter('#site-nav a[href="/udostoverenia"]')->text());
+        self::assertSame(['Куестове', 'Таро', 'Заръка', 'Бюро', 'Дневник'], $crawler->filter('#site-nav a')->each(fn ($a) => $a->text()));
+        self::assertSelectorCount(5, '#site-nav svg[aria-hidden="true"]');
+        self::assertSelectorExists('.site-account[href="/vhod"]');
+        self::assertSame('/vhod?kam=/dnevnik', $crawler->filter('#site-nav a')->last()->attr('href'));
 
         self::assertCount(0, $crawler->filter('#site-nav a[href="/za-sajta"]'));
         self::assertCount(1, $crawler->filter('.site-footer a[href="/za-sajta"]'));
