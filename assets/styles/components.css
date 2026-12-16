@@ -66,11 +66,7 @@
         font-size: .78rem; letter-spacing: .22em; text-transform: uppercase;
         color: var(--ink-soft); font-weight: 700;
     }
-    .hero-title {
-        font-size: clamp(3rem, 11vw, 5.75rem); font-weight: 700; margin-top: .25rem; letter-spacing: .005em;
-    }
-    .hero-flourish { display: block; width: min(22rem, 70%); margin: .5rem auto 0; color: var(--accent); }
-    .hero-lead, .page-lead {
+    .page-lead {
         font-size: 1.15rem; color: var(--ink-soft); margin-top: .9rem; max-width: 40rem; margin-inline: auto; line-height: 1.6;
     }
     .page-title { font-size: clamp(2.3rem, 6.5vw, 3.75rem); font-weight: 700; }
@@ -198,7 +194,7 @@
     }
     .errand-programs h2 { font-family: inherit; font-size: inherit; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
     .errand-programs p { margin-top: .5rem; }
-    .errand-aside { margin-top: 1rem; font-size: .88rem; color: var(--ink-soft); }
+
     @media (prefers-reduced-motion: reduce), (max-width: 480px) { .errand-task, .errand-gift { rotate: none; } }
 
     /* ---------------- quest cards: small scrolls ---------------- */

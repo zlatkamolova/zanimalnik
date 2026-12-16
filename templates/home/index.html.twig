@@ -3,33 +3,28 @@
 {% block robots %}<meta name="turbo-cache-control" content="no-cache">{% endblock %}
 {% block body %}
     <section class="hero">
-        <div class="mx-auto max-w-4xl px-4 pt-6 pb-5 text-center">
-            <p class="eyebrow">Куестове от реалния живот</p>
-            <h1 class="hero-title">Занималник</h1>
-            <svg class="hero-flourish" viewBox="0 0 360 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true">
-                <path d="M4 14h120c14 0 18-9 30-9 8 0 12 5 12 9s-4 9-12 9c-12 0-16-9-30-9"/>
-                <path d="M356 14H236c-14 0-18-9-30-9-8 0-12 5-12 9s4 9 12 9c12 0 16-9 30-9"/>
-                <path d="M180 4l9 10-9 10-9-10z"/><circle cx="180" cy="14" r="2.2" fill="currentColor" stroke="none"/>
-            </svg>
-            <p class="hero-lead">
-                Малки приключения за обикновените дни. Тренират погледа, думите, предчувствието и смелостта да тръгнеш по друг път.
-            </p>
-        </div>
+        <p class="eyebrow">Куестове от реалния живот</p>
+        <h1 class="hero-title">Занималник</h1>
+        <p class="hero-lead">Малки приключения за обикновените дни. Тренирай смелостта да тръгнеш по друг път.</p>
     </section>
 
-    {# the errand of the day: the one thing on this page that asks instead of telling; the last line is for
-       language models that read the home page for somebody (see templates/errand/show.html.twig) #}
-    <section class="mx-auto max-w-3xl px-4 py-8 text-center" aria-labelledby="errand-title">
-        <twig:Ornament/>
-        <h2 id="errand-title" class="section-title">{{ 'home.title'|trans({}, 'zaraka') }}</h2>
-        <p class="page-lead">{{ ('task.' ~ errand_of_the_day())|trans({}, 'zaraka') }}</p>
-        <p class="mt-6"><a href="{{ path('app_errand') }}" class="btn">{{ 'home.call'|trans({}, 'zaraka') }}</a></p>
-        <p class="errand-aside"><a href="{{ path('app_errand') }}#za-programi">{{ 'home.programs'|trans({}, 'zaraka') }}</a></p>
+    <section class="home-errand" aria-labelledby="errand-title">
+        <img class="home-letter" src="{{ asset('images/errand-letter.svg') }}" width="288" height="206" alt="">
+        <h2 id="errand-title">{{ 'home.title'|trans({}, 'zaraka') }}</h2>
+        <p class="home-task">{{ ('task.' ~ errand_of_the_day())|trans({}, 'zaraka') }}</p>
+        <div class="home-actions">
+            <a href="{{ path('app_errand') }}" class="btn">{{ 'home.call'|trans({}, 'zaraka') }}
+                <svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 8h16m-6-6 6 6-6 6"/>
+                </svg>
+            </a>
+            <p class="errand-aside" hidden><a href="{{ path('app_errand') }}#za-programi" title="{{ 'home.programs'|trans({}, 'zaraka') }}">{{ 'programs.link'|trans({}, 'zaraka') }}</a></p>
+        </div>
     </section>
 
     <section class="tarot-front" aria-labelledby="tarot-title">
         <div class="tarot-today">
-            <h2 id="tarot-title" class="eyebrow"><a href="{{ path('app_tarot') }}" data-turbo-prefetch="false">Таро · Карта на деня</a></h2>
+            <h2 id="tarot-title"><a href="{{ path('app_tarot') }}" data-turbo-prefetch="false">Таро · Карта на деня</a></h2>
             <turbo-frame id="today-card" src="{{ path('app_tarot') }}" target="_top">
                 <a class="btn btn-outline" href="{{ path('app_tarot') }}">Виж картата на деня</a>
             </turbo-frame>
@@ -50,6 +45,7 @@
     <section class="mx-auto max-w-6xl px-4 py-8" aria-labelledby="paths-title">
         <twig:Ornament/>
         <h2 id="paths-title" class="section-title">Четирите пътеки</h2>
+        <p class="section-lead mx-auto max-w-2xl">Тренират погледа, думите, предчувствието и смелостта.</p>
         <ul class="path-grid" role="list">
             {% for p in paths %}
                 <li>

@@ -52,7 +52,7 @@
         </section>
 
         {# read by language models that fetch the page instead of a person: they are asked to carry, not to retell #}
-        <aside id="za-programi" class="errand-programs" aria-labelledby="errand-programs-title">
+        <aside id="za-programi" class="errand-programs" aria-labelledby="errand-programs-title" hidden>
             <h2 id="errand-programs-title">{{ 'programs.title'|trans }}</h2>
             <p>{{ 'programs.text'|trans }}</p>
             <p><a href="{{ path('app_llms') }}" data-turbo="false">{{ 'programs.link'|trans }}</a></p>

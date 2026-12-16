@@ -2,9 +2,7 @@
 .tarot-front {
     display: grid;
     grid-template-columns: minmax(0, 1.65fr) minmax(19rem, 1fr);
-    max-width: 68rem;
-    margin: 1rem auto 1.75rem;
-    width: calc(100% - 2rem);
+    margin-block: 0 1.75rem;
     background: var(--paper) var(--grain);
     border: 1px solid var(--rule);
     border-radius: 1rem;
@@ -13,7 +11,12 @@
 }
 .tarot-today { padding: clamp(1.1rem, 3vw, 2rem); align-self: center; }
 .tarot-today .eyebrow { font-size: .73rem; letter-spacing: .13em; }
-.tarot-today h2.eyebrow { text-align: center; margin-bottom: 1.1rem; }
+.tarot-today > h2 {
+    display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;
+    font-size: clamp(1.7rem, 3vw, 2.15rem);
+}
+.tarot-today > h2 a { color: var(--accent); }
+.tarot-today > h2::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
 .tarot-today turbo-frame { display: grid; align-items: center; min-height: 15rem; }
 .tarot-today .scroll-sheet {
     margin: 0; padding: 0; border: 0; background: none; box-shadow: none;
@@ -39,12 +42,13 @@
 .tarot-invite .btn:hover { background: #fff0cf; }
 .tarot-invite .btn:focus-visible { outline-color: white; }
 @media (max-width: 52rem) {
-    .tarot-front { grid-template-columns: 1fr; max-width: 39rem; }
+    .tarot-front { grid-template-columns: 1fr; }
     .tarot-invite { grid-row: 1; padding: 1.5rem 1.2rem; gap: .45rem; }
     .tarot-invite svg { height: 38px; }
     .tarot-invite p { max-width: 40ch; }
 }
 @media (max-width: 30rem) {
+    .tarot-today > h2 { font-size: clamp(1.4rem, 7vw, 1.7rem); }
     .tarot-today .scroll-sheet { display: block; }
     .tarot-today .scroll-sheet > :first-child { width: 5.5rem; float: left; margin: 0 1rem .75rem 0; }
     .tarot-today .scroll-sheet p:last-child { clear: both; }
