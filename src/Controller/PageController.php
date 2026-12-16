@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Catalog\QuestCatalog;
+use App\Daily\DailyJokeService;
 use App\Entity\ErrandAnswer;
 use App\Entity\Setting;
 use App\Errand\ErrandService;
@@ -20,6 +21,12 @@ final class PageController extends AbstractController
 {
     /** The newest certificates listed in the sitemap; older ones are still reached through the register. */
     private const SITEMAP_CERTIFICATES = 5000;
+
+    #[Route('/shega-na-denya', name: 'app_joke', methods: ['GET'])]
+    public function joke(DailyJokeService $jokes): Response
+    {
+        return $this->render('page/joke.html.twig', ['joke' => $jokes->forDate()]);
+    }
 
     #[Route('/za-sajta', name: 'app_about', methods: ['GET'])]
     public function about(SettingRepository $settings): Response
@@ -56,6 +63,7 @@ final class PageController extends AbstractController
             ['loc' => $url('app_home'), 'priority' => '1.0'],
             ['loc' => $url('app_quests'), 'priority' => '0.8'],
             ['loc' => $url('app_tarot'), 'priority' => '0.8'],
+            ['loc' => $url('app_joke'), 'priority' => '0.3'],
             ['loc' => $url('app_about'), 'priority' => '0.3'],
         ];
         foreach ($catalog->paths() as $path) {

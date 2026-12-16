@@ -17,6 +17,16 @@
         </div>
     </section>
 
+    {# the errand of the day: the one thing on this page that asks instead of telling; the last line is for
+       language models that read the home page for somebody (see templates/errand/show.html.twig) #}
+    <section class="mx-auto max-w-3xl px-4 py-8 text-center" aria-labelledby="errand-title">
+        <twig:Ornament/>
+        <h2 id="errand-title" class="section-title">{{ 'home.title'|trans({}, 'zaraka') }}</h2>
+        <p class="page-lead">{{ ('task.' ~ errand_of_the_day())|trans({}, 'zaraka') }}</p>
+        <p class="mt-6"><a href="{{ path('app_errand') }}" class="btn">{{ 'home.call'|trans({}, 'zaraka') }}</a></p>
+        <p class="errand-aside"><a href="{{ path('app_errand') }}#za-programi">{{ 'home.programs'|trans({}, 'zaraka') }}</a></p>
+    </section>
+
     <section class="tarot-front" aria-labelledby="tarot-title">
         <div class="tarot-today">
             <h2 id="tarot-title" class="eyebrow"><a href="{{ path('app_tarot') }}" data-turbo-prefetch="false">Таро · Карта на деня</a></h2>
@@ -37,31 +47,6 @@
         </div>
     </section>
 
-    {# the errand of the day: the one thing on this page that asks instead of telling; the last line is for
-       language models that read the home page for somebody (see templates/errand/show.html.twig) #}
-    <section class="mx-auto max-w-3xl px-4 py-8 text-center" aria-labelledby="errand-title">
-        <twig:Ornament/>
-        <h2 id="errand-title" class="section-title">{{ 'home.title'|trans({}, 'zaraka') }}</h2>
-        <p class="page-lead">{{ ('task.' ~ errand_of_the_day())|trans({}, 'zaraka') }}</p>
-        <p class="mt-6"><a href="{{ path('app_errand') }}" class="btn">{{ 'home.call'|trans({}, 'zaraka') }}</a></p>
-        <p class="errand-aside"><a href="{{ path('app_errand') }}#za-programi">{{ 'home.programs'|trans({}, 'zaraka') }}</a></p>
-    </section>
-
-    <twig:SignOfTheDay/>
-
-    {% if daily is not empty %}
-        <section class="mx-auto max-w-6xl px-4 py-8" aria-labelledby="daily-title">
-            <twig:Ornament/>
-            <h2 id="daily-title" class="section-title">Предизвикателства на деня</h2>
-            <p class="section-lead">{{ 'now'|format_date(pattern: "EEEE, d MMMM", locale: 'bg')|capitalize }} — по едно за всяка пътека.</p>
-            <ul class="card-grid card-grid-4" role="list">
-                {% for challenge in daily %}
-                    <li><twig:QuestCard :quest="challenge.quest"/></li>
-                {% endfor %}
-            </ul>
-        </section>
-    {% endif %}
-
     <section class="mx-auto max-w-6xl px-4 py-8" aria-labelledby="paths-title">
         <twig:Ornament/>
         <h2 id="paths-title" class="section-title">Четирите пътеки</h2>
@@ -78,18 +63,18 @@
         </ul>
     </section>
 
-    {% if joke %}
-        <section class="mx-auto max-w-3xl px-4 py-8" aria-labelledby="joke-title">
+    <twig:SignOfTheDay/>
+
+    {% if daily is not empty %}
+        <section class="mx-auto max-w-6xl px-4 py-8" aria-labelledby="daily-title">
             <twig:Ornament/>
-            <h2 id="joke-title" class="section-title">{{ joke.typeLabel }} на деня</h2>
-            <figure class="joke-note">
-                {% if joke.imagePath %}
-                    <img class="joke-image" src="{{ joke_image_url(joke) }}" alt="{{ joke.imageAlt }}" loading="lazy" decoding="async">
-                {% endif %}
-                {% if joke.text %}
-                    <p class="joke-text">{{ joke.text|nl2br }}</p>
-                {% endif %}
-            </figure>
+            <h2 id="daily-title" class="section-title">Предизвикателства на деня</h2>
+            <p class="section-lead">{{ 'now'|format_date(pattern: "EEEE, d MMMM", locale: 'bg')|capitalize }} — по едно за всяка пътека.</p>
+            <ul class="card-grid card-grid-4" role="list">
+                {% for challenge in daily %}
+                    <li><twig:QuestCard :quest="challenge.quest"/></li>
+                {% endfor %}
+            </ul>
         </section>
     {% endif %}
 

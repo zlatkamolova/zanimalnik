@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ joke ? joke.typeLabel : 'Шега' }} на деня{% endblock %}
+{% block description %}Една шега, виц или меме за днес. Ако ти стане смешно, разкажи го на някого.{% endblock %}
+{% block robots %}<meta name="turbo-cache-control" content="no-cache">{% endblock %}
+
+{% block body %}
+    <article class="mx-auto max-w-3xl px-4 py-10 text-center">
+        <h1 id="joke-title" class="page-title">{{ block('title') }}</h1>
+        <twig:Ornament/>
+        <figure class="joke-note">
+            {% if joke %}
+                {% if joke.imagePath %}
+                    <img class="joke-image" src="{{ joke_image_url(joke) }}" alt="{{ joke.imageAlt }}" decoding="async">
+                {% endif %}
+                {% if joke.text %}
+                    <p class="joke-text break-words">{{ joke.text|nl2br }}</p>
+                {% endif %}
+            {% else %}
+                <p class="joke-text">Днес сме сериозни. Засега.</p>
+            {% endif %}
+        </figure>
+        <p class="mt-8"><a href="{{ path('app_home') }}">Към началната страница</a></p>
+    </article>
+{% endblock %}
