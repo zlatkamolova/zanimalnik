@@ -16,13 +16,32 @@
     }
     .sign-inner::before {
         content: ""; position: absolute; inset: -40% -10% auto auto; width: 28rem; height: 28rem;
-        background: radial-gradient(circle, rgb(255 255 255 / .07), transparent 60%); pointer-events: none;
+        background: radial-gradient(circle, rgb(159 115 207 / .16), transparent 65%); pointer-events: none;
     }
+    .sign-intro {
+        display: grid; grid-template-columns: minmax(0, 1fr) 24%;
+        align-items: center; column-gap: 1.5rem;
+        border-bottom: 1px solid rgb(238 211 178 / .19);
+        padding-bottom: 1.35rem; margin-bottom: 1.4rem;
+    }
+    .sign-eye { grid-area: 1 / 2 / 4 / 3; width: 100%; height: auto; }
     .sign-title {
         font-family: var(--font-sans); font-weight: 800; font-size: .8rem;
-        letter-spacing: .25em; text-transform: uppercase; color: #b9b3c9;
+        letter-spacing: .22em; text-transform: uppercase; color: #ffcf91;
     }
-    .sign-lead { font-size: 1.15rem; margin-top: .5rem; }
+    .sign-question {
+        font: 600 clamp(2rem, 4.3vw, 2.8rem)/1.08 var(--font-serif);
+        text-wrap: balance; margin-block: .5rem .65rem;
+    }
+    .sign-lead { color: #e2dce9; line-height: 1.6; font-size: 1.06rem; max-width: 52ch; }
+    .sign-lead strong { color: #ffcf91; }
+    @media (max-width: 40rem) {
+        .sign-intro { grid-template-columns: 1fr 5.5rem; column-gap: .5rem; margin-bottom: 1rem; padding-bottom: 1.1rem; }
+        .sign-eye { grid-area: 1 / 2; }
+        .sign-question, .sign-lead { grid-column: 1 / -1; }
+        .sign-question { margin-top: .25rem; }
+        .sign-lead { font-size: 1rem; }
+    }
     .sign-form { display: flex; flex-direction: column; gap: 1rem; }
     .sign a, .sign button { color: inherit; }
 
@@ -40,7 +59,7 @@
     .sign-form:has(#basis-name:checked) .sign-panel-name,
     .sign-form:has(#basis-role:checked) .sign-panel-role { display: block; }
 
-    .zodiac-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.25rem, 1fr)); gap: .5rem; }
+    .zodiac-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
     .zodiac-grid label, .role-list label {
         display: flex; align-items: center; gap: .5rem; cursor: pointer;
         padding: .6rem .75rem; border-radius: .8rem; font-weight: 600;
@@ -49,6 +68,19 @@
     }
     .zodiac-grid label:hover, .role-list label:hover { background: rgb(255 255 255 / .12); }
     .zodiac-grid input:checked + label, .role-list input:checked + label { background: #f4f1ea; color: #15131a; border-color: #f4f1ea; }
+    @media (max-width: 44rem) {
+        .zodiac-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 33rem) {
+        .zodiac-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .sign-tabs { align-self: stretch; }
+        .sign-tabs label { flex: 1; text-align: center; padding-inline: .35rem; }
+        .sign-form > .sign-btn { align-self: stretch; justify-content: center; }
+    }
+    @media (max-width: 23rem) {
+        .sign-inner { padding: 1.15rem .9rem 1.5rem; }
+        .zodiac-grid label { gap: .3rem; padding-inline: .4rem; font-size: .88rem; }
+    }
     .zodiac-symbol { font-size: 1.2rem; width: 1.3rem; text-align: center; font-family: system-ui, sans-serif; }
     .role-list { display: flex; flex-wrap: wrap; gap: .5rem; }
 
@@ -99,7 +131,7 @@
     .sign-for { color: #b9b3c9; }
     .sign-for strong { color: #f4f1ea; }
     .sign-color-name { font-family: var(--font-serif); font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 700; line-height: 1.1; margin-top: .25rem; }
-    .sign-hint { margin: .5rem 0 1rem; color: #d9d4e4; }
+    .sign-hint { max-width: 42ch; margin: .5rem 0 1rem; color: #d9d4e4; }
     .sign-number-inline { font-family: var(--font-mono); }
 
     .sign-result.is-new .sign-orb { animation: sign-reveal .9s cubic-bezier(.2, .8, .2, 1) both; }
