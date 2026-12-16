@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+{% import '_form.html.twig' as f %}
+{% import '_icons.html.twig' as icons %}
+{% block title %}Моят дневник{% endblock %}
+{% block robots %}<meta name="robots" content="noindex"><meta name="turbo-cache-control" content="no-cache">{% endblock %}
+{% block body %}
+    <section class="timeline mx-auto max-w-3xl px-4 py-10">
+        {{ include('account/_header.html.twig', {current: 'journal', title: 'Моят дневник'}) }}
+        {{ f.flashes() }}
+        {% if days is empty %}
+            <p class="empty-note">Дневникът още е празен. Тук ще намираш изиграните куестове, въпросите към врачката, бележките от заръките и удостоверенията си.</p>
+            <p class="mt-6 text-center"><a href="{{ path('app_home') }}" class="btn">Какво има днес?</a></p>
+        {% endif %}
+        {% for day, entries in days %}
+            <h2 class="timeline-date"><time datetime="{{ day }}">{{ day|format_date(pattern: 'd MMMM y', locale: 'bg') }}</time></h2>
+            <ol class="journal timeline-day" role="list">
+                {% for row in entries %}
+                    {% set item = row.item %}
+                    <li class="journal-entry event-{{ row.kind }}">
+                        <span class="event-icon">{{ icons.draw(row.kind) }}</span>
+                        <div class="event-body">
+                            {% if row.kind == 'quest' %}
+                                <p class="event-type">Изигран куест</p>
+                                <h3 class="journal-title">
+                                    {% if item.quest and item.quest.visible %}
+                                        <a href="{{ path('app_quest', {slug: item.quest.slug}) }}">{{ item.questTitle }}</a>
+                                    {% else %}
+                                        {{ item.questTitle }}
+                                    {% endif %}
+                                </h3>
+                                {% if item.note is not null %}<p class="journal-note">{{ item.note|nl2br }}</p>{% endif %}
+                                {% if item.offeredToPublic %}
+                                    <p class="journal-flag">{{ item.hidden ? 'Бележката е свалена от страницата на куеста от администратора.' : 'Бележката се вижда под куеста.' }}</p>
+                                {% endif %}
+                                <a class="event-edit" href="{{ path('app_journal_edit', {id: item.id}) }}">Промени<span class="sr-only"> записа за „{{ item.questTitle }}“</span></a>
+                            {% elseif row.kind == 'tarot' %}
+                                <p class="event-type">Таро въпрос</p>
+                                <h3 class="journal-title"><a href="{{ path('app_journal_questions', {otvori: day, _fragment: 'question-' ~ day}) }}">{{ item.question }}</a></h3>
+                                <p class="event-meta">{{ item.name }}{% if item.rating %} · {{ ratings[item.rating] }}{% endif %}</p>
+                            {% elseif row.kind == 'errand' %}
+                                <p class="event-type">Изпълнена заръка</p>
+                                <h3 class="journal-title"><a data-turbo-prefetch="false" href="{{ path('app_errand_receipt', {number: item.id, secret: item.secret}) }}">{{ item.answer|u.truncate(150, '…') }}</a></h3>
+                                <p class="event-meta">{{ ('mine.state.' ~ item.state)|trans({}, 'zaraka') }}</p>
+                            {% elseif row.kind == 'certificate' %}
+                                {% set href = item.hidden
+                                    ? path('app_certificate_private', {number: item.id, secret: item.secret})
+                                    : path('app_certificate_public', {number: item.id}) %}
+                                <p class="event-type">Удостоверение № {{ item.number }}</p>
+                                <h3 class="journal-title"><a data-turbo-prefetch="false" href="{{ href }}">{{ item.action }}</a></h3>
+                                <p class="event-meta">{{ item.name }}{% if item.hidden %} · свалено от публичния регистър{% endif %}</p>
+                            {% endif %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ol>
+        {% endfor %}
+        {% if pages > 1 %}
+            <nav class="journal-pages" aria-label="Страници на дневника">
+                {% if page > 1 %}<a href="{{ path('app_journal', {stranitsa: page - 1}) }}" class="btn btn-outline">← По-нови</a>{% endif %}
+                <span>Страница {{ page }} от {{ pages }}</span>
+                {% if page < pages %}<a href="{{ path('app_journal', {stranitsa: page + 1}) }}" class="btn btn-outline">По-стари →</a>{% endif %}
+            </nav>
+        {% endif %}
+    </section>
+{% endblock %}

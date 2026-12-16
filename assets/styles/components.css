@@ -31,34 +31,6 @@
         background: var(--accent); color: var(--paper);
         font-size: 1.25rem; line-height: 1; box-shadow: inset 0 0 0 2px rgb(0 0 0 / .18), inset 0 0 0 4px rgb(255 255 255 / .18);
     }
-    .menu-toggle {
-        display: inline-flex; align-items: center; justify-content: center;
-        width: 44px; height: 44px; border-radius: .6rem; color: var(--ink);
-    }
-    .menu-toggle:hover { background: var(--parchment-deep); }
-    .menu-toggle[aria-expanded="true"] { background: var(--ink); color: var(--parchment); }
-
-    .site-nav ul { display: flex; gap: .15rem; list-style: none; margin: 0; padding: 0; }
-    .site-nav a {
-        display: block; padding: .5rem .75rem; border-radius: .55rem;
-        color: var(--ink); text-decoration: none; font-weight: 650; font-size: .95rem;
-        transition: background-color .12s ease, color .12s ease;
-    }
-    .site-nav a:hover { background: var(--parchment-deep); }
-    .site-nav a[aria-current="page"] { background: var(--ink); color: var(--parchment); }
-
-    @media (max-width: 767px) {
-        .site-nav {
-            display: none; position: absolute; left: 0; right: 0; top: 100%;
-            background: var(--parchment); border-bottom: 1px solid var(--rule);
-            padding: .5rem 1rem 1rem; box-shadow: 0 16px 30px -10px rgb(0 0 0 / .25);
-        }
-        .site-nav.is-open { display: block; animation: nav-in .15s ease-out; }
-        .site-nav ul { flex-direction: column; gap: .25rem; }
-        .site-nav a { padding: .8rem .9rem; font-size: 1.05rem; }
-    }
-    @keyframes nav-in { from { opacity: 0; transform: translateY(-6px); } }
-
     .site-footer { color: var(--ink-soft); margin-top: 3rem; }
 
     /* ---------------- typography ---------------- */
@@ -161,16 +133,8 @@
     }
     .account-tabs a:hover { color: var(--ink); }
     .account-tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
-    /* Keep all five journal tabs together on wide screens, and balance the two rows on smaller ones. */
-    @media (min-width: 768px) {
-        .account-head .account-tabs a { padding-inline: .5rem; font-size: .94rem; }
-    }
-    @media (max-width: 767px) {
-        .account-head .account-tabs ul { max-width: 35rem; margin-inline: auto; }
-    }
     @media (max-width: 480px) {
-        .account-tabs ul { flex-wrap: wrap; justify-content: center; gap: 0 .45rem; }
-        .account-tabs a { padding: 0 .25rem; font-size: min(.9rem, 3.6vw); white-space: nowrap; }
+        .account-tabs a { padding: 0 .25rem; font-size: min(.9rem, 3.6vw); }
     }
     .account-forms { max-width: 28rem; margin-inline: auto; }
 
@@ -275,7 +239,6 @@
     .results-count { margin-top: 1.1rem; color: var(--ink-soft); font-weight: 700; }
 
     /* ---------------- forms: account pages and the journal (modern) ---------------- */
-    .nav-account { border: 1.5px solid var(--control); }
     .form-card {
         display: flex; flex-direction: column; gap: 1.1rem; margin-top: 1.75rem; padding: 1.5rem;
         background: var(--paper); border: 1px solid var(--rule); border-radius: 1rem; box-shadow: var(--shadow);

@@ -1,0 +1,145 @@
+@layer components {
+    .line-icon { flex: none; }
+    .site-bar, .site-nav ul, .site-nav a, .site-account { display: flex; align-items: center; }
+    .site-bar {
+        max-width: 72rem; margin-inline: auto; padding: .65rem 1rem; gap: 1.25rem;
+        justify-content: space-between;
+    }
+    .site-nav ul { gap: .18rem; }
+    .site-nav a, .site-account {
+        gap: .45rem; color: var(--ink-soft); font-weight: 700; justify-content: center;
+        font-size: .92rem; min-height: 44px; padding: .5rem .85rem; border-radius: .65rem;
+    }
+    .site-nav .line-icon, .site-account .line-icon { width: 1.46rem; height: 1.46rem; }
+    .site-account { padding: .5rem; min-width: 44px; }
+    .site-account:has(span) { padding-inline: .8rem; }
+    .site-account, .site-nav a[aria-current] {
+        color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent);
+    }
+    .site-account:not(:has(span)) { border-radius: 50%; }
+    .site-account[aria-current], .site-nav a[aria-current] { outline: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+    .site-nav a:hover, .site-account:hover { color: var(--accent); background-color: var(--parchment-deep); }
+    .site-bar a:focus-visible { outline: 3px solid var(--focus); }
+    @media (min-width: 768px) and (max-width: 970px) {
+        .site-bar { gap: .5rem; padding-inline: .65rem; }
+        .site-nav a { flex-direction: column; font-size: .78rem; padding: .2rem .6rem; gap: .12rem; }
+        .site-bar .site-logo { font-size: 1.48rem; }
+    }
+    @media (max-width: 767px) {
+        html { --dock-height: calc(4.25rem + env(safe-area-inset-bottom, 0px)); scroll-padding-bottom: var(--dock-height); }
+        body:has(.site-nav) { padding-bottom: var(--dock-height); }
+        /* A blurred ancestor would anchor a fixed nav to the header instead of the viewport. */
+        .site-header { position: relative; backdrop-filter: none; background: var(--paper) var(--grain); }
+        .site-bar { padding-block: .4rem; gap: .3rem; padding-inline: max(.8rem, env(safe-area-inset-left)) max(.8rem, env(safe-area-inset-right)); }
+        .site-logo { font-size: clamp(1.38rem, 6.6vw, 1.65rem); gap: .42rem; }
+        .site-account:has(span) { padding-inline: .55rem; font-size: .84rem; gap: .3rem; }
+        .site-nav {
+            position: fixed; inset: auto 0 0; height: var(--dock-height); padding-bottom: env(safe-area-inset-bottom, 0px);
+            padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+            border-top: 1px solid var(--rule); background: var(--paper) var(--grain);
+            box-shadow: 0 -4px 18px rgb(52 32 16 / .09);
+        }
+        .site-nav ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; height: 100%; }
+        .site-nav a {
+            position: relative; flex-direction: column; gap: .18rem; height: 4rem;
+            padding: 0; font-size: clamp(.72rem, 3.2vw, .83rem); line-height: 1.35;
+        }
+        .site-nav .line-icon { width: 1.65rem; height: 1.65rem; }
+        .site-nav a[aria-current] { outline: none; background: none; font-weight: 800; }
+        .site-nav a[aria-current]::before {
+            content: ""; position: absolute; inset: -2px auto auto; width: 2.75rem;
+            height: 3px; background: currentColor; border-radius: 0 0 3px 3px;
+        }
+        .site-nav a[aria-current] .line-icon { stroke-width: 2; }
+        .site-nav a:focus-visible { outline-offset: -3px; }
+        body:has(main :is(textarea, input:not([type=checkbox],[type=radio],[type=submit],[type=button])):focus) .site-nav {
+            display: none;
+        }
+    }
+
+    /* A single, native dropdown links all five views without needing a script for navigation. */
+    .journal-filter { position: relative; width: fit-content; max-width: 100%; margin: 1.25rem auto 0; }
+    .journal-filter summary, .profile-section summary, .profile-logout {
+        display: flex; gap: .65rem; align-items: center; min-height: 44px;
+        font-weight: 700; list-style: none; cursor: pointer;
+    }
+    .journal-filter summary::-webkit-details-marker, .profile-section summary::-webkit-details-marker { display: none; }
+    .journal-filter summary {
+        padding: .55rem .85rem .55rem 1rem; border: 1px solid var(--control);
+        border-radius: 3rem; background: var(--paper); color: var(--accent); font-size: .93rem;
+    }
+    .journal-filter .line-icon { width: 1.35rem; height: 1.35rem; }
+    :is(.profile-section, .journal-filter) summary .line-icon:last-child { margin-left: auto; width: 1.15rem; }
+    :is(.profile-section, .journal-filter)[open] summary .line-icon:last-child { rotate: 180deg; }
+    .journal-filter nav {
+        position: absolute; z-index: 20; top: calc(100% + .45rem); left: 50%; translate: -50% 0;
+        width: min(17rem, 90vw); padding: .45rem; border: 1px solid var(--rule); border-radius: .8rem;
+        background: var(--paper) var(--grain); box-shadow: 0 10px 24px #291b1633;
+    }
+    .journal-filter nav a { display: flex; align-items: center; gap: .85rem; min-height: 46px; padding-inline: .8rem; border-radius: .5rem; color: var(--ink); }
+    .journal-filter nav a[aria-current] { background: var(--parchment-deep); color: var(--accent); font-weight: 800; }
+    .journal-filter nav a:hover, .journal-filter summary:hover { background-color: var(--parchment-deep); }
+    .account-head .page-lead { font-size: 1rem; margin-top: .55rem; }
+
+    /* Dates connect the four histories. Shape and label always accompany the accent colour. */
+    .timeline-date {
+        display: flex; gap: 1rem; align-items: center; margin: 1.9rem 0 1rem;
+        font: 700 clamp(1.45rem, 4vw, 1.75rem)/1.15 var(--font-serif);
+    }
+    .timeline-date::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+    .timeline-day { gap: 0; --circle: 2.9rem; }
+    .timeline-day .journal-entry {
+        display: grid; grid-template-columns: var(--circle) minmax(0, 1fr); align-items: start;
+        gap: 1rem; position: relative; padding: .75rem 0; border: none; background: none; box-shadow: none;
+    }
+    .event-quest { --event: #3e6654; }
+    .event-tarot { --event: #743551; }
+    .event-errand { --event: #8d401e; }
+    .event-certificate { --event: #525583; }
+    @media (prefers-color-scheme: dark) {
+        .event-quest { --event: #9dcdb1; }
+        .event-tarot { --event: #ecb5cf; }
+        .event-errand { --event: #e6a980; }
+        .event-certificate { --event: #c1c6f6; }
+    }
+    .timeline-day li:not(:last-child)::before {
+        position: absolute; content: ""; top: calc(.75rem + var(--circle)); bottom: -.75rem;
+        left: calc(var(--circle) / 2); border-left: 1px dashed var(--rule);
+    }
+    .event-icon {
+        display: grid; place-items: center; width: var(--circle); aspect-ratio: 1; border-radius: 50%;
+        color: var(--event); border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
+        background: var(--grain), color-mix(in srgb, var(--event) 9%, var(--paper));
+    }
+    .event-body { overflow-wrap: anywhere; padding-block: .05rem .3rem; }
+    .event-type { color: var(--event); font-weight: 800; font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; }
+    .event-meta { font-size: .9rem; margin-top: .38rem; color: var(--ink-soft); }
+    .event-body .journal-title { font-size: clamp(1.42rem, 4vw, 1.72rem); text-wrap: pretty; margin-top: .3rem; }
+    .event-body .journal-note { white-space: normal; margin-top: .4rem; }
+    .event-edit { display: inline-flex; align-items: center; min-height: 44px; font-size: .88rem; font-weight: 700; }
+    .event-body .journal-title a::after { content: ""; position: absolute; inset: 0; }
+    .event-body .event-edit { position: relative; }
+    .event-body:has(.journal-note) .journal-title a::after { display: none; }
+    .event-body .journal-title a:focus-visible { outline-offset: 3px; }
+    @media (max-width: 480px) {
+        .timeline-day { --circle: 2.35rem; }
+        .timeline-day .journal-entry { gap: .75rem; }
+        .event-icon .line-icon { width: 1.4rem; }
+        .event-type { font-size: .68rem; letter-spacing: .09em; }
+    }
+
+    /* Profile settings are independent of journal filters. */
+    .profile-head { text-align: center; overflow-wrap: anywhere; }
+    .profile-head span { display: grid; place-items: center; border-radius: 50%; width: 3.5rem; height: 3.5rem; margin: 0 auto .65rem; color: var(--accent); background: var(--parchment-deep); }
+    .profile-head .page-lead { margin-top: .35rem; }
+    .profile-section, .profile-logout { width: 100%; border-bottom: 1px solid var(--rule); }
+    .profile-section summary, .profile-logout { padding: 1rem .5rem; gap: .85rem; }
+    .profile-section summary:hover, .profile-logout:hover { color: var(--accent); }
+    .account-forms .line-icon { width: 1.45rem; color: var(--accent); }
+    .profile-section .form-card { margin-block: 0 1.25rem; padding: 1.15rem; }
+    .profile-email { color: var(--ink-soft); overflow-wrap: anywhere; }
+    .profile-email strong { display: block; color: var(--ink); }
+    .profile-delete { margin-top: 2.5rem; font-size: .9rem; color: var(--ink-soft); border: none; }
+    .profile-delete summary { font-weight: 550; }
+    .profile-delete .line-icon { color: var(--danger); }
+}

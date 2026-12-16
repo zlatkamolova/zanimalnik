@@ -2,7 +2,7 @@
 <html lang="bg">
     <head>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         {% set page_title = block('title') is defined and block('title')|trim is not empty
             ? block('title')|trim ~ ' · Занималник'
             : 'Занималник — куестове от реалния живот' %}
@@ -57,39 +57,7 @@
     <body class="flex min-h-screen flex-col antialiased">
         <a href="#main" class="skip-link">Към съдържанието</a>
 
-        {% set current_route = app.request.attributes.get('_route') %}
-        <header class="site-header" data-controller="menu">
-            <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-                <a href="{{ path('app_home') }}" class="site-logo" {{ current_route == 'app_home' ? 'aria-current="page"' }}>
-                    <span class="site-logo-mark" aria-hidden="true">З</span>
-                    Занималник
-                </a>
-
-                <button type="button" class="menu-toggle md:hidden"
-                        data-action="menu#toggle" data-menu-target="button"
-                        aria-expanded="false" aria-controls="site-nav">
-                    <span class="sr-only">Меню</span>
-                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-                </button>
-
-                <nav id="site-nav" class="site-nav" data-menu-target="nav" aria-label="Основно меню">
-                    <ul>
-                        {# the paths are chosen on the page of the quests itself #}
-                        <li><a href="{{ path('app_quests') }}" {{ current_route in ['app_quests', 'app_quest', 'app_path'] ? 'aria-current="page"' }}>Куестове</a></li>
-                        <li><a href="{{ path('app_tarot') }}" {{ current_route starts with 'app_tarot' ? 'aria-current="page"' }}>Таро</a></li>
-                        {# the personal pages belong to "Дневник", wherever their addresses are #}
-                        {% set personal = current_user() and (current_route starts with 'app_journal' or current_route in ['app_profile', 'app_errand_notes']) %}
-                        <li><a href="{{ path('app_errand') }}" {{ current_route starts with 'app_errand' and not personal ? 'aria-current="page"' }}>{{ 'menu'|trans({}, 'zaraka') }}</a></li>
-                        <li><a href="{{ path('app_certificates') }}" {{ current_route starts with 'app_certificate' ? 'aria-current="page"' }}>{{ 'menu'|trans({}, 'buro') }}</a></li>
-                        {% if current_user() %}
-                            <li><a href="{{ path('app_journal') }}" class="nav-account" {{ personal ? 'aria-current="page"' }}>Дневник</a></li>
-                        {% else %}
-                            <li><a href="{{ path('app_user_login') }}" class="nav-account" {{ current_route == 'app_user_login' ? 'aria-current="page"' }}>Вход</a></li>
-                        {% endif %}
-                    </ul>
-                </nav>
-            </div>
-        </header>
+        {{ include('_navigation.html.twig', {route: app.request.attributes.get('_route') ?? ''}, with_context = false) }}
 
         <main id="main" class="flex-1">
             {% block body %}{% endblock %}

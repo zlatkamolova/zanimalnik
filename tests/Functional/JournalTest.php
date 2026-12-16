@@ -66,6 +66,8 @@ final class JournalTest extends WebDatabaseTestCase
 
         $crawler = $this->client->followRedirect();
         self::assertSame('„Седем жълти неща“ е записан в дневника.', $crawler->filter('.flash')->last()->text());
+        self::assertSelectorTextContains('.timeline-date', '15 ноември 2026');
+        $crawler = $this->client->click($crawler->filter('.journal-filter a[href="/dnevnik/kuesti"]')->link());
         self::assertSelectorTextContains('.page-lead', '3 записа · 2 различни куеста');
         self::assertSame(
             ['Неказаното', 'Седем жълти неща', 'Неказаното'],

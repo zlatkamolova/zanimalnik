@@ -7,14 +7,14 @@
 {% block body %}
     <section class="mx-auto max-w-3xl px-4 py-12">
         {{ include('account/_header.html.twig', {
-            current: 'journal',
+            current: 'quests',
             title: 'Изиграни куестове',
             lead: total ? total ~ (total == 1 ? ' запис' : ' записа') ~ ' · ' ~ quest_count ~ (quest_count == 1 ? ' различен куест' : ' различни куеста') : null,
         }) }}
         {{ f.flashes() }}
 
         {% if entries is empty %}
-            <p class="empty-note">Дневникът още е празен. Изпълни куест и го запиши от неговата страница — заедно с бележка как е минало.</p>
+            <p class="empty-note">Още нямаш изиграни куестове. Изпълни куест и го запиши от неговата страница — заедно с бележка как е минало.</p>
             <p class="mt-6 text-center"><a href="{{ path('app_quests') }}" class="btn">Към куестовете</a></p>
         {% else %}
             <ol class="journal" role="list">
@@ -46,9 +46,9 @@
 
             {% if pages > 1 %}
                 <nav class="journal-pages" aria-label="Страници на дневника">
-                    {% if page > 1 %}<a href="{{ path('app_journal', {stranitsa: page - 1}) }}" class="btn btn-outline">← По-нови</a>{% endif %}
+                    {% if page > 1 %}<a href="{{ path('app_journal_quests', {stranitsa: page - 1}) }}" class="btn btn-outline">← По-нови</a>{% endif %}
                     <span>Страница {{ page }} от {{ pages }}</span>
-                    {% if page < pages %}<a href="{{ path('app_journal', {stranitsa: page + 1}) }}" class="btn btn-outline">По-стари →</a>{% endif %}
+                    {% if page < pages %}<a href="{{ path('app_journal_quests', {stranitsa: page + 1}) }}" class="btn btn-outline">По-стари →</a>{% endif %}
                 </nav>
             {% endif %}
         {% endif %}

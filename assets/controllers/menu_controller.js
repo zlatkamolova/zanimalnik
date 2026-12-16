@@ -1,38 +1,25 @@
 import { Controller } from '@hotwired/stimulus';
 
-/* Mobile menu: toggles the nav, closes on Escape and after navigating. */
+// The journal's native disclosure still works with JavaScript disabled.
 export default class extends Controller {
-    static targets = ['button', 'nav'];
-
     connect() {
-        this.onKey = (event) => {
-            if (event.key === 'Escape' && this.isOpen) {
-                this.close();
-                this.buttonTarget.focus();
+        this.dismiss = (event) => {
+            if (!this.element.open) return;
+            if (event.key === 'Escape') {
+                this.element.open = false;
+                this.element.querySelector('summary').focus();
+            } else if (event.type !== 'keydown' && !this.element.contains(event.target)) {
+                this.element.open = false;
             }
         };
-        document.addEventListener('keydown', this.onKey);
+        for (const event of ['click', 'focusin', 'keydown', 'turbo:before-cache']) {
+            document.addEventListener(event, this.dismiss);
+        }
     }
 
     disconnect() {
-        document.removeEventListener('keydown', this.onKey);
-    }
-
-    get isOpen() {
-        return this.buttonTarget.getAttribute('aria-expanded') === 'true';
-    }
-
-    toggle() {
-        this.isOpen ? this.close() : this.open();
-    }
-
-    open() {
-        this.buttonTarget.setAttribute('aria-expanded', 'true');
-        this.navTarget.classList.add('is-open');
-    }
-
-    close() {
-        this.buttonTarget.setAttribute('aria-expanded', 'false');
-        this.navTarget.classList.remove('is-open');
+        for (const event of ['click', 'focusin', 'keydown', 'turbo:before-cache']) {
+            document.removeEventListener(event, this.dismiss);
+        }
     }
 }
