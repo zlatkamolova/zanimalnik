@@ -28,8 +28,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 final class ErrandController extends AbstractController
 {
-    /** Under the errand only the latest few of the visitor's notes; all of them are on "Моите бележки". */
-    private const NOTES_ON_THE_PAGE = 3;
     private const NOTES_PER_PAGE = 20;
 
     public function __construct(
@@ -153,15 +151,13 @@ final class ErrandController extends AbstractController
             }
         }
 
-        $mine = $this->pocket->notes($request, $this->author(), self::NOTES_ON_THE_PAGE);
-        if ($mine) {
-            // the list holds the keys of this visitor's notes
-            $response->headers->set('Cache-Control', 'private, no-store');
+        // A visit after login still claims this browser's notes, without listing private links here.
+        if ($author = $this->author()) {
+            $this->pocket->adopt($request, $author);
         }
 
         return $this->render('errand/show.html.twig', [
             'form' => $form,
-            'mine' => $mine,
             'task' => $task,
             'is_today' => $task === $this->errands->today(),
             'today' => $now,

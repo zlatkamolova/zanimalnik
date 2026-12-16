@@ -4,10 +4,10 @@
   Usage: {{ include('account/_header.html.twig', {current: 'journal', title: '…', lead: '…'}) }}
 #}
 {% set sections = {
-    journal: {label: 'Дневник', url: path('app_journal')},
-    notes: {label: 'Бележки', url: path('app_errand_notes')},
+    journal: {label: 'Изиграни куестове', url: path('app_journal')},
+    questions: {label: 'Таро въпроси', url: path('app_journal_questions')},
+    notes: {label: 'mine.journal_title'|trans({}, 'zaraka'), url: path('app_errand_notes')},
     certificates: {label: 'Удостоверения', url: path('app_journal_certificates')},
-    questions: {label: 'Моите въпроси', url: path('app_journal_questions')},
     profile: {label: 'Профил', url: path('app_profile')},
 } %}
 <header class="account-head">

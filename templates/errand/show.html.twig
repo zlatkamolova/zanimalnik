@@ -31,15 +31,6 @@
             <button type="submit" class="btn">{{ 'form.submit'|trans }}</button>
         {{ form_end(form) }}
 
-        {% if mine %}
-            <section class="errand-mine" aria-labelledby="errand-mine-title">
-                <twig:Ornament/>
-                <h2 id="errand-mine-title" class="section-title">{{ 'mine.title'|trans }}</h2>
-                {{ include('errand/_mine.html.twig', {notes: mine}) }}
-                <p class="form-links"><a href="{{ path('app_errand_notes') }}">{{ 'mine.all'|trans }}</a></p>
-            </section>
-        {% endif %}
-
         <section class="errand-how" aria-labelledby="errand-how-title">
             <twig:Ornament/>
             <h2 id="errand-how-title" class="section-title">{{ 'how.title'|trans }}</h2>

@@ -4,7 +4,11 @@
     {% for note in notes %}
         <li>
             <a href="{{ path('app_errand_receipt', {number: note.id, secret: note.secret}) }}">{{ note.createdAt|format_date(pattern: 'd MMMM y', locale: 'bg', timezone: 'Europe/Sofia') }}</a>
-            <span class="errand-asked">{{ ('task.' ~ note.task)|trans }}</span>
+            {% if app.user %}
+                <span class="errand-excerpt">{{ note.answer|u.truncate(150, '…') }}</span>
+            {% else %}
+                <span class="errand-asked">{{ ('task.' ~ note.task)|trans }}</span>
+            {% endif %}
             <span class="errand-state">{{ ('mine.state.' ~ note.state)|trans }}</span>
         </li>
     {% endfor %}

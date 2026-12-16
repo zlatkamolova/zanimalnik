@@ -1,0 +1,17 @@
+{% trans_default_domain 'buro' %}
+<ol class="cert-register" role="list">
+    {% for certificate in certificates %}
+        {% set href = journal and certificate.hidden
+            ? path('app_certificate_private', {number: certificate.id, secret: certificate.secret})
+            : path('app_certificate_public', {number: certificate.id}) %}
+        <li class="cert-entry">
+            <a class="cert-entry-number" href="{{ href }}">{{ 'sheet.number'|trans({'%number%': certificate.number}) }}</a>
+            <span class="cert-entry-name">{{ certificate.name }}</span>
+            <span class="cert-entry-action">{{ certificate.action }}</span>
+            <span class="cert-entry-date">
+                {{ certificate.createdAt|format_datetime(pattern: constant('App\\Certificate\\CertificateImage::DATE_PATTERN'), locale: 'bg') }}
+                {% if journal %} · {{ certificate.hidden ? 'свалено от публичния регистър' : 'в публичния регистър' }}{% endif %}
+            </span>
+        </li>
+    {% endfor %}
+</ol>

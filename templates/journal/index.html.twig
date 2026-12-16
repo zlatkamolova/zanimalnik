@@ -1,14 +1,14 @@
 {% extends 'base.html.twig' %}
 {% import '_form.html.twig' as f %}
 
-{% block title %}Моят дневник{% endblock %}
+{% block title %}Изиграни куестове{% endblock %}
 {% block robots %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block body %}
     <section class="mx-auto max-w-3xl px-4 py-12">
         {{ include('account/_header.html.twig', {
             current: 'journal',
-            title: 'Моят дневник',
+            title: 'Изиграни куестове',
             lead: total ? total ~ (total == 1 ? ' запис' : ' записа') ~ ' · ' ~ quest_count ~ (quest_count == 1 ? ' различен куест' : ' различни куеста') : null,
         }) }}
         {{ f.flashes() }}

@@ -13,7 +13,9 @@
     <section class="mx-auto max-w-4xl px-4 py-12">
         <p class="eyebrow text-center">{{ 'title'|trans }}</p>
         <h1 class="page-title text-center">{{ 'private.title'|trans({'%number%': certificate.number}) }}</h1>
-        <p class="flash" role="status">{{ 'private.issued'|trans }}</p>
+        {% if certificate.public %}
+            <p class="flash" role="status">{{ 'private.issued'|trans }}</p>
+        {% endif %}
 
         {{ include('certificate/_sheet.html.twig') }}
 
@@ -26,7 +28,5 @@
         {% if certificate.public %}
             <p class="cert-note">{{ 'private.public_address'|trans }} <a href="{{ path('app_certificate_public', {number: certificate.id}) }}">{{ url('app_certificate_public', {number: certificate.id}) }}</a></p>
         {% endif %}
-
-        {{ include('certificate/_objections.html.twig') }}
     </section>
 {% endblock %}

@@ -2,7 +2,7 @@
 {% extends 'base.html.twig' %}
 {% trans_default_domain 'zaraka' %}
 
-{% block title %}{{ 'mine.page_title'|trans }}{% endblock %}
+{% block title %}{{ (app.user ? 'mine.journal_title' : 'mine.page_title')|trans }}{% endblock %}
 {% block canonical %}{{ url('app_errand') }}{% endblock %}
 {% block robots %}<meta name="robots" content="noindex">{% endblock %}
 
@@ -11,7 +11,7 @@
         {% if app.user %}
             {{ include('account/_header.html.twig', {
                 current: 'notes',
-                title: 'mine.page_title'|trans,
+                title: 'mine.journal_title'|trans,
                 lead: total ? 'mine.count'|trans({'%count%': total}) : null,
             }) }}
         {% else %}
