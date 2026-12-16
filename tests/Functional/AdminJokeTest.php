@@ -8,7 +8,7 @@ use App\Service\JokeImageProcessor;
 use App\Tests\Support\WebDatabaseTestCase;
 use Symfony\Component\Filesystem\Filesystem;
 
-/** The admin adds jokes, anecdotes and memes; the home page shows one of them. */
+/** The admin adds jokes, anecdotes and memes; the daily joke page shows one of them. */
 final class AdminJokeTest extends WebDatabaseTestCase
 {
     private string $tmp;
@@ -48,12 +48,12 @@ final class AdminJokeTest extends WebDatabaseTestCase
         return $file;
     }
 
-    public function testTextAnecdoteAppearsOnTheHomePage(): void
+    public function testTextAnecdoteAppearsOnTheDailyJokePage(): void
     {
         $this->submitNew(['Joke[type]' => Joke::TYPE_ANECDOTE, 'Joke[text]' => "— Чук-чук!\n— Кой е?"]);
         self::assertResponseRedirects();
 
-        $crawler = $this->client->request('GET', '/');
+        $crawler = $this->client->request('GET', '/shega-na-denya');
         self::assertSelectorTextSame('#joke-title', 'Виц на деня');
         self::assertSelectorTextContains('.joke-text', '— Чук-чук!');
         self::assertCount(1, $crawler->filter('.joke-text br'), 'line breaks are kept');
@@ -72,7 +72,7 @@ final class AdminJokeTest extends WebDatabaseTestCase
         $file = static::getContainer()->getParameter('app.joke_image_dir').'/'.$joke->getImagePath();
         self::assertSame([JokeImageProcessor::MAX_SIZE, 600], \array_slice(getimagesize($file), 0, 2));
 
-        $this->client->request('GET', '/');
+        $this->client->request('GET', '/shega-na-denya');
         self::assertSelectorTextSame('#joke-title', 'Меме на деня');
         self::assertSelectorExists('img.joke-image[alt="Котка гледа карта наобратно"][src^="/uploads/jokes/"]');
     }

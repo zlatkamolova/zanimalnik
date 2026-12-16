@@ -24,7 +24,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 
 /**
- * Jokes, anecdotes and memes; one of them is shown on the home page every day.
+ * Jokes, anecdotes and memes; one of them is shown on the daily joke page every day.
  *
  * @extends AbstractCrudController<Joke>
  */
@@ -52,7 +52,7 @@ final class JokeCrudController extends AbstractCrudController
             ->setSearchFields(['text', 'imageAlt'])
             ->setPaginatorPageSize(30)
             ->setHelp(Crud::PAGE_INDEX, \sprintf(
-                'Всеки ден на началната страница се показва по един запис, избран на случаен принцип измежду активните. Един и същ запис не се повтаря в рамките на %d дни; ако записите са по-малко, се редуват всички, преди някой да се повтори.',
+                'На страницата „Шега на деня“ се показва по един случаен запис от активните. Един и същ запис не се повтаря в рамките на %d дни. Ако записите са по-малко, се редуват всички, преди някой да се повтори.',
                 DailyJokeService::NO_REPEAT_DAYS,
             ));
     }

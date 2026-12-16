@@ -20,6 +20,7 @@ final class PublicPagesTest extends WebDatabaseTestCase
         yield 'пътека Кривите пътеки' => ['/pateki/krivite-pateki'];
         yield 'куест с PDF' => ['/kuest/mnogolikata-duma'];
         yield 'куест на кръстопът' => ['/kuest/nov-pat-kam-vkashti'];
+        yield 'шега на деня' => ['/shega-na-denya'];
         yield 'за сайта' => ['/za-sajta'];
         yield 'поверителност' => ['/poveritelnost'];
         yield 'вход' => ['/vhod'];
@@ -165,11 +166,11 @@ final class PublicPagesTest extends WebDatabaseTestCase
         self::assertSelectorTextContains('.results-count', '1 куест');
     }
 
-    public function testHomePlacesTarotFirstAndJournalLast(): void
+    public function testHomePlacesErrandFirstAndJournalLast(): void
     {
         $page = $this->client->request('GET', '/');
         $sections = $page->filter('main > section[aria-labelledby]')->each(fn (Crawler $s) => $s->attr('aria-labelledby'));
-        self::assertSame(['tarot-title', 'errand-title', 'sign-title', 'daily-title', 'paths-title', 'joke-title', 'journal-title'], $sections);
+        self::assertSame(['errand-title', 'tarot-title', 'paths-title', 'sign-title', 'daily-title', 'journal-title'], $sections);
         self::assertSelectorNotExists('#latest-title');
         self::assertSelectorExists('#today-card[src="/karta-na-denya"]');
         self::assertSelectorTextContains('a[href="/karta-na-denya/vapros"]', 'Задай личен въпрос');
@@ -183,26 +184,31 @@ final class PublicPagesTest extends WebDatabaseTestCase
         self::assertCount(4, $crawler->filter('#daily-title')->closest('section')->filter('.quest-card'));
     }
 
-    public function testHomeShowsTheJokeOfTheDay(): void
+    public function testOnlyOpeningTheJokePageChoosesTodaysJoke(): void
     {
-        $crawler = $this->client->request('GET', '/');
+        $home = $this->client->request('GET', '/');
+        self::assertSelectorNotExists('main .joke-note');
+        self::assertSelectorNotExists('#site-nav a[href="/shega-na-denya"]');
+        self::assertSame(0, (int) $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM jokes WHERE last_shown_on IS NOT NULL'));
+        $link = $home->filter('.site-footer a[href="/shega-na-denya"]');
+        self::assertSame('Шега на деня', $link->text());
 
-        self::assertMatchesRegularExpression('/^(Шега|Виц|Меме) на деня$/u', $crawler->filter('#joke-title')->text());
-        $text = $crawler->filter('.joke-text')->text();
+        $page = $this->client->click($link->link());
+        self::assertMatchesRegularExpression('/^(Шега|Виц|Меме) на деня$/u', $page->filter('h1#joke-title')->text());
+        $text = $page->filter('.joke-text')->text();
         self::assertNotSame('', $text);
-
-        // the same one all day
-        self::assertSame($text, $this->client->request('GET', '/')->filter('.joke-text')->text());
+        self::assertSame($text, $this->client->request('GET', '/shega-na-denya')->filter('.joke-text')->text());
     }
 
-    public function testHomeHasNoJokeSectionWhenThereAreNoJokes(): void
+    public function testJokePageWorksWithoutActiveJokes(): void
     {
         $this->em->createQuery('DELETE FROM App\Entity\Joke')->execute();
-
-        $this->client->request('GET', '/');
+        $this->client->request('GET', '/shega-na-denya');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorNotExists('#joke-title');
+        self::assertSelectorTextSame('h1', 'Шега на деня');
+        self::assertSelectorTextContains('main', 'Днес сме сериозни. Засега.');
+        self::assertSelectorNotExists('.joke-image');
     }
 
     public function testSitemapAndRobots(): void
@@ -211,7 +217,8 @@ final class PublicPagesTest extends WebDatabaseTestCase
         self::assertResponseHeaderSame('Content-Type', 'application/xml; charset=UTF-8');
         $xml = simplexml_load_string((string) $this->client->getResponse()->getContent());
         $locs = array_map('strval', $xml->xpath('//*[local-name()="loc"]'));
-        self::assertCount(4 + 4 + 8 + 1 + 2 + 1, $locs, 'home, quests, about, tarot + 4 paths + 8 published quests + the wall of comments + the bureau of certificates and its register + the errand');
+        self::assertContains('http://localhost/shega-na-denya', $locs);
+        self::assertCount(5 + 4 + 8 + 1 + 2 + 1, $locs, 'home, quests, about, tarot, joke + 4 paths + 8 published quests + the wall of comments + the bureau of certificates and its register + the errand');
         self::assertContains('http://localhost/kuest/mnogolikata-duma', $locs);
 
         $this->client->request('GET', '/robots.txt');

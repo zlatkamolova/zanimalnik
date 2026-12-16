@@ -10,7 +10,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /**
- * A joke, an anecdote or a meme. One of them is shown on the home page every day
+ * A joke, an anecdote or a meme. One of them is shown on the daily joke page every day
  * (see App\Daily\DailyJokeService). Text, image or both.
  */
 #[ORM\Entity(repositoryClass: JokeRepository::class)]

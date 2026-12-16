@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use App\Catalog\QuestCatalog;
-use App\Daily\DailyJokeService;
 use App\Daily\DailyPickService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -16,7 +15,6 @@ final class HomeController extends AbstractController
     public function index(
         QuestCatalog $catalog,
         DailyPickService $daily,
-        DailyJokeService $jokes,
         #[Autowire('%env(bool:TAROT_GUEST_ENABLED)%')] bool $guestOracle,
     ): Response
     {
@@ -25,8 +23,6 @@ final class HomeController extends AbstractController
             'paths' => $catalog->paths(),
             // creates today's challenges if the nightly cron hasn't run
             'daily' => $daily->ensureForDate(),
-            // chosen on the first visit of the day; null when the admin hasn't added any
-            'joke' => $jokes->forDate(),
         ]);
     }
 }
