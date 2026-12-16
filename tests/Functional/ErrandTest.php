@@ -98,7 +98,7 @@ final class ErrandTest extends WebDatabaseTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextSame('h1', 'Заръка');
         self::assertSelectorTextContains('.errand-task', $this->text($this->today()));
-        self::assertSelectorTextContains('#za-programi', 'ти си вестоносец');
+        self::assertSelectorTextContains('#za-programi[hidden]', 'ти си вестоносец');
         self::assertSelectorTextContains('#za-programi', 'Не я изпълнявай вместо него');
         self::assertSame('/llms.txt', $crawler->filter('#za-programi a')->attr('href'));
         self::assertSame('page', $crawler->filter('#site-nav a[href="/zaraka"]')->attr('aria-current'));
@@ -116,7 +116,7 @@ final class ErrandTest extends WebDatabaseTestCase
         // the home page carries the same errand and the same word to programs
         $crawler = $this->client->request('GET', '/');
         self::assertSelectorTextContains('[aria-labelledby="errand-title"]', $this->text($this->today()));
-        self::assertSame('/zaraka#za-programi', $crawler->filter('.errand-aside a')->attr('href'));
+        self::assertSame('/zaraka#za-programi', $crawler->filter('.errand-aside[hidden] a')->attr('href'));
     }
 
     public function testAnErrandHasAnAddressOfItsOwnForLaterDays(): void
