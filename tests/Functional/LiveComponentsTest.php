@@ -63,13 +63,18 @@ final class LiveComponentsTest extends WebDatabaseTestCase
     public function testSignOfTheDayRevealAndChange(): void
     {
         $component = $this->createLiveComponent('SignOfTheDay', [], $this->client);
-        self::assertStringContainsString('Покажи знака', $component->render()->toString());
+        $form = $component->render()->toString();
+        self::assertStringContainsString('Покажи знака', $form);
+        self::assertStringContainsString('Къде ще ги забележиш днес?', $form);
+        self::assertStringContainsString('заедно или поотделно', $form);
 
         $component->set('basis', 'zodiac')->set('zodiac', 'lav')->call('reveal');
         $html = $component->render()->toString();
 
         $expected = static::getContainer()->get(DailySignService::class)->forToday(new SignInput(SignBasis::Zodiac, 'lav'));
         self::assertStringContainsString($expected->colorName, $html);
+        self::assertStringContainsString('Къде ще ги забележиш днес?', $html);
+        self::assertStringContainsString('помисли какво ти подсказват.', $html);
         self::assertStringContainsString('число '.$expected->number, $html);
         self::assertStringContainsString('data-daily-sign-cookie-value-value="zodiac:lav"', $html);
         self::assertStringContainsString('is-new', $html, 'the reveal animates');
@@ -105,6 +110,9 @@ final class LiveComponentsTest extends WebDatabaseTestCase
         $expected = static::getContainer()->get(DailySignService::class)->forToday(new SignInput(SignBasis::Name, 'Мария'));
         self::assertSelectorTextContains('.sign-color-name', $expected->colorName);
         self::assertSelectorTextContains('.sign-for', 'Мария');
+        self::assertSelectorTextContains('.sign-lead', 'цвят и число');
+        self::assertSelectorTextContains('.sign-number-inline', (string) $expected->number);
+        self::assertSelectorTextSame('.sign-hint', 'Когато забележиш някъде този цвят или числото '.$expected->number.', помисли какво ти подсказват.');
         self::assertCount(0, $crawler->filter('.sign-result.is-new'));
         // the name only travels in the visitor's cookie: not a single row is added anywhere
         self::assertSame($before, $this->rowCounts());

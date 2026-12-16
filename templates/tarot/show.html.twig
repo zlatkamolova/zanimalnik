@@ -5,20 +5,10 @@
 
 {% block body %}
     <article class="mx-auto max-w-3xl space-y-6 px-4 py-10">
-        <header class="text-center">
-            <p class="eyebrow">{{ day|format_date(pattern: 'd MMMM y', locale: 'bg') }}</p>
-            <h1 class="page-title">Карта на деня</h1>
-            <p class="page-lead">Бъдещето си е твоя работа. Ето една идея за днес.</p>
-        </header>
+        {{ include('tarot/_header.html.twig', {day: day}, with_context = false) }}
+        <p class="page-lead text-center">Бъдещето си е твоя работа. Ето една идея за днес.</p>
         <turbo-frame id="today-card" class="block">
             {{ include('tarot/_spread.html.twig', {card: card, answer: null}, with_context = false) }}
         </turbo-frame>
-        <twig:Ornament/>
-        <section id="vrachka" class="space-y-4 text-center">
-            <h2 class="section-title">Виртуална врачка</h2>
-            <p>Имаш въпрос? За него ще изтеглиш отделна карта.</p>
-            <a class="btn" href="{{ path('app_tarot_question') }}" data-turbo-prefetch="false">Задай личен въпрос</a>
-        </section>
-        <p class="text-center text-sm">Илюстрации от Памела Колман Смит · 1909<br>Сканирани от Саския Янсен · <a href="https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck_(Roses_%26_Lilies)" rel="noreferrer" data-turbo="false">Уикимедия Общомедия</a></p>
     </article>
 {% endblock %}

@@ -1,8 +1,13 @@
 <section {{ attributes.defaults({class: 'sign', 'aria-labelledby': 'sign-title'}) }}>
     <div class="sign-inner">
-        <h2 id="sign-title" class="sign-title">Знак на деня</h2>
-
         {% set sign = this.sign %}
+        <header class="sign-intro">
+            <h2 id="sign-title" class="sign-title">Знак на деня</h2>
+            <img class="sign-eye" src="{{ asset('images/sign-eye.svg') }}" width="208" height="132" alt="">
+            <p class="sign-question">Къде ще ги забележиш днес?</p>
+            <p class="sign-lead">Твоят знак е <strong>цвят и число</strong>. Потърси ги около себе си — заедно или поотделно.</p>
+        </header>
+
         {% if sign %}
             {# A new id for every result makes the element (and its animation) start fresh. #}
             <div id="sign-result-{{ chosen|replace({':': '-', '%': ''})|slice(0, 60) }}"
@@ -23,7 +28,7 @@
                         {{ this.today|format_date(pattern: 'd MMMM', locale: 'bg') }}
                     </p>
                     <p class="sign-color-name">{{ sign.colorName }}</p>
-                    <p class="sign-hint">Числото ти за днес е <strong class="sign-number-inline">{{ sign.number }}</strong>. Утре ще е друго.</p>
+                    <p class="sign-hint">Когато забележиш някъде този цвят или числото <strong class="sign-number-inline">{{ sign.number }}</strong>, помисли какво ти подсказват.</p>
                     <button type="button" class="sign-btn sign-btn-ghost"
                             data-action="live#action" data-live-action-param="change">
                         Смени
@@ -36,8 +41,6 @@
                   data-daily-sign-cookie-name-value="{{ constant('App\\Twig\\Components\\SignOfTheDay::COOKIE') }}"
                   data-daily-sign-cookie-value-value=""
                   data-action="live#action:prevent" data-live-action-param="reveal">
-                <p class="sign-lead">Избери основа и ще получиш цвят и число за днес.</p>
-
                 <fieldset class="sign-tabs">
                     <legend class="sr-only">Основа на знака</legend>
                     {% for b in this.bases %}

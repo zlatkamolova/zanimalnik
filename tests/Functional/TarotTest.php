@@ -66,6 +66,32 @@ final class TarotTest extends WebDatabaseTestCase
         self::assertSame(0, (int) $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM tarot_draw'));
     }
 
+    public function testTarotTabsAndIllustrationCredits(): void
+    {
+        $page = $this->client->request('GET', '/karta-na-denya');
+        $card = $page->filter('#today-card img')->attr('src');
+        self::assertSelectorNotExists('#today-card nav');
+        self::assertSelectorNotExists('main a[href*="commons.wikimedia.org"]');
+        self::assertSelectorTextNotContains('main', 'Памела Колман Смит');
+        self::assertSelectorCount(2, 'nav[aria-label="Таро"] a');
+        self::assertSelectorTextSame('.account-tabs [aria-current="page"]', 'Карта на деня');
+
+        $page = $this->client->click($page->filter('.account-tabs')->selectLink('Виртуална врачка')->link());
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextSame('.account-tabs [aria-current="page"]', 'Виртуална врачка');
+        self::assertSelectorNotExists('#today-card');
+        self::assertSelectorNotExists('main a[href*="commons.wikimedia.org"]');
+        $page = $this->client->click($page->filter('.account-tabs')->selectLink('Карта на деня')->link());
+        self::assertSame($card, $page->filter('#today-card img')->attr('src'));
+
+        $this->client->request('GET', '/za-sajta');
+        self::assertSelectorTextContains('.prose-quest', 'Памела Колман Смит');
+        self::assertSelectorTextContains('.prose-quest', 'Саския Янсен');
+        self::assertSelectorCount(1, 'main a[href*="commons.wikimedia.org"]');
+        $this->client->request('GET', '/poveritelnost');
+        self::assertSelectorNotExists('#ilyustratsii');
+    }
+
     public function testGuestsAndPersonalHistoryWithoutKey(): void
     {
         $this->client->request('GET', '/karta-na-denya');
@@ -79,7 +105,7 @@ final class TarotTest extends WebDatabaseTestCase
         for ($i = 0; $i < 2; ++$i) {
             $this->client->request('GET', '/karta-na-denya');
             self::assertResponseIsSuccessful();
-            self::assertSelectorExists('#vrachka a[href="/karta-na-denya/vapros"]');
+            self::assertSelectorExists('.account-tabs a[href="/karta-na-denya/vapros"]');
             $this->client->request('GET', '/karta-na-denya/vapros');
             self::assertSelectorTextContains('#vrachka', 'Врачката си почива');
         }

@@ -4,11 +4,7 @@
 {% block robots %}<meta name="turbo-cache-control" content="no-cache"><meta name="robots" content="noindex">{% endblock %}
 {% block body %}
     <article class="mx-auto max-w-3xl space-y-6 px-4 py-10">
-        <header class="text-center">
-            <p class="eyebrow">Таро · {{ day|format_date(pattern: 'd MMMM y', locale: 'bg') }}</p>
-            <h1 class="page-title">Виртуална врачка</h1>
-        </header>
-        <twig:Ornament/>
+        {{ include('tarot/_header.html.twig', {day: day}, with_context = false) }}
         <section id="vrachka" class="space-y-4">
             {% set tokenId = (guest ? 'tarot-guest-' : 'tarot-') ~ day %}
             {% if loginRequired %}
@@ -64,6 +60,5 @@
                 <p class="text-center"><a href="{{ path('app_journal_questions') }}">Моите въпроси</a></p>
             {% endif %}
         </section>
-        <p class="text-center"><a href="{{ path('app_tarot') }}" data-turbo-prefetch="false">Карта на деня</a></p>
     </article>
 {% endblock %}

@@ -52,7 +52,7 @@ final class TarotController extends AbstractController
         $response = $this->response($request, $day, $browser);
         if (null === $id) {
             // Cache only the daily card. Personal questions always have a separate, private response.
-            $key = 'tarot.daily.'.$day.'.'.hash('sha256', $request->getUriForPath('').json_encode($draw));
+            $key = 'tarot.daily.v2.'.$day.'.'.hash('sha256', $request->getUriForPath('').json_encode($draw));
             $html = $cache->get($key, function (ItemInterface $item) use ($day, $readings, $draw) {
                 $item->expiresAt($this->midnight($day));
 

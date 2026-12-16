@@ -10,7 +10,12 @@
         <div class="scroll-sheet">
             <div class="prose-quest">
                 {{ body|sanitize_html('app.rich_text') }}
-                {% if app.request.attributes.get('_route') == 'app_privacy' %}
+                {% if app.request.attributes.get('_route') == 'app_about' %}
+                    <h2 id="ilyustratsii">Илюстрации и източници</h2>
+                    <p>Памела Колман Смит рисува картите таро през 1909 г. Използваме сканове на оригиналното издание,
+                        направени от Саския Янсен и публикувани в
+                        <a href="https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck_(Roses_%26_Lilies)" rel="noreferrer" data-turbo="false">Уикимедия Общомедия</a>.</p>
+                {% elseif app.request.attributes.get('_route') == 'app_privacy' %}
                     <h2>Карта на деня</h2>
                     <p>Ако видиш картата на началната страница или отвориш тарото като гост, запазваме случайна стойност в бисквитка само за тази секция до полунощ по софийско време. Така виждаш същата карта при повторно отваряне в този браузър. Ако изтриеш или блокираш бисквитката, картата може да се смени.</p>
                     <p>Дневната карта се изчислява без запис в профила. Когато попиташ виртуалната врачка,
