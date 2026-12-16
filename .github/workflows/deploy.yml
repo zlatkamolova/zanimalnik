@@ -32,7 +32,8 @@ jobs:
     runs-on: ubuntu-latest
     services:
       mariadb:
-        image: mariadb:10.11
+        # CI database matches local MariaDB 10.11.20. Use the mirror to avoid Docker Hub pull limits.
+        image: mirror.gcr.io/library/mariadb@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
         env:
           MARIADB_ROOT_PASSWORD: root
           MARIADB_DATABASE: zanimalnik_test
