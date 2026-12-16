@@ -3,9 +3,13 @@
 namespace App\Tests\Functional;
 
 use App\Tarot\DailyCard;
+use App\Tarot\GuestPass;
 use App\Tarot\Oracle;
 use App\Tarot\Readings;
 use App\Tests\Support\WebDatabaseTestCase;
+use Symfony\Component\BrowserKit\Cookie;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Cache\Adapter\TraceableAdapter;
 
 final class TarotTest extends WebDatabaseTestCase
 {
@@ -64,6 +68,30 @@ final class TarotTest extends WebDatabaseTestCase
         $other = $this->client->getResponse()->headers->getCookies()[0];
         self::assertNotSame($cookie->getValue(), $other->getValue());
         self::assertSame(0, (int) $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM tarot_draw'));
+    }
+
+    public function testGuestCardNeverServesThePreviousDeploysMenuOrStylesheet(): void
+    {
+        $day = DailyCard::today();
+        $browser = str_repeat('b', 32);
+        $draw = static::getContainer()->get(DailyCard::class)->draw($day, $browser);
+        $this->client->getCookieJar()->set(new Cookie(GuestPass::COOKIE, $browser, null, '/karta-na-denya', 'localhost'));
+
+        // cache.app survives deployments. Reproduce a previously rendered guest page.
+        $cache = new TraceableAdapter(new ArrayAdapter());
+        static::getContainer()->set('cache.app', $cache);
+        $oldKey = 'tarot.daily.v2.'.$day.'.'.hash('sha256', 'http://localhost'.json_encode($draw));
+        $cache->get($oldKey, static fn () => '<link rel="stylesheet" href="/assets/styles/obsolete.css"><button class="menu-toggle">Меню</button>');
+
+        $this->client->request('GET', '/karta-na-denya');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('.menu-toggle, link[href*="obsolete.css"]');
+        self::assertSelectorCount(5, '#site-nav a');
+        self::assertSelectorExists('#today-card img[src="/images/tarot/'.$draw['card_id'].'.webp"]');
+        $card = $cache->getItem(sprintf('tarot.card.%s.%d.%d', $day, $draw['card_id'], $draw['reversed']))->get();
+        self::assertIsArray($card);
+        self::assertSelectorTextSame('#today-card h2', $card['name']);
+        self::assertSame([], $this->client->getResponse()->headers->getCookies());
     }
 
     public function testTarotTabsAndIllustrationCredits(): void
