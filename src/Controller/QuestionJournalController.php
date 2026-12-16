@@ -51,10 +51,11 @@ final class QuestionJournalController extends AbstractController
             'pages' => $pages,
             'ratings' => self::RATINGS,
             'expanded' => $request->query->getString('otvori'),
+            'editNote' => $request->query->getBoolean('belezhka'),
         ], new Response(headers: ['Cache-Control' => 'private, no-store']));
     }
 
-    #[Route('/{day}/{action}', name: '_change', requirements: ['day' => '\d{4}-\d{2}-\d{2}', 'action' => 'save|delete'], methods: ['POST'])]
+    #[Route('/{day}/{action}', name: '_change', requirements: ['day' => '\d{4}-\d{2}-\d{2}', 'action' => 'save|note|delete'], methods: ['POST'])]
     public function change(string $day, string $action, #[CurrentUser] User $user, Request $request, Connection $db, Readings $readings): Response
     {
         $id = $user->getId();
@@ -72,18 +73,20 @@ final class QuestionJournalController extends AbstractController
         } else {
             $note = trim($request->request->getString('note'));
             $rating = $request->request->getString('rating');
-            if (mb_strlen($note) > 2000 || ('' !== $rating && !isset(self::RATINGS[$rating]))) {
+            if (mb_strlen($note) > 2000 || ('save' === $action && !isset(self::RATINGS[$rating]))
+                || ('note' === $action && ('' !== $rating || !$request->request->has('note')))) {
                 return new Response('Провери оценката и дължината на бележката (до 2000 знака).', 422);
             }
             $params += ['otvori' => $day, '_fragment' => 'question-'.$day];
             $note = '' === $note ? null : $note;
-            if ('' === $rating) {
+            if ('note' === $action) {
                 $db->executeStatement("UPDATE tarot_reading SET personal_note = ?
-                    WHERE user_id = ? AND draw_date = ? AND question <> ''", [$note, $id, $day]);
+                    WHERE user_id = ? AND draw_date = ? AND question <> '' AND (rating IS NOT NULL OR personal_note IS NOT NULL)", [$note, $id, $day]);
                 $this->addFlash('success', 'Бележката е запазена.');
             } else {
-                // Check and set in one write so a stale tab cannot replace either value.
-                $saved = $db->executeStatement("UPDATE tarot_reading SET personal_note = ?, rating = ?
+                // A first rating may accompany a new note. Keep any older, independently saved note.
+                // The conditional write prevents two tabs from rating the same reading.
+                $saved = $db->executeStatement("UPDATE tarot_reading SET personal_note = COALESCE(personal_note, ?), rating = ?
                     WHERE user_id = ? AND draw_date = ? AND question <> '' AND rating IS NULL",
                     [$note, $rating, $id, $day]);
                 $this->addFlash('success', $saved ? 'Промените са запазени.' : 'Вече оцени това тълкуване. Оценката и бележката останаха без промяна.');

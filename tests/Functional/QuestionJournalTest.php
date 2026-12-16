@@ -71,34 +71,68 @@ final class QuestionJournalTest extends WebDatabaseTestCase
         $this->add($owner->getId(), '2025-01-11', 'Как да празнувам?');
         $this->client->loginUser($owner);
         $page = $this->client->request('GET', self::HISTORY);
-        $this->client->submit($page->selectButton('Запази промените')->form(['note' => 'Първи ден']));
-        $page = $this->client->followRedirect();
-        self::assertSelectorCount(5, 'input[name="rating"]');
-        self::assertSelectorTextContains('fieldset', 'няма да можеш да я промениш');
-        $stale = $page->selectButton('Запази промените')->form(['rating' => 'no']);
-        $this->client->submit($page->selectButton('Запази промените')->form([
+        self::assertSelectorCount(4, 'input[name="rating"][required]');
+        self::assertSelectorTextContains('fieldset', 'Оценяваш само веднъж.');
+        self::assertSelectorNotExists('.reading-reflection');
+        $this->client->submit($page->selectButton('Запази')->form(['note' => 'Без оценка']));
+        self::assertResponseStatusCodeSame(422);
+
+        $stale = $page->selectButton('Запази')->form(['rating' => 'no', 'note' => 'Друг отговор']);
+        $this->client->submit($page->selectButton('Запази')->form([
             'rating' => 'yes', 'note' => 'Празнувах с приятели.',
         ]));
         $this->client->followRedirect();
-        self::assertSelectorNotExists('input[name="rating"]');
-        self::assertSelectorTextContains('summary', 'Плашещо точно!');
+        self::assertSelectorNotExists('input[name="rating"], textarea');
+        self::assertSelectorTextContains('.reading-byline', 'Плашещо точно!');
+        self::assertSelectorTextSame('.reading-entry > summary + .reading-reflection .reading-note', 'Празнувах с приятели.');
+        self::assertSelectorTextContains('.reading-preview', 'Празнувах с приятели.');
 
         $this->client->submit($stale);
         $page = $this->client->followRedirect();
         self::assertSelectorTextContains('.flash', 'Вече оцени това тълкуване.');
-        self::assertSelectorTextContains('summary', 'Плашещо точно!');
+        self::assertSelectorTextContains('.reading-byline', 'Плашещо точно!');
+        self::assertSelectorTextSame('.reading-note', 'Празнувах с приятели.');
+
+        $page = $this->client->click($page->selectLink('Редактирай')->link());
         self::assertSelectorTextSame('textarea', 'Празнувах с приятели.');
-
-        $this->client->submit($page->selectButton('Запази бележката')->form(['note' => 'Нова бележка']));
-        $page = $this->client->followRedirect();
-        self::assertSelectorTextSame('textarea', 'Нова бележка');
-        self::assertSelectorTextContains('summary', 'Плашещо точно!');
         self::assertSelectorNotExists('input[name="rating"]');
+        $page = $this->client->click($page->selectLink('Отказ')->link());
+        self::assertSelectorNotExists('textarea');
+        $page = $this->client->click($page->selectLink('Редактирай')->link());
+        $form = $page->selectButton('Запази бележката')->form(['note' => 'Нова бележка']);
+        $this->client->request('POST', $form->getUri(), $form->getValues() + ['rating' => 'no']);
+        self::assertResponseStatusCodeSame(422);
+        $this->client->submit($form);
+        $page = $this->client->followRedirect();
+        self::assertSelectorTextSame('.reading-note', 'Нова бележка');
+        self::assertSelectorTextContains('.reading-byline', 'Плашещо точно!');
+        self::assertSelectorNotExists('input[name="rating"], textarea');
 
+        $page = $this->client->click($page->selectLink('Редактирай')->link());
         $this->client->submit($page->selectButton('Запази бележката')->form(['note' => '']));
+        $page = $this->client->followRedirect();
+        self::assertSelectorNotExists('.reading-note, textarea');
+        self::assertSelectorTextContains('.reading-byline', 'Плашещо точно!');
+        $page = $this->client->click($page->selectLink('Добави бележка')->link());
+        $this->client->submit($page->selectButton('Запази бележката')->form(['note' => '0']));
         $this->client->followRedirect();
-        self::assertSelectorTextSame('textarea', '');
-        self::assertSelectorTextContains('summary', 'Плашещо точно!');
+        self::assertSelectorTextSame('.reading-note', '0');
+    }
+
+    public function testRatingDoesNotReplaceAnOlderStandaloneNote(): void
+    {
+        $owner = $this->createUser('legacy@example.org', []);
+        $this->add($owner->getId(), '2025-01-11', 'Ами сега?');
+        $this->em->getConnection()->update('tarot_reading', ['personal_note' => 'Стара бележка'], ['user_id' => $owner->getId()]);
+        $this->client->loginUser($owner);
+        $page = $this->client->request('GET', self::HISTORY);
+        self::assertSelectorTextSame('.reading-note', 'Стара бележка');
+        self::assertSelectorNotExists('textarea');
+        $this->client->submit($page->selectButton('Запази оценката')->form(['rating' => 'partly']));
+        $this->client->followRedirect();
+        self::assertSelectorTextSame('.reading-note', 'Стара бележка');
+        self::assertSelectorTextContains('.reading-byline', 'Има нещо вярно.');
+        self::assertSelectorNotExists('textarea, input[name="rating"]');
     }
 
     public function testGuestTransfersOnlyTheQuestionAndCanReviewAndDeleteIt(): void
@@ -144,13 +178,14 @@ final class QuestionJournalTest extends WebDatabaseTestCase
         self::assertSelectorTextContains('.reading-meta', 'Нищо не позна. Всичко се случи.');
         self::assertSelectorTextContains('.reading-meta', 'преосмислих нишките, от които е изтъкана реалността.');
         self::assertSelectorTextNotContains('.reading-ratings', 'Още чакам');
-        self::assertSelectorCount(5, 'input[name="rating"]');
-        $this->client->submit($page->selectButton('Запази промените')->form([
+        self::assertSelectorCount(4, 'input[name="rating"]');
+        $this->client->submit($page->selectButton('Запази')->form([
             'rating' => 'meta', 'note' => '<b>Познала е!</b>',
         ]));
         $page = $this->client->followRedirect();
         self::assertSelectorTextContains('summary', '🌀 Мета шок.');
-        self::assertSelectorTextContains('textarea', '<b>Познала е!</b>');
+        self::assertSelectorTextSame('.reading-note', '<b>Познала е!</b>');
+        self::assertSelectorNotExists('.reading-note b, textarea');
         self::assertSelectorNotExists('input[name="rating"]');
         $this->client->submit($page->selectButton('Да, изтрий завинаги')->form());
         $this->client->followRedirect();
