@@ -7,7 +7,8 @@
 {% block robots %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block body %}
-    <section class="mx-auto max-w-3xl px-4 py-12">
+    {% import 'errand/_post.html.twig' as post %}
+    <section class="post-page post-book">
         {% if app.user %}
             {{ include('account/_header.html.twig', {
                 current: 'notes',
@@ -16,10 +17,12 @@
             }) }}
         {% else %}
             {# without an account there are no other sections: only what this browser remembers #}
-            <h1 class="page-title text-center">{{ 'mine.page_title'|trans }}</h1>
+            {{ post.tabs(false, false) }}
+            <header class="post-intro">
+                <img src="{{ asset('images/errand-letter.svg') }}" width="130" height="93" alt="">
+                <h1 class="page-title">{{ 'mine.page_title'|trans }}</h1>
+            </header>
             <p class="page-lead text-center">{{ 'mine.lead_browser'|trans }}</p>
-            <p class="form-links"><a href="{{ path('app_errand') }}">{{ 'home.title'|trans }}</a></p>
-            <twig:Ornament class="my-6"/>
         {% endif %}
 
         {% if notes is empty %}

@@ -22,8 +22,8 @@ final class ErrandAnswerType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('answer', TextareaType::class, ['label' => 'form.answer', 'trim' => false, 'attr' => ['maxlength' => ErrandAnswer::ANSWER_MAX, 'rows' => 4]])
-            ->add('name', TextType::class, ['label' => 'form.name', 'required' => false, 'trim' => false, 'attr' => ['maxlength' => ErrandAnswer::NAME_MAX, 'autocomplete' => 'off']])
+            ->add('answer', TextareaType::class, ['label' => 'form.answer', 'trim' => false, 'attr' => ['maxlength' => ErrandAnswer::ANSWER_MAX, 'rows' => 3, 'placeholder' => 'form.hint']])
+            ->add('name', TextType::class, ['label' => 'form.name', 'required' => false, 'trim' => false, 'attr' => ['maxlength' => ErrandAnswer::NAME_MAX, 'placeholder' => 'anonymous', 'autocomplete' => 'off']])
             // honeypot: people never see it, bots fill it in
             ->add('website', TextType::class, ['required' => false, 'label' => 'form.trap', 'attr' => ['tabindex' => '-1', 'autocomplete' => 'off']])
             // when the form was loaded (see App\Wall\FormStamp)

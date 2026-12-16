@@ -8,56 +8,48 @@
 {% block robots %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block body %}
-    {% set sharedTask = gift and gift.task == answer.task %}
-    <article class="errand-receipt mx-auto max-w-2xl px-4 py-12">
-        <header class="text-center">
-            <p class="eyebrow">{{ 'receipt.date'|trans({'%date%': answer.createdAt|format_date(pattern: 'd MMMM y', locale: 'bg', timezone: 'Europe/Sofia')}) }}</p>
-            <h1 class="page-title">{{ gift ? 'receipt.title'|trans : 'receipt.first_title'|trans }}</h1>
-            {% if sharedTask %}
-                <p class="errand-asked">{{ ('task.' ~ answer.task)|trans }}</p>
-            {% endif %}
+    {% import 'errand/_post.html.twig' as post %}
+    <article class="errand-receipt post-page">
+        <a class="post-back" href="{{ path('app_errand_notes') }}">{{ post.icon('back') }}{{ 'receipt.back'|trans }}</a>
+        <header>
+            <p class="post-label">{{ 'receipt.date'|trans({'%date%': answer.createdAt|format_date(pattern: 'd MMMM y', locale: 'bg', timezone: 'Europe/Sofia')}) }}</p>
+            <h1 class="errand-asked">{{ ('task.' ~ answer.task)|trans }}</h1>
         </header>
 
-        {% if gift %}
-            <figure class="joke-note errand-gift">
-                {% if not sharedTask %}
-                    <p class="eyebrow">{{ 'receipt.asked'|trans }}</p>
-                    <p class="errand-asked">{{ ('task.' ~ gift.task)|trans }}</p>
-                {% endif %}
-                <blockquote class="joke-text">{{ gift.answer|nl2br }}</blockquote>
-                <figcaption>
-                    {{ 'receipt.from_person'|trans({'%name%': gift.name ?? 'anonymous'|trans, '%date%': gift.createdAt|format_date(pattern: 'd MMMM y', locale: 'bg', timezone: 'Europe/Sofia')}) }}
-                    {% if gift.viaApi %}{{ 'receipt.by_messenger'|trans }}{% endif %}
-                </figcaption>
-            </figure>
-        {% else %}
-            <figure class="joke-note errand-gift">
-                <p class="joke-text">{{ (answer.gift ? 'receipt.withdrawn' : 'receipt.first')|trans }}</p>
-            </figure>
-        {% endif %}
-
-        <section class="errand-mine" aria-labelledby="errand-mine-title">
-            <h2 id="errand-mine-title" class="section-title">{{ 'receipt.yours'|trans }}</h2>
-            {% if not sharedTask %}
-                <p class="errand-asked">{{ ('task.' ~ answer.task)|trans }}</p>
-            {% endif %}
-            <blockquote class="joke-text">{{ answer.answer|nl2br }}</blockquote>
-            <p class="errand-state">
-                {% if answer.hidden %}
-                    {{ 'receipt.hidden'|trans }}
-                {% elseif answer.givenAt %}
-                    {{ 'receipt.given'|trans({'%date%': answer.givenAt|format_date(pattern: 'd MMMM y', locale: 'bg', timezone: 'Europe/Sofia')}) }}
-                {% elseif not answer.approved %}
-                    {{ 'receipt.pending'|trans }}
-                {% else %}
-                    {{ 'receipt.waiting'|trans }}
-                {% endif %}
-            </p>
+        <section class="post-sheet errand-mine" aria-labelledby="errand-mine-title">
+            <h2 id="errand-mine-title" class="post-label">{{ 'receipt.yours'|trans }}</h2>
+            <blockquote>{{ answer.answer }}</blockquote>
+            <div class="post-signed">
+                <span class="post-hand">{{ answer.name ?? 'anonymous'|trans }}</span>
+                <span class="errand-state post-{{ answer.state }}">
+                    {% if answer.state == 'given' %}
+                        {{ post.seal(answer.givenAt) }}
+                    {% else %}
+                        {{ post.status(answer.state) }}
+                        <span class="sr-only">{{ ('receipt.' ~ answer.state)|trans }}</span>
+                    {% endif %}
+                </span>
+            </div>
         </section>
 
-        <footer class="field-help">
-            <p>{{ (app.user ? 'receipt.keep_account' : 'receipt.keep')|trans }}</p>
-            <a href="{{ path('app_errand_notes') }}">{{ (app.user ? 'mine.journal_title' : 'mine.page_title')|trans }}</a>
-        </footer>
+        <figure class="post-sheet errand-gift">
+            <img class="post-stamp" src="{{ asset('images/errand-stamp.svg') }}" width="174" height="145" alt="">
+            <h2 class="post-label">{{ (gift ? 'receipt.other' : 'receipt.first_title')|trans }}</h2>
+            {% if gift %}
+                {% if gift.task != answer.task %}
+                    <p class="errand-asked">{{ ('task.' ~ gift.task)|trans }}</p>
+                {% endif %}
+                <blockquote>{{ gift.answer }}</blockquote>
+                <figcaption class="post-signed">
+                    <span class="post-hand">{{ gift.name ?? 'anonymous'|trans }}</span>
+                    <time datetime="{{ gift.createdAt|date('Y-m-d', 'Europe/Sofia') }}">{{ gift.createdAt|format_date(pattern: 'd MMMM y', locale: 'bg', timezone: 'Europe/Sofia') }}</time>
+                    {% if gift.viaApi %}<span class="post-messenger">{{ 'receipt.by_messenger'|trans }}</span>{% endif %}
+                </figcaption>
+            {% else %}
+                <blockquote>{{ (answer.gift ? 'receipt.withdrawn' : 'receipt.first')|trans }}</blockquote>
+            {% endif %}
+        </figure>
+
+        <footer class="field-help">{{ (app.user ? 'receipt.keep_account' : 'receipt.keep')|trans }}</footer>
     </article>
 {% endblock %}

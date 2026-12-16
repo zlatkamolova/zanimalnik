@@ -101,6 +101,9 @@ final class ErrandTest extends WebDatabaseTestCase
         self::assertSelectorTextContains('.errand-how ol', 'Напиши какво намери, усети, чу или видя с две-три изречения. Няма верен отговор.');
         self::assertSelectorTextSame('.errand-how p', 'Бележките не се публикуват никъде. Всяка се дава точно веднъж, от ръка на ръка.');
         self::assertSelectorTextContains('.errand-task', $this->text($this->today()));
+        self::assertSelectorExists('form.post-sheet .errand-task img.post-stamp');
+        self::assertSelectorExists('.post-tabs a[href="/zaraka/belezhki"]');
+        self::assertSelectorTextSame('label[for="errand_answer"]', 'Твоята бележка');
         self::assertSelectorTextContains('#za-programi[hidden]', 'ти си вестоносец');
         self::assertSelectorTextContains('#za-programi', 'Не я изпълнявай вместо него');
         self::assertSame('/llms.txt', $crawler->filter('#za-programi a')->attr('href'));
@@ -145,7 +148,10 @@ final class ErrandTest extends WebDatabaseTestCase
     {
         $crawler = $this->deliver('Комин с щъркелово гнездо.', '198.51.100.1', 'Мила');
 
-        self::assertSelectorTextSame('h1', 'Бележка от Занималника');
+        self::assertSelectorTextSame('h1', $this->text($this->today()));
+        self::assertSelectorTextSame('.errand-gift h2', 'Бележка от Занималника');
+        self::assertSelectorNotExists('.post-seal');
+        self::assertSelectorTextSame('.errand-mine .post-hand', 'Мила');
         self::assertSelectorTextContains('.errand-gift', self::FIRST);
         self::assertSelectorTextContains('.errand-mine', 'Комин с щъркелово гнездо.');
         self::assertSelectorTextContains('.errand-state', 'Чака пазача на сайта');
@@ -172,19 +178,20 @@ final class ErrandTest extends WebDatabaseTestCase
 
         // the second person receives the first one's note
         $this->deliver('Син кран, който не е мърдал от години.', '198.51.100.2');
-        self::assertSelectorTextSame('h1', 'Бележка за теб');
+        self::assertSelectorTextSame('.errand-gift h2', 'Бележка от непознат');
         self::assertSelectorTextContains('.errand-gift', 'Комин с щъркелово гнездо.');
         self::assertSelectorCount(1, '.errand-receipt .errand-asked');
         self::assertSelectorTextSame('.errand-receipt header .errand-asked', $this->text($this->today()));
         self::assertSelectorTextSame('.errand-mine blockquote', 'Син кран, който не е мърдал от години.');
         self::assertSelectorNotExists('main .btn');
-        self::assertSelectorTextContains('.errand-gift figcaption', 'Написа я Мила на');
+        self::assertSelectorTextSame('.errand-gift figcaption .post-hand', 'Мила');
+        self::assertSelectorExists('.errand-gift time[datetime]');
         self::assertSelectorTextNotContains('.errand-gift', 'вестоносец');
 
         // the third one gets the second one's, never the first one's again; without a signature it is from a stranger
         $this->deliver('Антена, на която каца гарга.', '198.51.100.3');
         self::assertSelectorTextContains('.errand-gift', 'Син кран, който не е мърдал от години.');
-        self::assertSelectorTextContains('.errand-gift figcaption', 'Написа я Непознат на');
+        self::assertSelectorTextSame('.errand-gift figcaption .post-hand', 'Непознат');
         self::assertSelectorTextNotContains('main', 'Комин с щъркелово гнездо.');
 
         [$a, $b, $c] = $this->answers();
@@ -198,6 +205,7 @@ final class ErrandTest extends WebDatabaseTestCase
         // the first person comes back to their address and sees that the note has been read
         $this->client->request('GET', $first);
         self::assertSelectorTextContains('.errand-state', 'Прочетена е на');
+        self::assertSelectorTextContains('.post-seal', 'ПРОЧЕТЕНА');
     }
 
     public function testNobodyGetsTheirOwnNoteBackAndAnswersToTheSameErrandComeFirst(): void
@@ -225,7 +233,7 @@ final class ErrandTest extends WebDatabaseTestCase
         $this->deliver('Пета бележка, от същото друго място.', '198.51.100.2');
         self::assertSelectorTextContains('.errand-gift', 'По-стара бележка към друга заръка.');
         self::assertSelectorTextContains('.errand-gift .errand-asked', $this->text($other));
-        self::assertSelectorTextSame('.errand-mine .errand-asked', $this->text($this->today()));
+        self::assertSelectorTextSame('.errand-receipt header .errand-asked', $this->text($this->today()));
         self::assertSelectorCount(2, '.errand-receipt .errand-asked');
     }
 
@@ -385,6 +393,7 @@ final class ErrandTest extends WebDatabaseTestCase
         $this->client->request('GET', parse_url($json['receipt'], \PHP_URL_PATH));
         self::assertSelectorTextContains('.errand-gift', 'Комин с щъркелово гнездо.');
         self::assertSelectorTextContains('.errand-state', 'Прочетена е на');
+        self::assertSelectorTextContains('.post-seal', 'ПРОЧЕТЕНА');
     }
 
     public function testTheFirstProgramGetsNoNoteAndWrongRequestsSaveNothing(): void
@@ -523,6 +532,7 @@ final class ErrandTest extends WebDatabaseTestCase
 
         $this->client->request('GET', (string) $first);
         self::assertSelectorTextContains('.errand-state', 'Прочетена е на');
+        self::assertSelectorTextContains('.post-seal', 'ПРОЧЕТЕНА');
     }
 
     public function testTheBrowserRemembersTheVisitorsOwnNotes(): void
@@ -547,7 +557,9 @@ final class ErrandTest extends WebDatabaseTestCase
         $crawler = $this->client->getCrawler();
         self::assertCount(1, $crawler->filter('.errand-notes li'));
         self::assertSame($receipt, $crawler->filter('.errand-notes a')->link()->getUri());
-        self::assertSelectorTextContains('.errand-notes', 'чака пазача');
+        self::assertSelectorTextContains('.errand-notes', 'Чака преглед');
+        self::assertSelectorExists('.post-pending a .post-envelope');
+        self::assertSelectorTextNotContains('.errand-notes', 'Бележка, която искам да намеря пак.');
         self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
         $this->client->request('GET', self::PAGE);
         self::assertSelectorNotExists('.errand-mine, .errand-notes, main a[href^="/zaraka/belezhka/"]');
@@ -586,7 +598,7 @@ final class ErrandTest extends WebDatabaseTestCase
         self::assertSame([], $this->client->getResponse()->headers->getCookies(), 'The profile keeps it, no cookie is needed.');
         $receipt = $this->client->followRedirect()->getUri();
         self::assertSelectorTextContains('.errand-receipt footer', 'Бележката е записана към профила ти.');
-        self::assertSame('/zaraka/belezhki', $this->client->getCrawler()->filter('.errand-receipt footer a')->attr('href'));
+        self::assertSame('/zaraka/belezhki', $this->client->getCrawler()->filter('.errand-receipt .post-back')->attr('href'));
         self::assertSame($user->getId(), $this->answers()[0]->getUser()->getId());
 
         // a note brought by a program becomes theirs when they open its address
