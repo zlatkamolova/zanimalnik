@@ -22,8 +22,8 @@
 
         {{ form_start(form, {attr: {class: 'form-card'}}) }}
             {{ form_errors(form) }}
-            {{ f.row(form.answer, 'form.answer_help'|trans({'%min%': constant('App\\Entity\\ErrandAnswer::ANSWER_MIN'), '%max%': constant('App\\Entity\\ErrandAnswer::ANSWER_MAX')})) }}
-            {{ f.row(form.name, 'form.name_help'|trans({'%max%': constant('App\\Entity\\ErrandAnswer::NAME_MAX'), '%anonymous%': 'anonymous'|trans})) }}
+            {{ f.row(form.answer, 'form.answer_help'|trans({'%min%': constant('App\\Entity\\ErrandAnswer::ANSWER_MIN')})) }}
+            {{ f.row(form.name, 'form.name_help'|trans({'%anonymous%': 'anonymous'|trans})) }}
             <div class="field-trap" aria-hidden="true">
                 {{ form_label(form.website) }}
                 {{ form_widget(form.website) }}

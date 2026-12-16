@@ -110,7 +110,8 @@ final class ErrandTest extends WebDatabaseTestCase
             self::assertSame($max, $input->attr('maxlength'));
             self::assertSame('counter', $input->closest('.field')->attr('data-controller'));
             self::assertSame('errand_'.$field.'_help errand_'.$field.'_counter', $input->attr('aria-describedby'));
-            self::assertSame('output', $crawler->filter('#errand_'.$field.'_counter[hidden]')->attr('data-counter-target'));
+            self::assertSelectorTextSame('#errand_'.$field.'_counter[data-counter-target="output"]', 'До '.$max.' знака.');
+            self::assertCount(1, $input->closest('.field')->filter('progress[data-counter-target="progress"][hidden]'));
         }
 
         // the home page carries the same errand and the same word to programs
