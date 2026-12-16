@@ -37,20 +37,20 @@ final class ErrandPocket
      */
     public function notes(Request $request, ?User $user, int $limit = self::SIZE, int $page = 1): array
     {
-        $remembered = [];
-        foreach ($this->read($request) as $number => $secret) {
-            $answer = $this->answers->findByNumber((string) $number);
-            if ($answer && hash_equals($answer->getSecret(), $secret)) {
-                $remembered[] = $answer;
-            }
-        }
         if (!$user) {
-            return \array_slice($remembered, ($page - 1) * $limit, $limit);
+            return \array_slice($this->remembered($request), ($page - 1) * $limit, $limit);
         }
 
-        // what this browser remembers from before the login becomes the profile's, unless it is somebody else's already
+        $this->adopt($request, $user);
+
+        return $this->answers->findByAuthor($user, $limit, ($page - 1) * $limit);
+    }
+
+    /** Only unclaimed notes with a valid key can move from the browser to the account. */
+    public function adopt(Request $request, User $user): void
+    {
         $adopted = false;
-        foreach ($remembered as $answer) {
+        foreach ($this->remembered($request) as $answer) {
             if (null === $answer->getUser()) {
                 $answer->setUser($user);
                 $adopted = true;
@@ -59,8 +59,20 @@ final class ErrandPocket
         if ($adopted) {
             $this->em->flush();
         }
+    }
 
-        return $this->answers->findByAuthor($user, $limit, ($page - 1) * $limit);
+    /** @return list<ErrandAnswer> */
+    private function remembered(Request $request): array
+    {
+        $remembered = [];
+        foreach ($this->read($request) as $number => $secret) {
+            $answer = $this->answers->findByNumber((string) $number);
+            if ($answer && hash_equals($answer->getSecret(), $secret)) {
+                $remembered[] = $answer;
+            }
+        }
+
+        return $remembered;
     }
 
     /** How many notes notes() can list for this visitor, over all pages. */

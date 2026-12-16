@@ -24,7 +24,5 @@
             <a class="btn btn-outline" data-turbo="false" download="{{ file_name }}.pdf" href="{{ path('app_certificate_public_pdf', {number: certificate.id}) }}">{{ 'download.pdf'|trans }}</a>
             <a class="btn btn-outline" data-turbo="false" download="{{ file_name }}.png" href="{{ path('app_certificate_public_image', {number: certificate.id}) }}">{{ 'download.image'|trans }}</a>
         </p>
-
-        {{ include('certificate/_objections.html.twig') }}
     </section>
 {% endblock %}

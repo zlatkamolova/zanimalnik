@@ -79,8 +79,8 @@
                         <li><a href="{{ path('app_tarot') }}" {{ current_route starts with 'app_tarot' ? 'aria-current="page"' }}>Таро</a></li>
                         {# the personal pages belong to "Дневник", wherever their addresses are #}
                         {% set personal = current_user() and (current_route starts with 'app_journal' or current_route in ['app_profile', 'app_errand_notes']) %}
-                        <li><a href="{{ path('app_certificates') }}" {{ current_route starts with 'app_certificate' ? 'aria-current="page"' }}>{{ 'menu'|trans({}, 'buro') }}</a></li>
                         <li><a href="{{ path('app_errand') }}" {{ current_route starts with 'app_errand' and not personal ? 'aria-current="page"' }}>{{ 'menu'|trans({}, 'zaraka') }}</a></li>
+                        <li><a href="{{ path('app_certificates') }}" {{ current_route starts with 'app_certificate' ? 'aria-current="page"' }}>{{ 'menu'|trans({}, 'buro') }}</a></li>
                         {% if current_user() %}
                             <li><a href="{{ path('app_journal') }}" class="nav-account" {{ personal ? 'aria-current="page"' }}>Дневник</a></li>
                         {% else %}

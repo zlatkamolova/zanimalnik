@@ -51,7 +51,7 @@ final class AccountTest extends WebDatabaseTestCase
         self::assertTrue(static::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid($user, 'tainstvena-parola'));
 
         $this->client->followRedirect();
-        self::assertSelectorTextContains('h1', 'Моят дневник');
+        self::assertSelectorTextContains('h1', 'Изиграни куестове');
         self::assertSelectorTextContains('.flash', 'Профилът е създаден.');
         self::assertSelectorTextContains('.eyebrow', 'Мила');
         self::assertSelectorTextContains('.empty-note', 'Дневникът още е празен.');

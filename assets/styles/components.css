@@ -155,13 +155,24 @@
     .errand-task, .errand-gift { rotate: .5deg; }
     .errand-task .eyebrow, .errand-gift .eyebrow { margin-bottom: .75rem; }
     .errand-asked { color: var(--ink-soft); font-style: italic; }
-    .errand-gift blockquote { margin: 1rem 0 0; }
+    .errand-receipt, .errand-excerpt { overflow-wrap: anywhere; }
+    .errand-receipt header .errand-asked { margin: 1rem auto 0; max-width: 32rem; line-height: 1.65; }
+    .errand-gift .errand-asked + blockquote { margin-top: 1rem; }
     .errand-gift figcaption { margin-top: 1.25rem; color: var(--ink-soft); font-size: .95rem; }
-    .errand-how, .errand-mine { margin-top: 3rem; }
+    .errand-how { margin-top: 3rem; }
     .errand-how ol { margin: 1.25rem 0 1rem; padding-left: 1.4rem; display: grid; gap: .6rem; list-style: decimal; }
     .errand-how p { color: var(--ink-soft); }
-    .errand-mine { text-align: center; }
-    .errand-mine blockquote { margin: .75rem auto; max-width: 34rem; font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.5; }
+    .errand-mine {
+        margin-top: 2rem; padding: 1.5rem clamp(1rem, 4vw, 2rem);
+        border-block: 1px solid var(--rule); text-align: center;
+        background: color-mix(in srgb, var(--paper) 50%, transparent);
+    }
+    .errand-mine .section-title { margin: 0; font-size: 1.65rem; }
+    .errand-mine .errand-asked { margin-top: .75rem; }
+    .errand-mine blockquote { margin: 1rem auto; max-width: 34rem; }
+    .errand-mine .errand-state { font-size: .9rem; color: var(--ink-soft); }
+    .errand-receipt footer { margin: 1.25rem auto 0; text-align: center; }
+    .errand-receipt footer a { display: inline-block; padding: .6rem; font-weight: 700; }
     .errand-state { font-weight: 700; }
     /* ---------------- personal pages: one head, the same sections everywhere (templates/account/_header.html.twig) ---------------- */
     .account-head { margin-bottom: 2rem; }
@@ -173,16 +184,18 @@
     }
     .account-tabs a:hover { color: var(--ink); }
     .account-tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
-    /* Allow the personal sections to wrap on small screens. */
+    /* Keep all five journal tabs together on wide screens, and balance the two rows on smaller ones. */
+    @media (min-width: 768px) {
+        .account-head .account-tabs a { padding-inline: .5rem; font-size: .94rem; }
+    }
+    @media (max-width: 767px) {
+        .account-head .account-tabs ul { max-width: 35rem; margin-inline: auto; }
+    }
     @media (max-width: 480px) {
         .account-tabs ul { flex-wrap: wrap; justify-content: center; gap: 0 .45rem; }
         .account-tabs a { padding: 0 .25rem; font-size: min(.9rem, 3.6vw); white-space: nowrap; }
     }
     .account-forms { max-width: 28rem; margin-inline: auto; }
-    .account-list { margin: 0; padding: 0; list-style: none; display: grid; gap: .9rem; }
-    .account-list li { display: grid; gap: .15rem; padding-bottom: .9rem; border-bottom: 1px dashed var(--rule); overflow-wrap: anywhere; }
-    .account-list li:last-child { border-bottom: 0; padding-bottom: 0; }
-    .account-list-state { font-size: .92rem; font-weight: 700; }
 
     .errand-notes { margin-top: 1rem; padding: 0; list-style: none; display: grid; gap: .9rem; text-align: left; }
     .errand-notes li { display: grid; gap: .15rem; padding-bottom: .9rem; border-bottom: 1px dashed var(--rule); }

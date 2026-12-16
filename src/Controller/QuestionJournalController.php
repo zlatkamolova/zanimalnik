@@ -37,7 +37,7 @@ final class QuestionJournalController extends AbstractController
             ), [$user->getId()]);
         } catch (InvalidFieldNameException) {
             // The hosting cron adds the note and rating columns shortly after upload.
-            $this->addFlash('success', 'Обновяваме „Моите въпроси“. Опитай пак след няколко минути.');
+            $this->addFlash('success', 'Обновяваме „Таро въпроси“. Опитай пак след няколко минути.');
 
             return $this->redirectToRoute('app_journal');
         }
@@ -75,11 +75,19 @@ final class QuestionJournalController extends AbstractController
             if (mb_strlen($note) > 2000 || ('' !== $rating && !isset(self::RATINGS[$rating]))) {
                 return new Response('Провери оценката и дължината на бележката (до 2000 знака).', 422);
             }
-            $db->executeStatement("UPDATE tarot_reading SET personal_note = ?, rating = ?
-                WHERE user_id = ? AND draw_date = ? AND question <> ''",
-                ['' === $note ? null : $note, '' === $rating ? null : $rating, $id, $day]);
             $params += ['otvori' => $day, '_fragment' => 'question-'.$day];
-            $this->addFlash('success', 'Промените са запазени.');
+            $note = '' === $note ? null : $note;
+            if ('' === $rating) {
+                $db->executeStatement("UPDATE tarot_reading SET personal_note = ?
+                    WHERE user_id = ? AND draw_date = ? AND question <> ''", [$note, $id, $day]);
+                $this->addFlash('success', 'Бележката е запазена.');
+            } else {
+                // Check and set in one write so a stale tab cannot replace either value.
+                $saved = $db->executeStatement("UPDATE tarot_reading SET personal_note = ?, rating = ?
+                    WHERE user_id = ? AND draw_date = ? AND question <> '' AND rating IS NULL",
+                    [$note, $rating, $id, $day]);
+                $this->addFlash('success', $saved ? 'Промените са запазени.' : 'Вече оцени това тълкуване. Оценката и бележката останаха без промяна.');
+            }
         }
 
         return $this->redirectToRoute('app_journal_questions', $params, 303);

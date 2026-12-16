@@ -16,16 +16,7 @@
         {% if certificates is empty %}
             <p class="empty-note">{{ 'register.empty'|trans }}</p>
         {% else %}
-            <ol class="cert-register" role="list">
-                {% for certificate in certificates %}
-                    <li class="cert-entry">
-                        <a class="cert-entry-number" href="{{ path('app_certificate_public', {number: certificate.id}) }}">{{ 'sheet.number'|trans({'%number%': certificate.number}) }}</a>
-                        <span class="cert-entry-name">{{ certificate.name }}</span>
-                        <span class="cert-entry-action">{{ certificate.action }}</span>
-                        <span class="cert-entry-date">{{ certificate.createdAt|format_datetime(pattern: constant('App\\Certificate\\CertificateImage::DATE_PATTERN'), locale: 'bg') }}</span>
-                    </li>
-                {% endfor %}
-            </ol>
+            {{ include('certificate/_entries.html.twig', {certificates: certificates, journal: false}, with_context = false) }}
 
             {% if pages > 1 %}
                 <nav class="journal-pages" aria-label="{{ 'register.pages_label'|trans }}">

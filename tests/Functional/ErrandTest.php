@@ -97,6 +97,9 @@ final class ErrandTest extends WebDatabaseTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextSame('h1', 'Заръка');
+        self::assertSelectorTextSame('.page-lead', 'Това не се чете. Това се върши. Всеки ден изпълни по една малка заръка и в замяна ще получиш бележка от непознат.');
+        self::assertSelectorTextContains('.errand-how ol', 'Напиши какво намери, усети, чу или видя с две-три изречения. Няма верен отговор.');
+        self::assertSelectorTextSame('.errand-how p', 'Бележките не се публикуват никъде. Всяка се дава точно веднъж, от ръка на ръка.');
         self::assertSelectorTextContains('.errand-task', $this->text($this->today()));
         self::assertSelectorTextContains('#za-programi[hidden]', 'ти си вестоносец');
         self::assertSelectorTextContains('#za-programi', 'Не я изпълнявай вместо него');
@@ -171,7 +174,10 @@ final class ErrandTest extends WebDatabaseTestCase
         $this->deliver('Син кран, който не е мърдал от години.', '198.51.100.2');
         self::assertSelectorTextSame('h1', 'Бележка за теб');
         self::assertSelectorTextContains('.errand-gift', 'Комин с щъркелово гнездо.');
-        self::assertSelectorTextContains('.errand-gift', $this->text($this->today()));
+        self::assertSelectorCount(1, '.errand-receipt .errand-asked');
+        self::assertSelectorTextSame('.errand-receipt header .errand-asked', $this->text($this->today()));
+        self::assertSelectorTextSame('.errand-mine blockquote', 'Син кран, който не е мърдал от години.');
+        self::assertSelectorNotExists('main .btn');
         self::assertSelectorTextContains('.errand-gift figcaption', 'Написа я Мила на');
         self::assertSelectorTextNotContains('.errand-gift', 'вестоносец');
 
@@ -219,6 +225,8 @@ final class ErrandTest extends WebDatabaseTestCase
         $this->deliver('Пета бележка, от същото друго място.', '198.51.100.2');
         self::assertSelectorTextContains('.errand-gift', 'По-стара бележка към друга заръка.');
         self::assertSelectorTextContains('.errand-gift .errand-asked', $this->text($other));
+        self::assertSelectorTextSame('.errand-mine .errand-asked', $this->text($this->today()));
+        self::assertSelectorCount(2, '.errand-receipt .errand-asked');
     }
 
     public function testTheNotesAreListedNowhere(): void
@@ -528,7 +536,7 @@ final class ErrandTest extends WebDatabaseTestCase
         self::assertSame([ErrandPocket::COOKIE, $answer->getId().'.'.$answer->getSecret(), '/zaraka', true], [$cookie->getName(), $cookie->getValue(), $cookie->getPath(), $cookie->isHttpOnly()]);
         self::assertGreaterThan(time() + 360 * 86400, $cookie->getExpiresTime());
         $receipt = $this->client->followRedirect()->getUri();
-        self::assertSelectorTextContains('.errand-mine', 'Този браузър ще го помни');
+        self::assertSelectorTextContains('.errand-receipt footer', 'Този браузър ще го помни');
 
         // the page of the notes works without an account too, from what the browser remembers
         self::assertCount(1, $this->client->request('GET', '/zaraka/belezhki')->filter('.errand-notes li'));
@@ -536,23 +544,25 @@ final class ErrandTest extends WebDatabaseTestCase
         self::assertSelectorNotExists('.account-tabs');
         self::assertSame('Заръка', $this->client->getCrawler()->filter('#site-nav a[aria-current="page"]')->text());
 
-        $crawler = $this->client->request('GET', self::PAGE);
+        $crawler = $this->client->getCrawler();
         self::assertCount(1, $crawler->filter('.errand-notes li'));
         self::assertSame($receipt, $crawler->filter('.errand-notes a')->link()->getUri());
         self::assertSelectorTextContains('.errand-notes', 'чака пазача');
         self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+        $this->client->request('GET', self::PAGE);
+        self::assertSelectorNotExists('.errand-mine, .errand-notes, main a[href^="/zaraka/belezhka/"]');
         self::assertSelectorTextNotContains('main', 'Бележка, която искам да намеря пак.');
 
         // a note brought by a program is remembered once its person opens the address the program gave them
         $this->api(['errand' => 'today', 'answer' => 'Донесена от програма бележка.']);
         $this->client->request('GET', (string) parse_url($this->json()['receipt'], \PHP_URL_PATH));
         self::assertCount(1, $this->client->getResponse()->headers->getCookies());
-        self::assertCount(2, $this->client->request('GET', self::PAGE)->filter('.errand-notes li'));
+        self::assertCount(2, $this->client->request('GET', '/zaraka/belezhki')->filter('.errand-notes li'));
 
         // a cookie that is not ours, or a wrong key, shows nothing
         $this->client->getCookieJar()->clear();
         $this->client->getCookieJar()->set(new \Symfony\Component\BrowserKit\Cookie(ErrandPocket::COOKIE, $answer->getId().'.'.str_repeat('0', 40).'-x.y-'.str_repeat('9', 30), null, '/zaraka', 'localhost'));
-        $this->client->request('GET', self::PAGE);
+        $this->client->request('GET', '/zaraka/belezhki');
         self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('.errand-notes');
     }
@@ -563,10 +573,10 @@ final class ErrandTest extends WebDatabaseTestCase
         $this->client->loginUser($user);
 
         // the journal links to the notes, which have a page of their own
-        self::assertSame('/zaraka/belezhki', $this->client->request('GET', '/dnevnik')->filter('.account-tabs a')->eq(1)->attr('href'));
+        self::assertSame('/zaraka/belezhki', $this->client->request('GET', '/dnevnik')->filter('.account-tabs a')->eq(2)->attr('href'));
         $crawler = $this->client->request('GET', '/zaraka/belezhki');
-        self::assertSelectorTextSame('h1', 'Моите бележки');
-        self::assertSame('Бележки', $crawler->filter('.account-tabs a[aria-current="page"]')->text());
+        self::assertSelectorTextSame('h1', 'Изпълнени заръки');
+        self::assertSame('Изпълнени заръки', $crawler->filter('.account-tabs a[aria-current="page"]')->text());
         self::assertSame('Дневник', $crawler->filter('#site-nav a[aria-current="page"]')->text(), 'A personal page belongs to the journal in the main menu.');
         self::assertSelectorTextContains('.empty-note', 'Още нямаш бележки.');
         self::assertSame('noindex', $this->client->getResponse()->headers->get('X-Robots-Tag'));
@@ -575,8 +585,8 @@ final class ErrandTest extends WebDatabaseTestCase
         $this->submit(['errand[answer]' => 'Бележка, оставена с профил.']);
         self::assertSame([], $this->client->getResponse()->headers->getCookies(), 'The profile keeps it, no cookie is needed.');
         $receipt = $this->client->followRedirect()->getUri();
-        self::assertSelectorTextContains('.errand-mine', 'Бележката е записана към профила ти.');
-        self::assertSame('/zaraka/belezhki', $this->client->getCrawler()->filter('.errand-mine .field-help a')->attr('href'));
+        self::assertSelectorTextContains('.errand-receipt footer', 'Бележката е записана към профила ти.');
+        self::assertSame('/zaraka/belezhki', $this->client->getCrawler()->filter('.errand-receipt footer a')->attr('href'));
         self::assertSame($user->getId(), $this->answers()[0]->getUser()->getId());
 
         // a note brought by a program becomes theirs when they open its address
@@ -584,11 +594,12 @@ final class ErrandTest extends WebDatabaseTestCase
         $this->client->request('GET', (string) parse_url($this->json()['receipt'], \PHP_URL_PATH));
         self::assertSame($user->getId(), $this->answers()[1]->getUser()->getId());
 
-        foreach (['/zaraka/belezhki', self::PAGE] as $url) {
-            $crawler = $this->client->request('GET', $url);
-            self::assertCount(2, $crawler->filter('.errand-notes li'), $url);
-            self::assertSame($receipt, $crawler->filter('.errand-notes a')->last()->link()->getUri(), $url);
-        }
+        $crawler = $this->client->request('GET', '/zaraka/belezhki');
+        self::assertCount(2, $crawler->filter('.errand-notes li'));
+        self::assertSame($receipt, $crawler->filter('.errand-notes a')->last()->link()->getUri());
+        self::assertSelectorTextContains('.errand-excerpt', 'Донесена от програма бележка.');
+        self::assertSelectorTextContains('.errand-notes', 'Бележка, оставена с профил.');
+        self::assertSelectorNotExists('.errand-notes .errand-asked');
 
         // their own notes never come back to them, even from another address
         $this->approveAll();
@@ -608,19 +619,20 @@ final class ErrandTest extends WebDatabaseTestCase
         $this->deliver('Бележка, оставена преди влизане в профила.', '198.51.100.90', approve: false);
         $late = $this->createUser('late@example.com', ['ROLE_USER']);
         $this->client->loginUser($late);
-        self::assertCount(1, $this->client->request('GET', '/zaraka/belezhki')->filter('.errand-notes li'));
+        $this->client->request('GET', self::PAGE);
+        self::assertSelectorNotExists('.errand-mine, .errand-notes');
         self::assertSame($late->getId(), $this->answers()[3]->getUser()->getId());
+        self::assertCount(1, $this->client->request('GET', '/zaraka/belezhki')->filter('.errand-notes li'));
 
-        // many notes: a few under the errand, the rest on pages of twenty
+        // many notes: only in the journal, on pages of twenty
         for ($i = 1; $i <= 24; ++$i) {
             $note = new ErrandAnswer($this->today(), 'Бележка номер '.$i.' от многото.', null, ErrandAnswer::VIA_FORM, null, new \DateTimeImmutable());
             $note->setUser($this->em->getReference(User::class, $late->getId()));
             $this->em->persist($note);
         }
         $this->em->flush();
-        $crawler = $this->client->request('GET', self::PAGE);
-        self::assertCount(3, $crawler->filter('.errand-notes li'));
-        self::assertSame('/zaraka/belezhki', $crawler->filter('.errand-mine .form-links a')->attr('href'));
+        $this->client->request('GET', self::PAGE);
+        self::assertSelectorNotExists('.errand-mine, .errand-notes, main a[href^="/zaraka/belezhka/"]');
         $crawler = $this->client->request('GET', '/zaraka/belezhki');
         self::assertCount(20, $crawler->filter('.errand-notes li'));
         self::assertSelectorTextContains('.journal-pages', 'Страница 1 от 2');

@@ -1,11 +1,11 @@
 {% extends 'base.html.twig' %}
 {% import '_form.html.twig' as f %}
-{% block title %}Моите въпроси{% endblock %}
+{% block title %}Таро въпроси{% endblock %}
 {% block robots %}<meta name="robots" content="noindex"><meta name="turbo-cache-control" content="no-cache">{% endblock %}
 {% block body %}
     <section class="mx-auto max-w-3xl px-4 py-10">
         {{ include('account/_header.html.twig', {
-            current: 'questions', title: 'Моите въпроси',
+            current: 'questions', title: 'Таро въпроси',
             lead: 'Само ти виждаш разговорите си с врачката и личните си бележки.'
         }) }}
         {{ f.flashes() }}
@@ -32,20 +32,23 @@
                       action="{{ path('app_journal_questions_change', {day: day, action: 'save'}) }}">
                     <input type="hidden" name="_token" value="{{ csrf_token(token ~ 'save') }}">
                     <input type="hidden" name="stranitsa" value="{{ page }}">
-                    <fieldset>
-                        <legend class="mb-3 text-lg font-bold">Позна ли врачката?</legend>
-                        <div class="reading-ratings">
-                            {% for value, label in ratings %}
-                                <label><input type="radio" name="rating" value="{{ value }}" {% if value == 'meta' %}aria-describedby="meta-{{ day }}"{% endif %} {{ entry.rating == value ? 'checked' }}> {{ label }}</label>
-                            {% endfor %}
-                        </div>
-                        <p id="meta-{{ day }}" class="reading-meta mt-3 text-sm"><strong>🌀 Мета шок.</strong> Нищо не позна. Всичко се случи. Изпаднах в мета шок и преосмислих нишките, от които е изтъкана реалността.</p>
-                        <label class="mt-3 inline-block text-sm"><input type="radio" name="rating" value="" {{ not entry.rating ? 'checked' }}> Без оценка</label>
-                    </fieldset>
+                    {% if not entry.rating %}
+                        <fieldset>
+                            <legend class="text-lg font-bold">Позна ли врачката?</legend>
+                            <p class="field-help mb-3">След като запазиш оценката, няма да можеш да я промениш.</p>
+                            <div class="reading-ratings">
+                                {% for value, label in ratings %}
+                                    <label><input type="radio" name="rating" value="{{ value }}" {% if value == 'meta' %}aria-describedby="meta-{{ day }}"{% endif %}> {{ label }}</label>
+                                {% endfor %}
+                            </div>
+                            <p id="meta-{{ day }}" class="reading-meta mt-3 text-sm"><strong>🌀 Мета шок.</strong> Нищо не позна. Всичко се случи. Изпаднах в мета шок и преосмислих нишките, от които е изтъкана реалността.</p>
+                            <label class="mt-3 inline-block text-sm"><input type="radio" name="rating" value="" checked> Без оценка засега</label>
+                        </fieldset>
+                    {% endif %}
                     <label class="block font-bold" for="note-{{ day }}">Лична бележка</label>
                     <textarea id="note-{{ day }}" class="w-full rounded border p-3" name="note" rows="3" maxlength="2000"
                               placeholder="Какво се случи после?">{{ entry.personal_note }}</textarea>
-                    <button class="btn">Запази промените</button>
+                    <button class="btn">{{ entry.rating ? 'Запази бележката' : 'Запази промените' }}</button>
                 </form>
                 <details class="mt-5">
                     <summary class="cursor-pointer">Изтрий въпроса</summary>

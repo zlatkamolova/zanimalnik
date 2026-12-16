@@ -101,7 +101,8 @@ final class CertificateTest extends WebDatabaseTestCase
         self::assertSelectorTextContains('.cert-name', 'Пазителя на третия етаж');
         self::assertSelectorTextContains('.cert-action', 'Гледа през прозореца една минута.');
         self::assertSame(['Свали PDF', 'Свали картинка'], $crawler->filter('.cert-actions a')->each(static fn (Crawler $a) => $a->text()));
-        self::assertSelectorTextContains('.cert-objections', 'Бюрото приема възражения на: buro@zanimalnik.com');
+        self::assertSelectorNotExists('.cert-objections');
+        self::assertSelectorTextNotContains('main', 'buro@zanimalnik.com');
         self::assertSame('noindex', $crawler->filter('meta[name="robots"]')->attr('content'));
         self::assertCount(0, $crawler->filter('link[rel="canonical"]'));
         self::assertResponseHeaderSame('Referrer-Policy', 'no-referrer');
@@ -137,10 +138,18 @@ final class CertificateTest extends WebDatabaseTestCase
         $this->client->loginUser($user);
 
         // the same head and the same five sections on every personal page; "Дневник" stays lit in the main menu
-        foreach (['/dnevnik' => 'Дневник', '/zaraka/belezhki' => 'Бележки', '/dnevnik/udostoverenia' => 'Удостоверения', '/dnevnik/vaprosi' => 'Моите въпроси', '/profil' => 'Профил'] as $url => $section) {
+        $sections = [
+            '/dnevnik' => 'Изиграни куестове',
+            '/dnevnik/vaprosi' => 'Таро въпроси',
+            '/zaraka/belezhki' => 'Изпълнени заръки',
+            '/dnevnik/udostoverenia' => 'Удостоверения',
+            '/profil' => 'Профил',
+        ];
+        foreach ($sections as $url => $section) {
             $crawler = $this->client->request('GET', $url);
             self::assertResponseIsSuccessful($url);
-            self::assertSame(['Дневник', 'Бележки', 'Удостоверения', 'Моите въпроси', 'Профил'], $crawler->filter('.account-tabs a')->each(static fn ($a) => $a->text()), $url);
+            self::assertSame(array_values($sections), $crawler->filter('.account-tabs a')->each(static fn ($a) => $a->text()), $url);
+            self::assertSame(array_keys($sections), $crawler->filter('.account-tabs a')->each(static fn ($a) => $a->attr('href')), $url);
             self::assertSame($section, $crawler->filter('.account-tabs a[aria-current="page"]')->text(), $url);
             self::assertSame('Дневник', $crawler->filter('#site-nav a[aria-current="page"]')->text(), $url);
             self::assertSelectorTextContains('.account-head .eyebrow', 'mila@example.com', $url);
@@ -151,24 +160,30 @@ final class CertificateTest extends WebDatabaseTestCase
         // issued while logged in: kept with the account
         $this->submit(['certificate[name]' => 'Мила', 'certificate[action]' => 'Гледа през прозореца една минута.']);
         self::assertResponseStatusCodeSame(303);
-        $private = (string) $this->client->getResponse()->headers->get('Location');
+        $public = $this->client->followRedirect()->filter('.cert-note a')->attr('href');
         $crawler = $this->client->request('GET', '/dnevnik/udostoverenia');
         self::assertSelectorTextSame('h1', 'Моите удостоверения');
         self::assertSelectorTextContains('.page-lead', '1 удостоверение');
-        self::assertCount(1, $crawler->filter('.account-list li'));
-        self::assertSame($private, $crawler->filter('.account-list a')->attr('href'));
-        self::assertSelectorTextContains('.account-list', 'Гледа през прозореца една минута.');
-        self::assertSelectorTextContains('.account-list', 'в публичния регистър');
+        self::assertCount(1, $crawler->filter('.cert-register .cert-entry'));
+        self::assertSame($public, $crawler->filter('.cert-entry-number')->attr('href'));
+        self::assertSelectorTextSame('.cert-entry-name', 'Мила');
+        self::assertSelectorTextSame('.cert-entry-action', 'Гледа през прозореца една минута.');
+        self::assertSelectorTextContains('.cert-entry-date', 'г. · в публичния регистър');
+
+        $this->client->click($crawler->filter('.cert-entry-number')->link());
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextSame('.cert-name', 'Мила');
+        self::assertSelectorNotExists('.flash, .cert-note, .cert-objections');
 
         // issued without an account: becomes theirs when they open the owner's page logged in, but nobody else's after that
         $loose = static::getContainer()->get(\App\Certificate\CertificateIssuer::class)->issue('Иво', 'Изпи чаша вода бавно.');
         self::assertNull($loose->getUser());
         $this->client->request('GET', '/udostoverenie/'.$loose->getId().'/'.$loose->getSecret());
-        self::assertCount(2, $this->client->request('GET', '/dnevnik/udostoverenia')->filter('.account-list li'));
+        self::assertCount(2, $this->client->request('GET', '/dnevnik/udostoverenia')->filter('.cert-register .cert-entry'));
         $this->client->loginUser($this->createUser('other@example.com', ['ROLE_USER']));
         $this->client->request('GET', '/udostoverenie/'.$loose->getId().'/'.$loose->getSecret());
         self::assertResponseIsSuccessful();
-        self::assertCount(0, $this->client->request('GET', '/dnevnik/udostoverenia')->filter('.account-list li'));
+        self::assertCount(0, $this->client->request('GET', '/dnevnik/udostoverenia')->filter('.cert-register .cert-entry'));
 
         // deleting the account leaves the certificates in the register, no longer anybody's
         $this->em->clear();
@@ -176,6 +191,45 @@ final class CertificateTest extends WebDatabaseTestCase
         $this->em->flush();
         $this->em->clear();
         self::assertNull($this->em->getRepository(\App\Entity\Certificate::class)->find($loose->getId())->getUser());
+    }
+
+    public function testJournalUsesPrivateLinksOnlyForHiddenCertificates(): void
+    {
+        $owner = $this->createUser('cards@example.com', ['ROLE_USER']);
+        $visible = $this->certificate();
+        $hidden = $this->certificate('Иво', hidden: true);
+        $visible->setUser($owner);
+        $hidden->setUser($owner);
+        $this->em->flush();
+        $this->client->loginUser($owner);
+
+        $journal = $this->client->request('GET', '/dnevnik/udostoverenia');
+        self::assertSelectorCount(2, '.cert-register .cert-entry');
+        self::assertSelectorTextSame('.cert-entry:first-child .cert-entry-date', '2 декември 2026 г. · свалено от публичния регистър');
+        self::assertSame('/u/'.$visible->getId(), $journal->filter('.cert-entry-number')->last()->attr('href'));
+        self::assertStringNotContainsString($visible->getSecret(), $journal->html());
+        self::assertSame($this->privateUrl($hidden), $journal->filter('.cert-entry-number')->first()->attr('href'));
+        $this->client->click($journal->filter('.cert-entry-number')->first()->link());
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextSame('.cert-name', 'Иво');
+        self::assertSelectorNotExists('.flash, .cert-note a, .cert-objections');
+        self::assertSelectorCount(2, '.cert-actions a[download]');
+
+        $register = $this->client->request('GET', '/udostoverenia/registar');
+        self::assertSelectorCount(1, '.cert-register .cert-entry');
+        self::assertSelectorTextSame('.cert-entry-date', '2 декември 2026 г.');
+        self::assertSame('/u/'.$visible->getId(), $register->filter('.cert-entry-number')->attr('href'));
+        self::assertStringNotContainsString($visible->getSecret(), $register->html());
+        self::assertStringNotContainsString($hidden->getSecret(), $register->html());
+    }
+
+    public function testBureauContactOnIssueFormAndRegister(): void
+    {
+        foreach ([self::FORM, '/udostoverenia/registar'] as $url) {
+            $this->client->request('GET', $url);
+            self::assertSelectorCount(1, '.cert-objections');
+            self::assertSelectorTextSame('.cert-objections a[href="mailto:buro@zanimalnik.com"]', 'buro@zanimalnik.com');
+        }
     }
 
     public function testWrongTextsAreShownNextToTheirFields(): void
@@ -309,7 +363,8 @@ final class CertificateTest extends WebDatabaseTestCase
             self::assertSelectorTextContains('.cert-action', 'Гледа през прозореца.');
             self::assertSelectorTextContains('.cert-legal', self::LEGAL);
             self::assertSelectorTextContains('.cert-actions', 'Издай си и ти');
-            self::assertSelectorTextContains('.cert-objections', 'buro@zanimalnik.com');
+            self::assertSelectorNotExists('.cert-objections');
+            self::assertSelectorTextNotContains('main', 'buro@zanimalnik.com');
             self::assertCount(0, $crawler->filter('meta[name="robots"]'));
             self::assertSame('http://localhost/u/'.$certificate->getId(), $crawler->filter('link[rel="canonical"]')->attr('href'));
             // shared links show the wide card, not the A4 sheet
