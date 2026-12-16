@@ -151,29 +151,6 @@
     .joke-text { font-family: var(--font-serif); font-size: clamp(1.3rem, 3.2vw, 1.6rem); line-height: 1.5; color: var(--ink); }
     @media (prefers-reduced-motion: reduce), (max-width: 480px) { .joke-note { rotate: none; } }
 
-    /* ---------------- errand ("Заръка"): the task, the note received, the author's own note ---------------- */
-    .errand-task, .errand-gift { rotate: .5deg; }
-    .errand-task .eyebrow, .errand-gift .eyebrow { margin-bottom: .75rem; }
-    .errand-asked { color: var(--ink-soft); font-style: italic; }
-    .errand-receipt, .errand-excerpt { overflow-wrap: anywhere; }
-    .errand-receipt header .errand-asked { margin: 1rem auto 0; max-width: 32rem; line-height: 1.65; }
-    .errand-gift .errand-asked + blockquote { margin-top: 1rem; }
-    .errand-gift figcaption { margin-top: 1.25rem; color: var(--ink-soft); font-size: .95rem; }
-    .errand-how { margin-top: 3rem; }
-    .errand-how ol { margin: 1.25rem 0 1rem; padding-left: 1.4rem; display: grid; gap: .6rem; list-style: decimal; }
-    .errand-how p { color: var(--ink-soft); }
-    .errand-mine {
-        margin-top: 2rem; padding: 1.5rem clamp(1rem, 4vw, 2rem);
-        border-block: 1px solid var(--rule); text-align: center;
-        background: color-mix(in srgb, var(--paper) 50%, transparent);
-    }
-    .errand-mine .section-title { margin: 0; font-size: 1.65rem; }
-    .errand-mine .errand-asked { margin-top: .75rem; }
-    .errand-mine blockquote { margin: 1rem auto; max-width: 34rem; }
-    .errand-mine .errand-state { font-size: .9rem; color: var(--ink-soft); }
-    .errand-receipt footer { margin: 1.25rem auto 0; text-align: center; }
-    .errand-receipt footer a { display: inline-block; padding: .6rem; font-weight: 700; }
-    .errand-state { font-weight: 700; }
     /* ---------------- personal pages: one head, the same sections everywhere (templates/account/_header.html.twig) ---------------- */
     .account-head { margin-bottom: 2rem; }
     .account-tabs { margin-top: 1.5rem; border-bottom: 1px solid var(--rule); }
@@ -197,18 +174,12 @@
     }
     .account-forms { max-width: 28rem; margin-inline: auto; }
 
-    .errand-notes { margin-top: 1rem; padding: 0; list-style: none; display: grid; gap: .9rem; text-align: left; }
-    .errand-notes li { display: grid; gap: .15rem; padding-bottom: .9rem; border-bottom: 1px dashed var(--rule); }
-    .errand-notes li:last-child { border-bottom: 0; padding-bottom: 0; }
-    .errand-notes .errand-asked, .errand-notes .errand-state { font-size: .92rem; }
     .errand-programs {
         margin-top: 3rem; padding: 1rem 1.25rem; border: 1px dashed var(--rule); border-radius: .7rem;
         font-family: var(--font-mono); font-size: .88rem; line-height: 1.6; color: var(--ink-soft);
     }
     .errand-programs h2 { font-family: inherit; font-size: inherit; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
     .errand-programs p { margin-top: .5rem; }
-
-    @media (prefers-reduced-motion: reduce), (max-width: 480px) { .errand-task, .errand-gift { rotate: none; } }
 
     /* ---------------- quest cards: small scrolls ---------------- */
     .card-grid {
