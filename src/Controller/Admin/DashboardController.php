@@ -58,6 +58,7 @@ final class DashboardController extends AbstractDashboardController
     public function configureMenuItems(): iterable
     {
         yield MenuItem::linkToDashboard('Табло', 'fa fa-house');
+        yield MenuItem::linkToRoute('Статистика', 'fa fa-chart-column', 'admin_statistics_index');
 
         yield MenuItem::section('Съдържание');
         yield MenuItem::linkTo(QuestCrudController::class, 'Куестове', 'fa fa-scroll');
