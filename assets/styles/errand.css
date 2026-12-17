@@ -63,10 +63,10 @@
     }
     .errand-task em { display: block; font-size: clamp(1.375rem, 3vw, 1.625rem); line-height: 1.28; color: var(--ink-soft); font-weight: 600; margin-top: .25rem; }
     .post-write .field > label { text-transform: none; font-size: .94rem; letter-spacing: normal; color: var(--ink); }
-    .post-write .field-input { border-radius: 5px; background: transparent; }
+    .post-write .field-input { background: transparent; }
     .post-write textarea.field-input {
-        border: 0; border-radius: 0; padding: 0; min-height: 6rem; line-height: 2rem; font-size: 1.06rem;
-        background: repeating-linear-gradient(transparent 0 calc(2rem - 1px), color-mix(in srgb, var(--control) 38%, transparent) calc(2rem - 1px) 2rem) local;
+        min-height: 6rem; line-height: 2rem; font-size: 1.06rem;
+        background: repeating-linear-gradient(transparent 0 calc(2rem - 1px), color-mix(in srgb, var(--control) 38%, transparent) calc(2rem - 1px) 2rem) local content-box;
     }
     .post-write .field-input::placeholder { color: var(--ink-soft); }
     .post-write .field-help { font-size: .8rem; }
