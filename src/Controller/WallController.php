@@ -7,6 +7,7 @@ use App\Entity\WallComment;
 use App\Repository\WallCommentRepository;
 use App\Repository\WallRepository;
 use App\Wall\FormStamp;
+use App\Wall\PostText;
 use App\Wall\WallCommentException;
 use App\Wall\WallCommentService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -15,6 +16,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -37,6 +39,7 @@ final class WallController extends AbstractController
         private readonly WallRepository $walls,
         private readonly WallCommentRepository $comments,
         private readonly FormStamp $stamp,
+        private readonly PostText $text,
         private readonly ClockInterface $clock,
         #[Autowire('%app.default_wall%')] private readonly string $defaultWall,
     ) {
@@ -48,11 +51,24 @@ final class WallController extends AbstractController
     {
         $posts = $this->walls->findNewestFirst();
 
+        $excerpts = [];
+        foreach ($posts as $post) {
+            $excerpts[$post->getId()] = $this->text->excerpt($post);
+        }
+
+        $latest = [];
+        $pages = [];
+        foreach ($this->comments->findLatestVisibleAnywhere(4) as $comment) {
+            $wall = $comment->getWall();
+            $pages[$wall->getId()] ??= $this->comments->threadPages($wall);
+            $latest[] = ['comment' => $comment, 'url' => $this->commentUrl($comment, $pages[$wall->getId()])];
+        }
+
         return $this->render('wall/index.html.twig', [
             'posts' => $posts,
-            'recent_posts' => \array_slice($posts, 0, self::RECENT_POSTS),
+            'excerpts' => $excerpts,
             'comment_counts' => $this->comments->countVisibleByWall(),
-            'latest' => $this->comments->findLatestVisibleAnywhere(5),
+            'latest' => $latest,
         ]);
     }
 
@@ -98,9 +114,15 @@ final class WallController extends AbstractController
 
         $replyTo = $request->query->getInt('replytocom');
 
+        $apiEnabled = $this->walls->offersApi($wall);
+        $latest = $this->comments->findLatestVisible($wall, 1)[0] ?? null;
+        $others = array_filter($this->walls->findNewestFirst(self::RECENT_POSTS + 1), static fn (Wall $post) => $post !== $wall);
+
         return $this->render('wall/show.html.twig', [
             'wall' => $wall,
-            'recent_posts' => $this->walls->findNewestFirst(self::RECENT_POSTS),
+            'recent_posts' => \array_slice($others, 0, self::RECENT_POSTS),
+            'body' => $this->text->body($wall, $apiEnabled && $wall->isOpen()),
+            'api_enabled' => $apiEnabled,
             // /api/bot-speak writes to the first post unless told otherwise, so every other post names itself
             'api_post_id' => $wall->getSlug() === $this->defaultWall ? null : $wall->getId(),
             'threads' => $threads,
@@ -109,7 +131,7 @@ final class WallController extends AbstractController
             'page' => $page,
             'page_count' => $pageCount,
             'reply_to' => $replyTo > 0 ? $this->comments->findVisible($wall, $replyTo) : null,
-            'latest' => $this->comments->findLatestVisible($wall, 5),
+            'latest_url' => $latest ? $this->commentUrl($latest, $pages) : null,
             'stamp' => $this->stamp->create($this->clock->now()->getTimestamp()),
         ]);
     }
@@ -174,7 +196,7 @@ final class WallController extends AbstractController
         return $this->redirect($this->generateUrl('app_wall', $wall->getRouteParams()).'#comments', Response::HTTP_SEE_OTHER);
     }
 
-    /** "Затвори коментарите" / "Отвори коментарите". */
+    /** Explicit state so that submitting an old tab twice never reopens a topic. */
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/blog/{slug}/zatvaryane', name: 'app_wall_toggle', requirements: ['slug' => '[a-z0-9-]+'], methods: ['POST'])]
     public function toggle(string $slug, Request $request, EntityManagerInterface $em): Response
@@ -182,10 +204,14 @@ final class WallController extends AbstractController
         $wall = $this->walls->findOneBySlug($slug) ?? throw $this->createNotFoundException();
         $this->checkToken($request);
 
-        $wall->setIsOpen(!$wall->isOpen());
+        $open = $request->request->getString('open');
+        if (!\in_array($open, ['0', '1'], true)) {
+            throw new BadRequestHttpException(self::INVALID_REQUEST);
+        }
+        $wall->setIsOpen('1' === $open);
         $em->flush();
 
-        return $this->redirect($this->generateUrl('app_wall', $wall->getRouteParams()).'#respond', Response::HTTP_SEE_OTHER);
+        return $this->redirect($this->generateUrl('app_wall', $wall->getRouteParams()).'#topic-controls', Response::HTTP_SEE_OTHER);
     }
 
     /** The address has to carry the wall's own publishing date; any other date does not exist. */
@@ -206,12 +232,16 @@ final class WallController extends AbstractController
         }
     }
 
-    /** The page of comments on which the comment is shown, with its anchor. */
-    private function commentUrl(WallComment $comment): string
+    /**
+     * The page of comments on which the comment is shown, with its anchor.
+     *
+     * @param list<list<array{comment: int, replies: list<int>}>>|null $pages
+     */
+    private function commentUrl(WallComment $comment, ?array $pages = null): string
     {
         $wall = $comment->getWall();
         $root = ($comment->getParent() ?? $comment)->getId();
-        $pages = $this->comments->threadPages($wall);
+        $pages ??= $this->comments->threadPages($wall);
 
         $params = $wall->getRouteParams();
         foreach ($pages as $i => $threads) {

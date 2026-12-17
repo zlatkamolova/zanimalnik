@@ -75,6 +75,10 @@ final class BotSpeakController
             return $this->json(['error' => WallCommentService::INVALID, 'fields' => [isset($data['post_id']) ? 'post_id' : 'wall' => self::NO_SUCH_POST]], 422);
         }
 
+        if (!$this->walls->offersApi($wall)) {
+            return $this->json(['error' => 'API е изключено за тази публикация.'], 403);
+        }
+
         try {
             $comment = $service->post($wall, $data, WallComment::VIA_API, $request->getClientIp(), $request->headers->get('User-Agent'));
         } catch (WallCommentException $e) {
@@ -97,7 +101,7 @@ final class BotSpeakController
         }
 
         $wall = $this->wall($request->query->get('post_id'), $request->query->get('wall'));
-        if (!$wall) {
+        if (!$wall || !$this->walls->offersApi($wall)) {
             return $this->json(['error' => self::NO_SUCH_POST], 404);
         }
 

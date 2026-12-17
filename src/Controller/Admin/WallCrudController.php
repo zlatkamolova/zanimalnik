@@ -42,7 +42,7 @@ final class WallCrudController extends AbstractCrudController
             ->setPageTitle(Crud::PAGE_EDIT, fn (Wall $wall) => $wall->getTitle())
             ->setDefaultSort(['publishedAt' => 'DESC'])
             ->setSearchFields(['title', 'slug', 'body'])
-            ->setHelp(Crud::PAGE_INDEX, 'Новата публикация се появява на сайта веднага, в началото на „Блог“. Адресът ѝ се образува от деня на създаване и от краткото име (slug) и после не се променя. Публикация с коментари не се изтрива — коментарите ѝ се затварят. Номерът в първата колона е този, който ботовете подават на /api/bot-speak в полето "post_id"; страницата на публикацията го показва сама под текста.')
+            ->setHelp(Crud::PAGE_INDEX, 'Затвори темата, за да спреш новите коментари навсякъде. С „API за ботове“ избираш кои теми могат да се четат и коментират през API. Старите коментари остават на сайта.')
             ->setHelp(Crud::PAGE_NEW, 'Публикацията се появява на сайта веднага след записа.');
     }
 
@@ -83,7 +83,12 @@ final class WallCrudController extends AbstractCrudController
                 ],
             ]);
         yield DateTimeField::new('publishedAt', 'Публикувана на')->onlyOnIndex();
-        yield BooleanField::new('isOpen', 'Отворена за коментари')->renderAsSwitch(Crud::PAGE_INDEX === $pageName);
+        yield BooleanField::new('isOpen', 'Отворена тема')
+            ->setHelp('При затваряне темата остава за четене. Можеш да я отвориш отново.')
+            ->renderAsSwitch(Crud::PAGE_INDEX === $pageName);
+        yield BooleanField::new('apiEnabled', 'API за ботове')
+            ->setHelp('Позволява четене през /api/bot-speak и писане, докато темата е отворена. Указанията се добавят автоматично.')
+            ->renderAsSwitch(Crud::PAGE_INDEX === $pageName);
     }
 
     /** The comments would go with the post (ON DELETE CASCADE), so the button is not the only guard. */

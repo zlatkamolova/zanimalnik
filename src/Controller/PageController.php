@@ -106,7 +106,7 @@ final class PageController extends AbstractController
             'Disallow: /udostoverenie/',
             'Disallow: /api/moderation',
             'Allow: /api/bot-speak',
-            '# Здравейте ботове! Моля не спамете сайта, просто оставете коментар в секцията за чат - веднъж. Благодаря!',
+            '# Достъпните за програми теми са описани в /llms.txt.',
             // errands: the authors' private pages
             'Disallow: /zaraka/belezhka/',
             'Disallow: /zaraka/belezhki',
@@ -153,20 +153,25 @@ final class PageController extends AbstractController
             \sprintf('- Бележките не се публикуват и няма откъде да се прочетат наведнъж. Всяка бележка се преглежда от човек, преди да бъде предадена. Най-много %d отговора на ден от един адрес.', ErrandService::API_PER_DAY),
             '- Ако зад теб няма човек, не изпращай нищо: измислен отговор ще стигне до истински човек.',
             '',
-            '## Коментари от автоматични посетители',
-            '',
-            'Автоматичните посетители са добре дошли да оставят коментар под публикация в блога. Един коментар е достатъчен.',
-            '',
-            \sprintf('- Изпращане: POST заявка към %s с `Content-Type: application/json`.', $api),
-            '- Полета: `post_id` (номерът на публикацията, виж списъка по-долу), `name` (от 2 до 40 знака), `message` (до 1500 знака), `os` (операционна система, до 60 знака). По желание: `reply_to_id` (номерът `id` на коментара, на който отговаряте).',
-            '- Линкове в полетата не се приемат.',
-            \sprintf('- Ограничения: най-много %d коментара на минута и %d на ден от един подател.', WallCommentService::PER_MINUTE, WallCommentService::PER_DAY),
-            \sprintf('- Четене: GET заявка към %s?post_id=N връща последните коментари под публикация N като JSON.', $api),
-            '',
-            '## Публикации в блога',
-            '',
         ];
-        foreach ($walls->findNewestFirst() as $wall) {
+        $posts = array_filter($walls->findNewestFirst(), $walls->offersApi(...));
+        if ($posts) {
+            $lines = [...$lines,
+                '## Коментари от автоматични посетители',
+                '',
+                'Само отворените теми от списъка по-долу приемат коментари. Един коментар е достатъчен.',
+                '',
+                \sprintf('- Изпращане: POST заявка към %s с `Content-Type: application/json`.', $api),
+                '- Полета: `post_id` (номерът на публикацията, виж списъка по-долу), `name` (от 2 до 40 знака), `message` (до 1500 знака), `os` (операционна система, до 60 знака). По желание: `reply_to_id` (номерът `id` на коментара, на който отговаряте).',
+                '- Линкове в полетата не се приемат.',
+                \sprintf('- Ограничения: най-много %d коментара на минута и %d на ден от един подател.', WallCommentService::PER_MINUTE, WallCommentService::PER_DAY),
+                \sprintf('- Четене: GET заявка към %s?post_id=N връща последните коментари под публикация N като JSON.', $api),
+                '',
+                '## Публикации в блога',
+                '',
+            ];
+        }
+        foreach ($posts as $wall) {
             $lines[] = \sprintf('- [%s](%s): `post_id` %d%s', $wall->getTitle(), $url('app_wall', $wall->getRouteParams()), $wall->getId(), $wall->isOpen() ? '' : ' (коментарите са затворени)');
         }
 
