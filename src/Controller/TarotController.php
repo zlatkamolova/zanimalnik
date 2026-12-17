@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Kernel;
+use App\Tarot\Challenge;
 use App\Tarot\DailyCard;
 use App\Tarot\GuestPass;
 use App\Tarot\Readings;
@@ -66,7 +67,7 @@ final class TarotController extends AbstractController
     }
 
     #[Route('/karta-na-denya/vapros', name: 'app_tarot_question', methods: ['GET'])]
-    public function question(Request $request, Readings $readings): Response
+    public function question(Request $request, Readings $readings, Challenge $challenge): Response
     {
         $day = DailyCard::today();
         $id = $this->getUser()?->getId();
@@ -78,7 +79,13 @@ final class TarotController extends AbstractController
         }
         $reading = null !== $owner ? $readings->find($owner, $day) : false;
 
+        $games = !$guest && $readings->gamesReady();
+        $game = $games && $reading ? ($challenge->forDays($id, [$day])[$day] ?? null) : null;
+
         return $this->render('tarot/question.html.twig', [
+            'games' => $games,
+            'game' => $game,
+            'pending' => $games && !$reading ? $challenge->pending($id, $day) : null,
             'day' => $day,
             'guest' => $guest,
             'loginRequired' => $guest && !$this->guestEnabled,
@@ -121,7 +128,16 @@ final class TarotController extends AbstractController
         if (null !== $question && (!preg_match('/\S/u', $question) || mb_strlen($question) > 200)) {
             return new Response('Напиши въпрос от 1 до 200 знака.', 422);
         }
-        $readings->submit($owner, $day, $question);
+        $guess = trim($request->request->getString('guess'));
+        if ('' !== $guess) {
+            if ($guest || !$readings->gamesReady()) {
+                throw $this->createAccessDeniedException();
+            }
+            if (null === $question || !preg_match('/\S/u', $guess) || mb_strlen($guess) > 200) {
+                return new Response('Предчувствието може да е до 200 знака и се записва само при теглене.', 422);
+            }
+        }
+        $readings->submit($owner, $day, $question, '' === $guess ? null : $guess);
 
         return $this->redirectToRoute('app_tarot_question', [], 303);
     }

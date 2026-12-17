@@ -1,0 +1,212 @@
+<?php
+
+namespace App\Tests\Functional;
+
+use App\Entity\User;
+use App\Tarot\Challenge;
+use App\Tarot\DailyCard;
+use App\Tarot\Oracle;
+use App\Tarot\Readings;
+use App\Tests\Support\WebDatabaseTestCase;
+use Doctrine\DBAL\Connection;
+
+final class ChallengeTest extends WebDatabaseTestCase
+{
+    private const ASK = '/karta-na-denya/vapros';
+    private const HISTORY = '/dnevnik/vaprosi';
+
+    private Connection $db;
+    private User $player;
+    private TestOracle $oracle;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->client->disableReboot();
+        $this->db = $this->em->getConnection();
+        $this->db->executeStatement('DELETE FROM tarot_usage');
+        $this->oracle = new TestOracle('', 'test');
+        static::getContainer()->set(Oracle::class, $this->oracle);
+        $this->player = $this->createUser('player@example.org', []);
+    }
+
+    public function testFullRoundIsBlindPrivateAndOnlyCountedOnce(): void
+    {
+        $this->client->loginUser($this->player);
+        $page = $this->client->request('GET', self::ASK);
+        self::assertSelectorExists('.duel-invite:not([open]) textarea[name="guess"][maxlength="200"]');
+        $form = $page->selectButton('Изтегли карта')->form(['question' => 'Как ще мине срещата?', 'guess' => 'Ще закъснее.']);
+        $this->client->submit($form);
+        $page = $this->client->followRedirect();
+        self::assertResponseIsSuccessful();
+        self::assertCount(1, $this->oracle->calls);
+        self::assertStringNotContainsString('Ще закъснее.', implode(' ', $this->oracle->calls[0]));
+        self::assertSelectorCount(1, '#vrachka img');
+        self::assertSelectorTextContains('.duel-pair', 'Ще закъснее.');
+        self::assertSelectorTextContains('.duel-pair', 'Ще подрани.');
+        self::assertSelectorTextNotContains('#vrachka', 'Странична задача');
+        $page = $this->client->click($page->selectLink('Вече знаеш кой позна?')->link());
+        self::assertSelectorCount(5, 'input[name="verdict"]');
+        self::assertSelectorNotExists('input[name="rating"]');
+        self::assertSelectorExists('textarea[name="outcome"][maxlength="300"]');
+        $form = $page->filter('.duel-round form')->form(['verdict' => 'game_me', 'outcome' => 'Дойде след мен.']);
+        $this->client->request('POST', $form->getUri(), ['verdict' => 'game_me']);
+        self::assertResponseStatusCodeSame(403);
+        $this->client->request('POST', $form->getUri(), array_replace($form->getValues(), ['outcome' => str_repeat('а', 301)]));
+        self::assertResponseStatusCodeSame(422);
+        $this->client->submit($form);
+        $page = $this->client->followRedirect();
+        self::assertSelectorTextContains('.duel-reply', 'Признавам си!');
+        self::assertSelectorNotExists('.duel-reply script, input[name="verdict"]');
+        self::assertSelectorTextContains('.duel-score summary', '1 игра');
+        self::assertSelectorTextContains('.duel-outcome', 'Дойде след мен.');
+        $data = json_decode($this->oracle->calls[1][1], true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('Ще закъснее.', $data['предчувствие на човека']);
+        self::assertSame('Ще подрани.', $data['твоята прогноза']);
+        self::assertSame(1, $data['общ брой по резултат']['човекът']);
+        self::assertStringNotContainsString($this->player->getEmail(), $this->oracle->calls[1][1]);
+        $this->client->submit($form, ['verdict' => 'game_teller', 'outcome' => 'Подмяна']);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.duel-reply', 'Ти позна');
+        self::assertSelectorTextNotContains('.duel-round', 'Подмяна');
+        self::assertCount(2, $this->oracle->calls);
+        self::assertSame(2, (int) $this->db->fetchOne('SELECT requests FROM tarot_usage'));
+        self::assertSame(40, (int) $this->db->fetchOne('SELECT tokens FROM tarot_usage'));
+        $this->client->request('GET', '/dnevnik');
+        self::assertSelectorTextContains('.event-tarot', 'Ти позна');
+        $this->client->loginUser($this->createUser('another@example.org', []));
+        $this->client->request('GET', self::HISTORY);
+        self::assertSelectorNotExists('.duel-round');
+        self::assertSelectorTextContains('.duel-score', '0 игри');
+        $this->client->submit($form);
+        self::assertResponseStatusCodeSame(403);
+        $this->client->loginUser($this->player);
+        $this->client->submit($page->selectButton('Да, изтрий завинаги')->form());
+        $this->client->followRedirect();
+        self::assertSame(0, (int) $this->db->fetchOne('SELECT COUNT(*) FROM tarot_followup'));
+        self::assertSelectorTextContains('.duel-score', '0 игри');
+        self::assertTrue(static::getContainer()->get(Readings::class)->spent($this->player->getId(), DailyCard::today()));
+    }
+
+    public function testGuestsCannotPlayAndLongGuessesAreRejectedBeforeDrawing(): void
+    {
+        $page = $this->client->request('GET', self::ASK);
+        self::assertSelectorNotExists('.duel-invite');
+        $this->client->request('POST', self::ASK, ['_token' => $page->filter('#vrachka input[name="_token"]')->attr('value'),
+            'question' => 'Как?', 'guess' => 'Днес']);
+        self::assertResponseRedirects('/vhod');
+        $this->client->loginUser($this->player);
+        $page = $this->client->request('GET', self::ASK);
+        $this->client->request('POST', self::ASK, ['_token' => $page->filter('#vrachka input[name="_token"]')->attr('value'),
+            'question' => 'Кога?', 'guess' => str_repeat('а', 201)]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame([], $this->oracle->calls);
+    }
+
+    public function testMorningAndReactionRetriesKeepBothPredictionsAndNeverSendPersonalNotes(): void
+    {
+        $this->oracle->fail = true;
+        $id = $this->player->getId();
+        $today = DailyCard::today();
+        $readings = static::getContainer()->get(Readings::class);
+        $game = static::getContainer()->get(Challenge::class);
+        $readings->submit($id, $today, 'Кога?', 'Точно в пет.');
+        self::assertNull($readings->find($id, $today)['answer']);
+        self::assertFalse($game->finish($id, $today, 'game_both', null));
+        $this->oracle->fail = false;
+        $readings->submit($id, $today, null);
+        self::assertSame($this->oracle->calls[0], $this->oracle->calls[1]);
+        $this->oracle->fail = true;
+        self::assertTrue($game->finish($id, $today, 'game_meta', null));
+        $this->db->update('tarot_reading', ['personal_note' => 'тайна бележка'], ['user_id' => $id]);
+        for ($i = 0; $i < 5; ++$i) {
+            $game->finish($id, $today, null, null);
+        }
+        self::assertCount(6, $this->oracle->calls);
+        self::assertSame(array_fill(0, 4, $this->oracle->calls[2]), array_slice($this->oracle->calls, 2));
+        self::assertStringNotContainsString('тайна бележка', $this->oracle->calls[5][1]);
+        self::assertSame(1, $game->score($id)['game_meta']);
+        self::assertSame(6, (int) $this->db->fetchOne('SELECT requests FROM tarot_usage'));
+        self::assertSame(120, (int) $this->db->fetchOne('SELECT tokens FROM tarot_usage'));
+    }
+
+    public function testReactionCanRecoverWithoutRevotingOrChangingTheStory(): void
+    {
+        $id = $this->player->getId();
+        $day = DailyCard::today();
+        $this->client->loginUser($this->player);
+        static::getContainer()->get(Readings::class)->submit($id, $day, 'Кой ще дойде?', 'Мила');
+        $this->oracle->fail = true;
+        $page = $this->client->request('GET', self::HISTORY);
+        $this->client->submit($page->filter('.duel-round form')->form(['verdict' => 'game_neither', 'outcome' => 'Никой.']));
+        $page = $this->client->followRedirect();
+        self::assertSelectorTextContains('.duel-score', '1 игра');
+        self::assertSelectorNotExists('input[name="verdict"]');
+        $retry = $page->selectButton('Опитай пак')->form();
+        $this->client->request('POST', $retry->getUri(), $retry->getValues() + ['outcome' => 'Дойде.']);
+        self::assertResponseStatusCodeSame(422);
+        $this->oracle->fail = false;
+        $this->client->submit($retry);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.duel-reply', 'Признавам си!');
+        self::assertSelectorNotExists('.duel-round form');
+        self::assertSame($this->oracle->calls[1], $this->oracle->calls[2]);
+        $this->client->submit($retry);
+        self::assertCount(3, $this->oracle->calls);
+        $this->em->remove($this->em->find(User::class, $id));
+        $this->em->flush();
+        self::assertSame(0, (int) $this->db->fetchOne('SELECT COUNT(*) FROM tarot_followup WHERE user_id = ?', [$id]));
+    }
+
+    public function testSevenDayDeadlineReminderAndDailyBudget(): void
+    {
+        $today = DailyCard::today();
+        $id = $this->player->getId();
+        $game = static::getContainer()->get(Challenge::class);
+        foreach ([8, 7] as $age) {
+            $day = (new \DateTimeImmutable($today))->modify("-$age days")->format('Y-m-d');
+            $key = ['draw_date' => $day, 'user_id' => $id];
+            $this->db->insert('tarot_reading', $key + ['card_id' => 17, 'reversed' => 1, 'question' => 'Как?',
+                'answer' => 'Звездата.', 'model' => 'test', 'created_at' => $day, 'attempts' => 1]);
+            $this->db->insert('tarot_followup', $key + ['guess' => 'Да', 'prediction' => 'Ще подрани.']);
+            if (8 === $age) {
+                self::assertFalse($game->finish($id, $day, 'game_me', 'Не'));
+                self::assertNull($game->pending($id, $today));
+            }
+        }
+        $this->client->loginUser($this->player);
+        $page = $this->client->request('GET', self::ASK);
+        self::assertSelectorExists('.duel-reminder');
+        self::assertSelectorExists('textarea#question');
+        $this->client->click($page->filter('.duel-reminder a')->link());
+        self::assertSelectorExists('#question-'.$day.'[open] input[name="verdict"]');
+        $this->db->insert('tarot_usage', ['draw_date' => $today, 'requests' => 200]);
+        self::assertTrue($game->finish($id, $day, 'game_teller', null));
+        self::assertNull($game->pending($id, $today));
+        self::assertSame([], $this->oracle->calls);
+        self::assertSame(1, $game->score($id)['game_teller']);
+        $this->db->update('tarot_usage', ['requests' => 199], ['draw_date' => $today]);
+        self::assertTrue($game->finish($id, $day, null, null));
+        self::assertCount(1, $this->oracle->calls);
+        self::assertSame(200, (int) $this->db->fetchOne('SELECT requests FROM tarot_usage'));
+    }
+}
+
+final class TestOracle extends Oracle
+{
+    public array $calls = [];
+    public bool $fail = false;
+
+    public function enabled(): bool
+    {
+        return true;
+    }
+
+    protected function request(string $instructions, string $input, ?array $format = null): array
+    {
+        $this->calls[] = [$instructions, $input];
+        $text = $format ? '{"answer":"Ето картата.","prediction":"Ще подрани."}' : 'Признавам си! <script>bad()</script>';
+
+        return ['answer' => $this->fail ? ($format ? 'Недовършен JSON' : null) : $text, 'tokens' => 20];
+    }
+}

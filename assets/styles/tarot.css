@@ -153,3 +153,57 @@
     .reading-actions a { font-size: .85rem; }
     .reading-field .field-counter { font-size: .8rem; }
 }
+
+/* Ти или врачката? */
+.duel-invite, .duel-score, .duel-round { --violet: #713852; --gold: #a77732; }
+@media (prefers-color-scheme: dark) {
+    .duel-invite, .duel-score, .duel-round { --violet: #efb4cf; --gold: #dfb672; }
+}
+.duel-invite, .duel-score, .duel-reminder {
+    border-block: 1px solid var(--rule); padding: .3rem 0;
+}
+.duel-invite summary, .duel-score summary, .duel-reminder {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: .55rem 1rem; flex-wrap: wrap; padding-block: .8rem; font-size: .94rem;
+}
+.duel-invite summary, .duel-score summary { list-style: none; cursor: pointer; }
+:is(.duel-invite, .duel-score) summary::-webkit-details-marker { display: none; }
+.duel-invite strong, .duel-score summary span, .duel-round h3 {
+    font: 700 1.65rem/1.2 var(--font-serif); color: var(--violet);
+}
+.duel-invite strong { display: block; margin-bottom: .15rem; }
+.duel-invite strong::before, .duel-score summary span::before, .duel-round > h3::before {
+    content: '✦'; font-size: 1.1rem; color: var(--gold); margin-right: .55rem;
+}
+.duel-accept, .duel-cancel {
+    font-weight: 700; font-size: .88rem; color: var(--violet);
+    border-radius: .65rem; padding: .7rem .85rem;
+    background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.duel-invite:not([open]) .duel-cancel, .duel-invite[open] .duel-accept, .duel-invite[open] + .oracle-hint { display: none; }
+.duel-invite .oracle-question { padding: .65rem 0 1rem; }
+.duel-invite label, .duel-reminder a { font-weight: 750; }
+.duel-score { max-width: 32rem; margin: 1.5rem auto; }
+.duel-score small { margin-left: auto; font-size: .9rem; }
+.duel-score summary::after { content: '⌄'; font-size: 1.2rem; color: var(--violet); }
+.duel-score[open] summary::after { rotate: 180deg; }
+.duel-score dl > div { display: flex; justify-content: space-between; padding: .3rem .6rem; }
+.duel-score dd { font-weight: 800; font-variant-numeric: tabular-nums; }
+.duel-score > p { padding: .8rem .6rem; color: var(--violet); font-weight: 600; }
+.duel-round { scroll-margin-block-start: 6rem; display: grid; gap: 1.2rem; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+.duel-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .85rem; overflow-wrap: anywhere; }
+.duel-pair > div, .duel-reply {
+    padding: 1rem 1.15rem; background: var(--paper) var(--grain); border-radius: .85rem;
+    border: 1px solid var(--rule);
+}
+.duel-pair h3, .duel-outcome h4, .duel-reply h4 {
+    font: 750 .95rem/1.45 var(--font-sans); color: var(--accent); margin-bottom: .45rem;
+}
+.duel-pair > div + div { background: var(--grain), linear-gradient(130deg, #64364b, #342032); color: #fff3dc; }
+.duel-pair > div + div h3 { color: #ffdaa0; }
+.duel-round .reading-ratings { margin-bottom: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+.duel-round .reading-ratings label:has(:checked) { border-color: var(--violet); color: var(--violet); font-weight: 700; }
+.duel-round .field-help a { text-decoration: underline; }
+.duel-round .btn { max-width: 100%; white-space: normal; }
+.duel-reply p { font: 600 1.35rem/1.4 var(--font-serif); }
+.duel-reply form { margin-top: .75rem; }

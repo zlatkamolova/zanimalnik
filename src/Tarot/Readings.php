@@ -40,6 +40,12 @@ final readonly class Readings
             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'tarot_guest_reading'");
     }
 
+    public function gamesReady(): bool
+    {
+        return (bool) $this->db->fetchOne("SELECT 1 FROM information_schema.TABLES
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'tarot_followup'");
+    }
+
     public function forgetGuests(): void
     {
         $this->db->executeStatement("DELETE FROM tarot_reading WHERE draw_date < ? AND question = ''", [DailyCard::today()]);
@@ -117,7 +123,13 @@ final readonly class Readings
         if (is_int($user)) {
             $fields += ['personal_note' => null, 'rating' => null];
         }
-        $this->db->update($table, $fields, [$column => $id, 'draw_date' => $day]);
+        $this->db->transactional(function () use ($table, $fields, $column, $id, $day, $user) {
+            $where = [$column => $id, 'draw_date' => $day];
+            $this->db->update($table, $fields, $where);
+            if (is_int($user) && $this->gamesReady()) {
+                $this->db->delete('tarot_followup', $where);
+            }
+        });
     }
 
     public function available(string $day): bool
@@ -126,18 +138,25 @@ final readonly class Readings
             'SELECT requests FROM tarot_usage WHERE draw_date = ?', [$day]);
     }
 
-    /** Null question means an explicit retry. Never replace the original draw or question. */
-    public function submit(int|GuestPass $user, string $day, ?string $question): void
+    /** Lock the daily counter inside the caller's transaction before reserving either kind of request. */
+    public function lockBudget(string $day): bool
     {
-        if (!$this->available($day)) {
+        $this->db->executeStatement('INSERT INTO tarot_usage (draw_date) VALUES (?)
+            ON DUPLICATE KEY UPDATE requests = requests', [$day]);
+
+        return DailyCard::today() === $day && $this->available($day);
+    }
+
+    /** Null question means an explicit retry. Never replace the original draw or question. */
+    public function submit(int|GuestPass $user, string $day, ?string $question, ?string $guess = null): void
+    {
+        if (!$this->available($day) || (null !== $guess && (!is_int($user) || !$this->gamesReady()))) {
             return;
         }
 
         // Serialize reservations on the day's counter. Commit before the network call.
-        $reading = $this->db->transactional(function () use ($day, $user, $question) {
-            $this->db->executeStatement('INSERT INTO tarot_usage (draw_date) VALUES (?)
-                ON DUPLICATE KEY UPDATE requests = requests', [$day]);
-            if (DailyCard::today() !== $day || !$this->available($day)) {
+        $reading = $this->db->transactional(function () use ($day, $user, $question, $guess) {
+            if (!$this->lockBudget($day)) {
                 return false;
             }
             $row = null === $question ? $this->find($user, $day) : false;
@@ -161,6 +180,9 @@ final readonly class Readings
                     if (!$inserted) {
                         return false;
                     }
+                    if (null !== $guess) {
+                        $this->db->insert('tarot_followup', ['user_id' => $user, 'draw_date' => $day, 'guess' => $guess]);
+                    }
                 }
             } elseif (!$row || $row['busy'] || null !== $row['answer'] || $row['attempts'] >= self::MAX_ATTEMPTS) {
                 return false;
@@ -175,14 +197,20 @@ final readonly class Readings
             }
             $this->db->executeStatement('UPDATE tarot_usage SET requests = requests + 1 WHERE draw_date = ?', [$day]);
 
-            return $this->find($user, $day);
+            $game = null !== $guess || (null === $question && is_int($user) && $this->gamesReady()
+                && $this->db->fetchOne('SELECT 1 FROM tarot_followup WHERE user_id = ? AND draw_date = ?', [$user, $day]));
+
+            return $this->find($user, $day) + ['game' => $game];
         });
         if (!$reading) {
             return;
         }
 
         try {
-            $result = $this->oracle->ask($this->card($reading), $reading['question']);
+            $card = $this->card($reading);
+            $result = $reading['game']
+                ? $this->oracle->predict($card, $reading['question'])
+                : $this->oracle->ask($card, $reading['question']);
         } catch (\Throwable) {
             // Never log provider responses, credentials or the visitor's question.
             $result = ['answer' => null, 'tokens' => 0];
@@ -191,9 +219,12 @@ final readonly class Readings
         $this->db->transactional(function () use ($result, $day, $user, $reading) {
             $this->db->executeStatement('UPDATE tarot_usage SET tokens = tokens + ? WHERE draw_date = ?', [$result['tokens'], $day]);
             [$table, $column, $id] = $this->owner($user);
-            $this->db->executeStatement("UPDATE $table SET answer = ?, tokens = tokens + ?, busy_until = NULL
+            $saved = $this->db->executeStatement("UPDATE $table SET answer = ?, tokens = tokens + ?, busy_until = NULL
                 WHERE $column = ? AND draw_date = ? AND attempts = ? AND question <> ''",
                 [$result['answer'], $result['tokens'], $id, $day, $reading['attempts']]);
+            if ($saved && $reading['game'] && null !== $result['answer']) {
+                $this->db->update('tarot_followup', ['prediction' => $result['prediction']], ['user_id' => $id, 'draw_date' => $day]);
+            }
         });
     }
 }
