@@ -147,6 +147,25 @@ final readonly class Readings
         return DailyCard::today() === $day && $this->available($day);
     }
 
+    // During the upload-to-cron interval the old counters must still enforce the daily budget.
+    private function hasBreakdown(): bool
+    {
+        return (bool) $this->db->fetchOne("SELECT 1 FROM information_schema.COLUMNS
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'tarot_usage' AND COLUMN_NAME = 'guest_questions'");
+    }
+
+    public function recordTokens(string $day, array $result): void
+    {
+        if (!$this->hasBreakdown()) {
+            $this->db->executeStatement('UPDATE tarot_usage SET tokens = tokens + ? WHERE draw_date = ?', [$result['tokens'], $day]);
+
+            return;
+        }
+        $this->db->executeStatement('UPDATE tarot_usage SET tokens = tokens + ?,
+            input_tokens = input_tokens + ?, output_tokens = output_tokens + ? WHERE draw_date = ?',
+            [$result['tokens'], $result['input_tokens'] ?? 0, $result['output_tokens'] ?? 0, $day]);
+    }
+
     /** Null question means an explicit retry. Never replace the original draw or question. */
     public function submit(int|GuestPass $user, string $day, ?string $question, ?string $guess = null): void
     {
@@ -195,7 +214,13 @@ final readonly class Readings
                 // A concurrent deletion or transfer can invalidate a pending retry.
                 return false;
             }
-            $this->db->executeStatement('UPDATE tarot_usage SET requests = requests + 1 WHERE draw_date = ?', [$day]);
+            // Count at first reservation only. A guest saving the same reading to a profile is still one guest question.
+            $extra = '';
+            if (null !== $question && $this->hasBreakdown()) {
+                $counter = $user instanceof GuestPass ? 'guest_questions' : 'member_questions';
+                $extra = ", $counter = $counter + 1";
+            }
+            $this->db->executeStatement("UPDATE tarot_usage SET requests = requests + 1$extra WHERE draw_date = ?", [$day]);
 
             $game = null !== $guess || (null === $question && is_int($user) && $this->gamesReady()
                 && $this->db->fetchOne('SELECT 1 FROM tarot_followup WHERE user_id = ? AND draw_date = ?', [$user, $day]));
@@ -217,7 +242,7 @@ final readonly class Readings
         }
 
         $this->db->transactional(function () use ($result, $day, $user, $reading) {
-            $this->db->executeStatement('UPDATE tarot_usage SET tokens = tokens + ? WHERE draw_date = ?', [$result['tokens'], $day]);
+            $this->recordTokens($day, $result);
             [$table, $column, $id] = $this->owner($user);
             $saved = $this->db->executeStatement("UPDATE $table SET answer = ?, tokens = tokens + ?, busy_until = NULL
                 WHERE $column = ? AND draw_date = ? AND attempts = ? AND question <> ''",

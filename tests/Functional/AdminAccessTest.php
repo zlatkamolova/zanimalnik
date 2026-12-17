@@ -14,6 +14,7 @@ final class AdminAccessTest extends WebDatabaseTestCase
     public static function adminPages(): iterable
     {
         yield 'табло' => ['/admin'];
+        yield 'статистика' => ['/admin/statistics'];
         yield 'куестове' => ['/admin/quest'];
         yield 'нов куест' => ['/admin/quest/new'];
         yield 'редакция на куест' => ['/admin/quest/{quest}/edit'];

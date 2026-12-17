@@ -26,7 +26,7 @@ class Oracle
         return '' !== trim($this->key) && '' !== trim($this->model) && function_exists('curl_init');
     }
 
-    /** @return array{answer:?string,tokens:int} */
+    /** @return array{answer:?string,tokens:int,input_tokens?:int,output_tokens?:int} */
     public function ask(array $card, string $question): array
     {
         return $this->request(self::SYSTEM."\nКарта: ".$this->describe($card), $question);
@@ -69,10 +69,10 @@ class Oracle
         $answer = is_string($parts['answer'] ?? null) ? trim($parts['answer']) : '';
         $prediction = is_string($parts['prediction'] ?? null) ? trim($parts['prediction']) : '';
         if ('' === $answer || '' === $prediction) {
-            return ['answer' => null, 'prediction' => null, 'tokens' => $result['tokens']];
+            return ['answer' => null, 'prediction' => null] + $result;
         }
 
-        return ['answer' => $answer, 'prediction' => $prediction, 'tokens' => $result['tokens']];
+        return ['answer' => $answer, 'prediction' => $prediction] + $result;
     }
 
     public function react(array $card, array $round, array $score): array
@@ -97,7 +97,7 @@ class Oracle
         return $this->request($prompt, json_encode($context, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
     }
 
-    /** @return array{answer:?string,tokens:int} */
+    /** @return array{answer:?string,tokens:int,input_tokens?:int,output_tokens?:int} */
     protected function request(string $instructions, string $input, ?array $format = null): array
     {
         $body = [
@@ -130,17 +130,21 @@ class Oracle
         }
 
         $data = json_decode($raw, true);
-        $tokens = (int) ($data['usage']['total_tokens'] ?? 0);
+        $usage = [
+            'tokens' => (int) ($data['usage']['total_tokens'] ?? 0),
+            'input_tokens' => (int) ($data['usage']['input_tokens'] ?? 0),
+            'output_tokens' => (int) ($data['usage']['output_tokens'] ?? 0),
+        ];
         if ('completed' === ($data['status'] ?? null)) {
             foreach ($data['output'] ?? [] as $item) {
                 foreach ($item['content'] ?? [] as $part) {
                     if ('output_text' === ($part['type'] ?? null) && '' !== trim($part['text'] ?? '')) {
-                        return ['answer' => trim($part['text']), 'tokens' => $tokens];
+                        return ['answer' => trim($part['text'])] + $usage;
                     }
                 }
             }
         }
 
-        return ['answer' => null, 'tokens' => $tokens];
+        return ['answer' => null] + $usage;
     }
 }

@@ -1,0 +1,176 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Статистика{% endblock %}
+
+{% macro number(n) %}{{ n is null ? '—' : n|number_format(0, ',', ' ') }}{% endmacro %}
+
+{% macro distribution(labels, counts, total) %}
+    <dl class="stats-list">
+        {% for key, label in labels %}
+            {% set n = counts[key] ?? 0 %}
+            <div>
+                <dt>{{ label }}</dt>
+                <dd>{{ n }}<span class="stats-track" aria-hidden="true"><span style="width: {{ 100 * n / max(1, total) }}%"></span></span></dd>
+            </div>
+        {% endfor %}
+    </dl>
+{% endmacro %}
+
+{% block main %}
+<div class="stats">
+    <div class="stats-toolbar">
+        <span>{{ start|date('d.m.Y') }} – {{ today|date('d.m.Y') }} · София</span>
+        <nav aria-label="Период">
+            {% for period in [7, 30, 90] %}
+                <a href="{{ path('admin_statistics_index', {days: period, metric: metric}) }}" {{ days == period ? 'aria-current=page' }}>{{ period }} дни</a>
+            {% endfor %}
+        </nav>
+    </div>
+
+    <section class="stats-panel stats-overview" aria-label="Активност по дни">
+        <nav class="stats-metrics" aria-label="Показател за графиката">
+            {% for key, label in metrics %}
+                <a href="{{ path('admin_statistics_index', {days: days, metric: key}) }}" {{ metric == key ? 'aria-current=page' }}>
+                    <span>{{ label }}</span><strong>{{ _self.number(totals[key]) }}</strong>
+                </a>
+            {% endfor %}
+        </nav>
+        <div class="stats-chart">
+            <div class="stats-line">
+                <h2>{{ metrics[metric] }} по дни</h2>
+                {% if maximum %}<span>Най-много за ден <b>{{ maximum }}</b></span>{% endif %}
+            </div>
+            {% if maximum %}
+                <div class="stats-plot" aria-hidden="true">
+                    {% for day, point in series %}
+                        {% set n = point[metric] %}
+                        <div class="{{ n is null ? 'untracked' }}" title="{{ day|date('d.m.Y') }} · {{ n ?? 'няма данни' }}">
+                            {% if n is not null %}
+                                {% if days == 7 %}<b>{{ n }}</b>{% endif %}
+                                <i style="height: {{ 100 * n / maximum }}%"></i>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="stats-axis{{ days > 7 ? ' sparse' }}" aria-hidden="true">
+                    {% for day, point in series %}
+                        {% if days == 7 or loop.first or loop.last or loop.index == days / 2 %}<span>{{ day|date('d.m') }}</span>{% endif %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="stats-quiet">{{ totals[metric] is null ? 'За тези дни още няма данни.' : 'Засега тук е тихо.' }}</div>
+            {% endif %}
+            {% if since[metric] and since[metric] > start|date('Y-m-d H:i:s') %}
+                <p>Отчитането започва на {{ since[metric]|date('d.m.Y в H:i') }}. По-ранните дни са без данни.</p>
+            {% endif %}
+            <details>
+                <summary>Таблица по дни</summary>
+                <div class="stats-table">
+                    <table>
+                        <thead><tr><th scope="col">Дата</th>{% for label in metrics %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+                        <tbody>
+                        {% for day, point in series|reverse(true) %}
+                            <tr><th scope="row">{{ day|date('d.m.Y') }}</th>
+                            {% for key, label in metrics %}<td>{{ _self.number(point[key]) }}</td>{% endfor %}</tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <p>Тире означава липса на данни. Нула означава ден без отчетено действие.</p>
+            </details>
+        </div>
+    </section>
+
+    <section class="stats-people" aria-label="Профили и бележки">
+        <div><strong>{{ _self.number(people.active) }}</strong>Активни профили</div>
+        <div><strong>{{ _self.number(people.returning_users) }}</strong>Върнали се в друг ден</div>
+        <div><strong>{{ _self.number(given) }}</strong>Предадени бележки</div>
+        <a href="https://zanimalnik.goatcounter.com/" target="_blank" rel="noopener noreferrer">Посещения в GoatCounter ↗︎</a>
+    </section>
+
+    <div class="stats-grid">
+        <section class="stats-panel">
+            <h2>Виртуална врачка</h2>
+            {% if since.questions %}
+                <p>От гости <b>{{ usage.guest_questions }}</b> · С профил <b>{{ usage.member_questions }}</b></p>
+                {% if since.questions > start|date('Y-m-d H:i:s') %}
+                    <p>Броим новите въпроси от {{ since.questions|date('d.m в H:i') }}.</p>
+                {% endif %}
+            {% else %}
+                <p>Разбивката на въпросите ще се появи след обновяването на базата.</p>
+            {% endif %}
+            <p>Запазени в профили за периода <b>{{ saved }}</b></p>
+            {% if rated %}
+                <h3>Оценки на обикновени тълкувания · {{ rated }}</h3>
+                {{ _self.distribution(ratings, ordinary, rated) }}
+            {% else %}
+                <p class="stats-empty">Няма оценки за обикновените тълкувания от периода.</p>
+            {% endif %}
+        </section>
+
+        <section class="stats-panel">
+            <h2>Ти или врачката?</h2>
+            <p>Започнати игри <b>{{ played }}</b> · С резултат <b>{{ finished }}</b></p>
+            {% if finished %}
+                {{ _self.distribution(verdicts, games, finished) }}
+            {% else %}
+                <p class="stats-empty">{{ played ? 'Очакваме първата присъда.' : 'Още няма игри за периода.' }}</p>
+            {% endif %}
+        </section>
+
+        <section class="stats-panel">
+            <h2>Най-играни куестове</h2>
+            {% if top %}
+                <ol class="stats-top">
+                    {% for quest in top %}<li><span>{{ quest.title }}</span><b>{{ quest.n }}</b></li>{% endfor %}
+                </ol>
+            {% else %}
+                <p class="stats-empty">Още няма куестове за подреждане.</p>
+            {% endif %}
+        </section>
+
+        <section class="stats-panel">
+            <h2>Пътеки</h2>
+            {% if paths %}
+                <dl class="stats-list">
+                    {% for row in paths %}
+                        <div><dt>{{ row.name }}</dt><dd>{{ row.n }}<span class="stats-track" aria-hidden="true"><span style="width: {{ 100 * row.n / totals.quests }}%"></span></span></dd>
+                        </div>
+                    {% endfor %}
+                </dl>
+            {% else %}
+                <p class="stats-empty">Тук ще се вижда основната пътека на всеки изигран куест.</p>
+            {% endif %}
+        </section>
+    </div>
+
+    {% set current = series[today|date('Y-m-d')].requests %}
+    <section class="stats-panel stats-ai" data-controller="cost" data-cost-model-value="{{ model }}"
+             data-cost-input-value="{{ usage.input_tokens }}" data-cost-output-value="{{ usage.output_tokens }}" data-cost-total-value="{{ usage.tokens }}">
+        <div class="stats-line">
+            <h2>OpenAI · Врачката</h2>
+            <span>Днес <b>{{ current ?? '—' }} от {{ limit }}</b> заявки</span>
+        </div>
+        <p>За периода <b>{{ _self.number(totals.requests) }}</b> заявки · <b>{{ _self.number(usage.tokens) }}</b> токена</p>
+        <p>Входящи <b>{{ _self.number(usage.input_tokens) }}</b> · Изходящи <b>{{ _self.number(usage.output_tokens) }}</b> · Без разбивка <b>{{ _self.number(usage.tokens - usage.input_tokens - usage.output_tokens) }}</b></p>
+        <details>
+            <summary>Приблизителен разход <output data-cost-target="estimate" aria-live="polite"></output></summary>
+            <p>Въведи цени в долари за 1 млн. токена по <a href="https://openai.com/api/pricing/" target="_blank" rel="noopener noreferrer">тарифата на OpenAI ↗</a>. {% if model %}Текущ модел <b>{{ model }}</b>.{% endif %}</p>
+            <div class="stats-prices">
+                {% for key, label in {in: 'Вход', out: 'Изход'} %}
+                    <label>{{ label }} ($) <input data-cost-target="price" data-action="input->cost#calculate" type="text" inputmode="decimal" maxlength="14" name="{{ key }}"></label>
+                {% endfor %}
+            </div>
+            <p>Цените остават в този браузър и важат за целия период. За токените без разбивка показваме диапазон. Не включваме отстъпки и данъци.</p>
+        </details>
+    </section>
+
+    <details class="stats-panel">
+        <summary>Какво броим</summary>
+        <p>Активен профил има поне един записан въпрос, куест, заръка или удостоверение. Върнал се е профил с действия в поне два различни дни от периода. Регистрациите изключват администраторите.</p>
+        <p>Куестовете са по дата на запис в дневника и се броят по основната пътека. Изтритите куестове не участват в класациите. Началните бележки от сайта не са изпълнени заръки, но предаването им се отчита.</p>
+        <p>Разпределяме въпросите според момента на задаване. Запазването в профил не ги удвоява. Броят на запазените въпроси включва и по-стари записи от периода. Игрите и оценките са по дата на въпроса и отразяват запазените записи.</p>
+        <p>Заявките включват повторни опити и реакции след игра. Токените са отчетените от доставчика. Броячите за въпроси, заявки и токени остават след изтриване на записи.</p>
+    </details>
+</div>
+{% endblock %}

@@ -120,7 +120,7 @@ final readonly class Challenge
             $result = ['answer' => null, 'tokens' => 0];
         }
         $this->db->transactional(function () use ($id, $day, $today, $result, $round) {
-            $this->db->executeStatement('UPDATE tarot_usage SET tokens = tokens + ? WHERE draw_date = ?', [$result['tokens'], $today]);
+            $this->readings->recordTokens($today, $result);
             $this->db->executeStatement('UPDATE tarot_followup SET reaction = ?, tokens = tokens + ?, busy_until = NULL
                 WHERE user_id = ? AND draw_date = ? AND attempts = ? AND reaction IS NULL',
                 [$result['answer'], $result['tokens'], $id, $day, 1 + $round['attempts']]);

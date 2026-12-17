@@ -72,6 +72,9 @@ final class ChallengeTest extends WebDatabaseTestCase
         self::assertCount(2, $this->oracle->calls);
         self::assertSame(2, (int) $this->db->fetchOne('SELECT requests FROM tarot_usage'));
         self::assertSame(40, (int) $this->db->fetchOne('SELECT tokens FROM tarot_usage'));
+        self::assertSame(1, (int) $this->db->fetchOne('SELECT member_questions FROM tarot_usage'));
+        self::assertSame(24, (int) $this->db->fetchOne('SELECT input_tokens FROM tarot_usage'));
+        self::assertSame(16, (int) $this->db->fetchOne('SELECT output_tokens FROM tarot_usage'));
         $this->client->request('GET', '/dnevnik');
         self::assertSelectorTextContains('.event-tarot', 'Ти позна');
         $this->client->loginUser($this->createUser('another@example.org', []));
@@ -127,6 +130,7 @@ final class ChallengeTest extends WebDatabaseTestCase
         self::assertStringNotContainsString('тайна бележка', $this->oracle->calls[5][1]);
         self::assertSame(1, $game->score($id)['game_meta']);
         self::assertSame(6, (int) $this->db->fetchOne('SELECT requests FROM tarot_usage'));
+        self::assertSame(1, (int) $this->db->fetchOne('SELECT member_questions FROM tarot_usage'));
         self::assertSame(120, (int) $this->db->fetchOne('SELECT tokens FROM tarot_usage'));
     }
 
@@ -207,6 +211,6 @@ final class TestOracle extends Oracle
         $this->calls[] = [$instructions, $input];
         $text = $format ? '{"answer":"Ето картата.","prediction":"Ще подрани."}' : 'Признавам си! <script>bad()</script>';
 
-        return ['answer' => $this->fail ? ($format ? 'Недовършен JSON' : null) : $text, 'tokens' => 20];
+        return ['answer' => $this->fail ? ($format ? 'Недовършен JSON' : null) : $text, 'tokens' => 20, 'input_tokens' => 12, 'output_tokens' => 8];
     }
 }
