@@ -9,6 +9,7 @@
             lead: 'Само ти виждаш разговорите си с врачката и личните си бележки.'
         }) }}
         {{ f.flashes() }}
+        {% if score %}{{ include('journal/_score.html.twig') }}{% endif %}
         {% if entries is empty %}
             <p class="empty-note">Още нямаш лични въпроси. След първия разговор тук ще намериш въпроса, картата и тълкуването.</p>
         {% endif %}
@@ -17,6 +18,7 @@
         {% for entry in entries %}
             {% set day = entry.draw_date %}
             {% set token = 'question-' ~ app.user.id ~ '-' ~ day ~ '-' %}
+            {% set game = games[day] ?? null %}
             {% set hasNote = entry.personal_note is not null %}
             {% set editing = editNote and expanded == day and (entry.rating or hasNote) %}
             {% set params = {stranitsa: page, otvori: day, _fragment: 'question-' ~ day} %}
@@ -30,7 +32,7 @@
                     <strong>{{ entry.question }}</strong>
                     {% if entry.rating or hasNote %}
                         <span class="reading-preview">
-                            {% if entry.rating %}<b>{{ ratings[entry.rating] }}</b>{% endif %}
+                            {% if entry.rating %}<b>{{ labels[entry.rating] }}</b>{% endif %}
                             {% if hasNote %}<span>{{ entry.personal_note|u.truncate(100, '…') }}</span>{% endif %}
                         </span>
                     {% endif %}
@@ -39,7 +41,7 @@
                 {% if entry.rating or hasNote %}
                     <section class="reading-reflection" aria-label="Моята оценка и бележка">
                         <div class="reading-byline">
-                            <strong>{{ entry.rating ? ratings[entry.rating] : 'Лична бележка' }}</strong>
+                            <strong>{{ entry.rating and not game ? labels[entry.rating] : 'Лична бележка' }}</strong>
                             {% if not editing %}
                                 <a class="reading-edit" href="{{ path('app_journal_questions', params|merge({belezhka: 1})) }}">
                                     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4M4 16l4 4"/></svg>
@@ -57,8 +59,10 @@
                 {% if entry.answer is null %}
                     <p class="mt-4">Няма лично тълкуване. Ето значението на изтеглената карта.</p>
                 {% endif %}
-                {{ include('tarot/_spread.html.twig', {card: entry.card, answer: entry.answer}, with_context = false) }}
-                {% if not entry.rating and not editing %}
+                {{ include('tarot/_spread.html.twig', {card: entry.card, answer: entry.answer, playing: game is not null}, with_context = false) }}
+                {% if game %}
+                    {{ include('journal/_challenge.html.twig') }}
+                {% elseif not entry.rating and not editing %}
                     {{ include('journal/_reading_form.html.twig', {action: 'save'}) }}
                 {% endif %}
                 <details class="mt-5">
@@ -67,7 +71,7 @@
                           action="{{ path('app_journal_questions_change', {day: day, action: 'delete'}) }}">
                         <input type="hidden" name="_token" value="{{ csrf_token(token ~ 'delete') }}">
                         <input type="hidden" name="stranitsa" value="{{ page }}">
-                        <p>Въпросът, тълкуването, бележката и оценката ще бъдат изтрити завинаги. Дневният лимит остава същият.</p>
+                        <p>Въпросът, тълкуването, бележката и оценката ще бъдат изтрити завинаги.{% if game %} Играта и резултатът ѝ също ще бъдат изтрити.{% endif %} Дневният лимит остава същият.</p>
                         <button class="btn btn-danger">Да, изтрий завинаги</button>
                     </form>
                 </details>

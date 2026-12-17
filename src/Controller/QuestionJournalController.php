@@ -3,12 +3,16 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Tarot\Challenge;
+use App\Tarot\DailyCard;
 use App\Tarot\Readings;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\InvalidFieldNameException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
@@ -18,7 +22,7 @@ final class QuestionJournalController extends AbstractController
     private const PER_PAGE = 10;
 
     #[Route('', name: '', methods: ['GET'])]
-    public function index(#[CurrentUser] User $user, Request $request, Connection $db, Readings $readings): Response
+    public function index(#[CurrentUser] User $user, Request $request, Connection $db, Readings $readings, Challenge $challenge): Response
     {
         $filter = " FROM tarot_reading WHERE user_id = ? AND question <> ''";
         $total = (int) $db->fetchOne('SELECT COUNT(*)'.$filter, [$user->getId()]);
@@ -45,18 +49,29 @@ final class QuestionJournalController extends AbstractController
             $entries[$i]['card'] = $readings->card($entry);
         }
 
+        $ready = $readings->gamesReady();
+        $games = $ready ? $challenge->forDays($user->getId(), array_column($entries, 'draw_date')) : [];
+        $today = DailyCard::today();
+
         return $this->render('journal/questions.html.twig', [
+            'games' => $games,
+            'results' => Challenge::RESULTS,
+            'score' => $ready ? $challenge->score($user->getId()) : [],
+            'today' => $today,
+            'available' => $games && $readings->available($today),
+            'maxAttempts' => Readings::MAX_ATTEMPTS,
             'entries' => $entries,
             'page' => $page,
             'pages' => $pages,
             'ratings' => Readings::RATINGS,
+            'labels' => Readings::RATINGS + Challenge::labels(),
             'expanded' => $expanded,
             'editNote' => $request->query->getBoolean('belezhka'),
         ], new Response(headers: ['Cache-Control' => 'private, no-store']));
     }
 
     #[Route('/{day}/{action}', name: '_change', requirements: ['day' => '\d{4}-\d{2}-\d{2}', 'action' => 'save|note|delete'], methods: ['POST'])]
-    public function change(string $day, string $action, #[CurrentUser] User $user, Request $request, Connection $db, Readings $readings): Response
+    public function change(string $day, string $action, #[CurrentUser] User $user, Request $request, Connection $db, Readings $readings, Challenge $challenge): Response
     {
         $id = $user->getId();
         if (!$this->isCsrfTokenValid("question-$id-$day-$action", $request->request->getString('_token'))) {
@@ -71,6 +86,9 @@ final class QuestionJournalController extends AbstractController
             $readings->erase($id, $day);
             $this->addFlash('success', 'Въпросът и тълкуването са изтрити.');
         } else {
+            if ('save' === $action && $readings->gamesReady() && $challenge->forDays($id, [$day])) {
+                return new Response('Избери резултат от играта.', 422);
+            }
             $note = trim($request->request->getString('note'));
             $rating = $request->request->getString('rating');
             if (mb_strlen($note) > 2000 || ('save' === $action && !isset(Readings::RATINGS[$rating]))
@@ -94,5 +112,35 @@ final class QuestionJournalController extends AbstractController
         }
 
         return $this->redirectToRoute('app_journal_questions', $params, 303);
+    }
+
+    #[Route('/{day}/igra/{action}', name: '_game', requirements: ['day' => '\d{4}-\d{2}-\d{2}', 'action' => 'finish|retry'], methods: ['POST'])]
+    public function game(
+        string $day, string $action, #[CurrentUser] User $user, Request $request, Readings $readings, Challenge $challenge,
+        #[Target('tarot_user.limiter')] RateLimiterFactoryInterface $userLimit,
+        #[Target('tarot_ip.limiter')] RateLimiterFactoryInterface $ipLimit,
+    ): Response {
+        $id = $user->getId();
+        if (!$this->isCsrfTokenValid("question-$id-$day-$action", $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        if (!$readings->gamesReady() || !$challenge->forDays($id, [$day])) {
+            throw $this->createNotFoundException();
+        }
+        $verdict = 'finish' === $action ? $request->request->getString('verdict') : null;
+        $outcome = trim($request->request->getString('outcome'));
+        if (mb_strlen($outcome) > 300 || (null !== $verdict && !isset(Challenge::RESULTS[$verdict]))
+            || (null === $verdict && ('' !== $outcome || $request->request->has('verdict')))) {
+            return new Response('Избери кой позна и провери разказа си (до 300 знака).', 422);
+        }
+        if (!$ipLimit->create($request->getClientIp())->consume()->isAccepted()
+            || !$userLimit->create((string) $id)->consume()->isAccepted()) {
+            return new Response('Изчакай минутка и опитай отново.', 429);
+        }
+        if (!$challenge->finish($id, $day, $verdict, '' === $outcome ? null : $outcome)) {
+            $this->addFlash('success', 'Играта остана без промяна.');
+        }
+
+        return $this->redirectToRoute('app_journal_questions', ['otvori' => $day, '_fragment' => 'game-'.$day], 303);
     }
 }

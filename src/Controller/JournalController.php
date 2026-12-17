@@ -9,6 +9,7 @@ use App\Form\JournalEntryType;
 use App\Journal\Timeline;
 use App\Repository\CertificateRepository;
 use App\Repository\JournalEntryRepository;
+use App\Tarot\Challenge;
 use App\Tarot\Readings;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -30,7 +31,7 @@ final class JournalController extends AbstractController
     {
         $data = $timeline->page($user, $request->query->getInt('stranitsa', 1), self::PER_PAGE);
 
-        return $this->render('journal/timeline.html.twig', $data + ['ratings' => Readings::RATINGS],
+        return $this->render('journal/timeline.html.twig', $data + ['ratings' => Readings::RATINGS + Challenge::labels()],
             new Response(headers: ['Cache-Control' => 'private, no-store', 'Referrer-Policy' => 'no-referrer', 'X-Robots-Tag' => 'noindex']));
     }
 

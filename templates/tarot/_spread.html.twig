@@ -15,7 +15,7 @@
             <p class="whitespace-pre-line break-words">{{ answer }}</p>
         {% else %}
             <p>{{ card.meaning }}</p>
-            <p class="border-l-2 pl-4"><strong>Странична задача</strong><br>{{ card.task }}</p>
+            {% if not playing|default(false) %}<p class="border-l-2 pl-4"><strong>Странична задача</strong><br>{{ card.task }}</p>{% endif %}
         {% endif %}
     </div>
 </div>
