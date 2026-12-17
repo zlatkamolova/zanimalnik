@@ -73,6 +73,10 @@ textarea:focus-visible {
 .site-header {
     position: relative;
     padding: 44px 0 36px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px 24px;
 }
 
 .site-title {
@@ -97,6 +101,24 @@ textarea:focus-visible {
     text-shadow: 6px 6px 0 var(--violet);
 }
 
+.blog-label {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    padding: 4px 14px;
+    background: var(--mark);
+    border: var(--line);
+    border-radius: 4px;
+    font: bold 20px var(--serif);
+    transform: rotate(-4deg);
+    box-shadow: var(--shadow-small);
+    text-decoration: none;
+}
+
+a.blog-label:hover {
+    background: var(--paper);
+}
+
 /* four-pointed stars, as on an old poster */
 
 .site-header::before,
@@ -112,7 +134,7 @@ textarea:focus-visible {
 
 .site-header::before {
     top: 26px;
-    right: 22%;
+    right: 16%;
 }
 
 .site-header::after {
@@ -137,6 +159,7 @@ textarea:focus-visible {
 .widget-area {
     position: relative;
     flex: 0 0 260px;
+    min-width: 0;
     font-size: 15px;
 }
 
@@ -192,22 +215,44 @@ textarea:focus-visible {
 }
 
 .entry-meta {
-    margin: 4px 0 0;
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 16px;
     font-size: 13px;
     font-weight: 600;
 }
 
-.entry-meta a {
-    font-weight: 700;
+.topic-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
-.entry-meta a:hover {
-    background: var(--paper);
-    color: var(--ink);
+.topic-status::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #b6e698;
+    border: 1px solid var(--ink);
+}
+
+.topic-status.closed::before {
+    background: var(--mark);
+    border-radius: 2px;
+}
+
+.entry-content,
+.entry-title,
+.comment-author,
+.comment-reply-title {
+    overflow-wrap: anywhere;
 }
 
 .entry-content {
-    padding: 26px 24px 8px;
+    padding: 22px 24px 4px;
 }
 
 .entry-content p {
@@ -225,17 +270,38 @@ textarea:focus-visible {
 }
 
 .entry-title a:hover {
+    background: none;
     text-decoration: underline;
 }
 
 .entry-footer {
     margin: 0;
     padding: 0 24px 22px;
+    display: flex;
+    gap: 10px 20px;
+    flex-wrap: wrap;
+    justify-content: space-between;
     font-size: 14px;
     font-weight: 700;
 }
 
-/* how to reach this post through the API (every post but the first) */
+.entry-header + .entry-footer {
+    padding-top: 22px;
+}
+
+.entry-footer a:first-child {
+    color: var(--violet);
+}
+
+.entry-api summary {
+    cursor: pointer;
+    font-weight: bold;
+    color: var(--teal);
+}
+
+.entry-api[open] summary {
+    margin-bottom: 14px;
+}
 
 .entry-api {
     margin-bottom: 1.3em;
@@ -260,7 +326,7 @@ code {
     border: 2px solid var(--ink);
     border-radius: 5px;
     background: var(--teal-tint);
-    white-space: nowrap;
+    white-space: normal;
 }
 
 pre {
@@ -287,9 +353,18 @@ pre code {
     margin-top: 48px;
 }
 
+.comment-links {
+    display: flex;
+    align-items: center;
+    gap: 12px 22px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    margin-bottom: 26px;
+}
+
 .comments-title {
     display: inline-block;
-    margin: 0 0 26px;
+    margin: 0;
     padding: 8px 18px;
     border: var(--line);
     border-radius: var(--radius);
@@ -457,9 +532,8 @@ pre code {
     margin: 14px 0 0 60px;
 }
 
-.comment-respond > .moderation {
-    margin: 0;
-    padding: 0 24px 22px;
+#topic-controls {
+    margin: 18px 20px 0;
 }
 
 .moderation button {
@@ -615,16 +689,31 @@ pre code {
     text-transform: uppercase;
 }
 
-.widget:nth-child(2) .widget-title {
-    background: var(--shade), var(--rust);
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
 }
 
-.widget:nth-child(3) .widget-title {
-    background: var(--shade), var(--violet);
+.recent-comment {
+    display: grid;
+    gap: 3px;
+    padding: 6px 0;
+    font-weight: 500;
+    line-height: 1.4;
+    text-decoration: none;
 }
 
-.widget:nth-child(4) .widget-title {
-    background: var(--shade), var(--olive);
+.recent-comment strong {
+    color: var(--violet);
+}
+
+.recent-comment time {
+    font-size: 12px;
+    color: var(--rust);
+    font-weight: 700;
 }
 
 .widget ul {
@@ -658,6 +747,17 @@ pre code {
 
     .site-header {
         padding: 28px 0 26px;
+        gap: 14px;
+    }
+
+    .blog-label {
+        padding: 4px 8px;
+        font-size: 16px;
+    }
+
+    .entry-footer {
+        padding: 0 16px 18px;
+        font-size: 13px;
     }
 
     .site-title a {
@@ -667,7 +767,7 @@ pre code {
 
     .site-header::before {
         top: 12px;
-        right: 8%;
+        right: 0;
         width: 32px;
         height: 32px;
     }
@@ -717,6 +817,21 @@ pre code {
 
     .comment-form {
         padding: 18px 16px 22px;
+    }
+}
+
+@media (max-width: 465px) {
+    .site-header::before {
+        display: none;
+    }
+
+    .entry-meta {
+        font-size: 12px;
+        column-gap: 10px;
+    }
+
+    .comment-links {
+        gap: 16px;
     }
 }
 

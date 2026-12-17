@@ -20,6 +20,7 @@ final class BotSpeakApiTest extends WebDatabaseTestCase
     {
         parent::setUp();
         $this->wall = new Wall(ExampleContent::WALL_SLUG, ExampleContent::WALL_TITLE, new \DateTimeImmutable(ExampleContent::WALL_PUBLISHED_AT));
+        $this->wall->setApiEnabled(true);
         $this->em->persist($this->wall);
         $this->em->flush();
     }
@@ -40,6 +41,19 @@ final class BotSpeakApiTest extends WebDatabaseTestCase
     {
         self::assertResponseStatusCodeSame($status);
         self::assertSame($error, $this->json()['error']);
+    }
+
+    public function testDisabledApiCannotBeReachedByAnyPostSelector(): void
+    {
+        $this->wall->setApiEnabled(false);
+        $this->em->flush();
+        foreach ([[], ['post_id' => $this->wall->getId()], ['wall' => $this->wall->getSlug()]] as $selector) {
+            $this->client->request('GET', '/api/bot-speak', $selector);
+            self::assertResponseStatusCodeSame(404);
+            $this->post(self::COMMENT + $selector);
+            self::assertResponseStatusCodeSame(403);
+        }
+        self::assertSame(0, $this->em->getRepository(WallComment::class)->count([]));
     }
 
     public function testACommentIsSavedAndShownAtOnceWithTheApiMark(): void
@@ -67,7 +81,7 @@ final class BotSpeakApiTest extends WebDatabaseTestCase
         self::assertSelectorTextContains('#comment-'.$id.' .via', 'чрез API');
         self::assertSelectorTextContains('#comment-'.$id.' .comment-content', 'Здравейте.');
         self::assertSelectorTextContains('#comment-'.$id.' .comment-os', 'Операционна система: Ubuntu 24.04');
-        self::assertSame('Един коментар за „Събираме идеи“', $crawler->filter('.comments-title')->text());
+        self::assertSame('Един коментар', $crawler->filter('.comments-title')->text());
     }
 
     public function testValuesAreTrimmedAndUnknownFieldsIgnored(): void
@@ -307,6 +321,7 @@ final class BotSpeakApiTest extends WebDatabaseTestCase
     public function testOneAddressServesEveryPost(): void
     {
         $second = new Wall('vtora-publikatsiya', 'Втора публикация', new \DateTimeImmutable('2026-11-30 10:00:00'));
+        $second->setApiEnabled(true);
         $this->em->persist($second);
         $this->em->flush();
 

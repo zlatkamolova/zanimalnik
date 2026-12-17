@@ -1,0 +1,8 @@
+<header class="site-header">
+    <p class="site-title"><a href="{{ path('app_home') }}" rel="home">Занималник</a></p>
+    {% if wall is defined %}
+        <a class="blog-label" href="{{ path('app_blog') }}">← Всички теми</a>
+    {% else %}
+        <h1 class="blog-label">Блог</h1>
+    {% endif %}
+</header>

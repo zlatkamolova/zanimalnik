@@ -46,6 +46,9 @@ class Wall implements \Stringable, SluggableInterface
     #[ORM\Column(options: ['default' => true])]
     private bool $isOpen = true;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $apiEnabled = false;
+
     /** Without a slug it is made from the title when the post is saved; without a date the post is published now. */
     public function __construct(?string $slug = null, string $title = '', ?\DateTimeImmutable $publishedAt = null)
     {
@@ -120,6 +123,18 @@ class Wall implements \Stringable, SluggableInterface
     public function setIsOpen(bool $isOpen): static
     {
         $this->isOpen = $isOpen;
+
+        return $this;
+    }
+
+    public function isApiEnabled(): bool
+    {
+        return $this->apiEnabled;
+    }
+
+    public function setApiEnabled(bool $enabled): static
+    {
+        $this->apiEnabled = $enabled;
 
         return $this;
     }

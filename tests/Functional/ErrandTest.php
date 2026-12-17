@@ -423,6 +423,7 @@ final class ErrandTest extends WebDatabaseTestCase
 
     public function testLlmsTxtAsksProgramsToCarryTheErrandNotToRetellTheSite(): void
     {
+        $this->loadFixtures(); // Include a post which accepts API comments.
         $this->client->request('GET', '/llms.txt');
         $text = (string) $this->client->getResponse()->getContent();
 
