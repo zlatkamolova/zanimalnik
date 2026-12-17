@@ -1,7 +1,7 @@
 doctrine:
     dbal:
         # Managed by explicit DBAL migrations, outside ORM schema diffs.
-        schema_filter: '~^(?!tarot_(meaning|usage|draw|reading|guest_reading)$)~'
+        schema_filter: '~^(?!tarot_(meaning|usage|draw|reading|guest_reading|followup)$)~'
         url: '%env(resolve:DATABASE_URL)%'
 
         # IMPORTANT: You MUST configure your server version,
