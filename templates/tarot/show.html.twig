@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
-{% block title %}Карта на деня{% endblock %}
-{% block description %}Една карта таро, тема за размисъл и малка задача за днес.{% endblock %}
+{% block title %}Таро карта на деня – безплатно онлайн тълкуване{% endblock %}
+{% block description %}Виж своята таро карта за днес, значението ѝ в права или обърната позиция и една малка задача. Утре те чака ново теглене.{% endblock %}
 {% block robots %}<meta name="turbo-cache-control" content="no-cache">{% endblock %}
 
 {% block body %}
@@ -10,5 +10,6 @@
         <turbo-frame id="today-card" class="block">
             {{ include('tarot/_spread.html.twig', {card: card, answer: null}, with_context = false) }}
         </turbo-frame>
+        <p class="text-center"><a href="{{ path('app_tarot_guide') }}">Как работи виртуалната врачка?</a></p>
     </article>
 {% endblock %}

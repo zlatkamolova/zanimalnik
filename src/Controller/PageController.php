@@ -63,6 +63,8 @@ final class PageController extends AbstractController
             ['loc' => $url('app_home'), 'priority' => '1.0'],
             ['loc' => $url('app_quests'), 'priority' => '0.8'],
             ['loc' => $url('app_tarot'), 'priority' => '0.8'],
+            ['loc' => $url('app_tarot_guide'), 'priority' => '0.8'],
+            ['loc' => $url('app_blog'), 'priority' => '0.5'],
             ['loc' => $url('app_joke'), 'priority' => '0.3'],
             ['loc' => $url('app_about'), 'priority' => '0.3'],
         ];

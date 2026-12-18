@@ -1,0 +1,5 @@
+{% set graph = search_graph(app.request.attributes.get('_route'), canonical, page_title, page_description, wall|default(null)) %}
+{% if graph %}
+    {# Encode the whole graph, including any markup in editor-provided text, before embedding it. #}
+    <script type="application/ld+json" data-turbo-eval="false">{{ graph|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_THROW_ON_ERROR'))|raw }}</script>
+{% endif %}

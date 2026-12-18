@@ -121,6 +121,7 @@ final class WallController extends AbstractController
         return $this->render('wall/show.html.twig', [
             'wall' => $wall,
             'recent_posts' => \array_slice($others, 0, self::RECENT_POSTS),
+            'excerpt' => $this->text->excerpt($wall),
             'body' => $this->text->body($wall, $apiEnabled && $wall->isOpen()),
             'api_enabled' => $apiEnabled,
             // /api/bot-speak writes to the first post unless told otherwise, so every other post names itself

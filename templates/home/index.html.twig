@@ -1,5 +1,6 @@
 {% extends 'base.html.twig' %}
 
+{% block description %}Малки приключения за обикновените дни. Избери куест, размени бележка с непознат, изтегли таро карта за деня или издай забавно удостоверение на приятел.{% endblock %}
 {% block robots %}<meta name="turbo-cache-control" content="no-cache">{% endblock %}
 {% block body %}
     <section class="hero">
@@ -35,7 +36,7 @@
                 <path d="M100 6q0 12 10 12-10 0-10 12 0-12-10-12 10 0 10-12ZM39 18q0 10 8 10-8 0-8 10 0-10-8-10 8 0 8-10ZM125 24v12m-6-6h12M16 31h9m111 0h9"/>
                 <circle cx="53" cy="12" r="1.5"/><circle cx="112" cy="44" r="1.5"/>
             </svg>
-            <h2>Виртуална врачка</h2>
+            <h2><a href="{{ path('app_tarot_guide') }}">Виртуална врачка</a></h2>
             <p>Какво ти е на ума? Задай въпрос и изтегли отделна карта с лично тълкуване.</p>
             <a class="btn" href="{{ path('app_tarot_question') }}" data-turbo-prefetch="false">Задай личен въпрос</a>
             {% if not current_user() and guestOracle %}<small>Сега и без регистрация · веднъж на ден</small>{% endif %}

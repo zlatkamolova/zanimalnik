@@ -4,10 +4,10 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         {% set page_title = block('title') is defined and block('title')|trim is not empty
-            ? block('title')|trim ~ ' · Занималник'
-            : 'Занималник — куестове от реалния живот' %}
+            ? block('title')|metadata_text ~ ' · Занималник'
+            : 'Занималник – ежедневни предизвикателства, игри и таро' %}
         {% set page_description = block('description') is defined and block('description')|trim is not empty
-            ? block('description')|striptags|trim
+            ? block('description')|metadata_text
             : 'Куестове от реалния живот, които тренират внимание, нестандартно мислене, интуиция и усет за думите.' %}
         {% set canonical = block('canonical') is defined and block('canonical')|trim is not empty
             ? block('canonical')|trim
@@ -41,7 +41,8 @@
         <meta name="color-scheme" content="light dark">
         <meta name="theme-color" content="#f3e9d2" media="(prefers-color-scheme: light)">
         <meta name="theme-color" content="#1d1914" media="(prefers-color-scheme: dark)">
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><circle cx=%2232%22 cy=%2232%22 r=%2228%22 fill=%22%238a3b12%22/><text x=%2232%22 y=%2243%22 font-size=%2232%22 text-anchor=%22middle%22 fill=%22%23f3e9d2%22 font-family=%22serif%22>З</text></svg>">
+        <link rel="icon" href="/favicon.ico" sizes="64x64">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         <link rel="sitemap" type="application/xml" href="{{ path('app_sitemap') }}">
 
         {% block stylesheets %}{% endblock %}
@@ -76,5 +77,9 @@
                 </p>
             </div>
         </footer>
+        {# Turbo keeps scripts from the head on later visits. Page-specific JSON-LD belongs in the replaced body. #}
+        {% if has_canonical and 'noindex' not in block('robots') %}
+            {{ include('_search.html.twig', {canonical: canonical, page_title: page_title, page_description: page_description}, with_context = false) }}
+        {% endif %}
     </body>
 </html>

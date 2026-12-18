@@ -29,6 +29,7 @@ final class PublicPagesTest extends WebDatabaseTestCase
         yield 'бюро за удостоверения' => ['/udostoverenia'];
         yield 'регистър на удостоверенията' => ['/udostoverenia/registar'];
         yield 'страницата на бюрото вместо удостоверение' => ['/u/1'];
+        yield 'виртуална врачка' => ['/virtualna-vrachka'];
         yield 'карта на деня' => ['/karta-na-denya'];
         yield 'заръка на деня' => ['/zaraka'];
         yield 'заръка по ключ' => ['/zaraka/dzhob'];
@@ -218,7 +219,10 @@ final class PublicPagesTest extends WebDatabaseTestCase
         $xml = simplexml_load_string((string) $this->client->getResponse()->getContent());
         $locs = array_map('strval', $xml->xpath('//*[local-name()="loc"]'));
         self::assertContains('http://localhost/shega-na-denya', $locs);
-        self::assertCount(5 + 4 + 8 + 1 + 2 + 1, $locs, 'home, quests, about, tarot, joke + 4 paths + 8 published quests + the wall of comments + the bureau of certificates and its register + the errand');
+        self::assertContains('http://localhost/virtualna-vrachka', $locs);
+        self::assertContains('http://localhost/blog', $locs);
+        self::assertNotContains('http://localhost/karta-na-denya/vapros', $locs);
+        self::assertCount(7 + 4 + 8 + 1 + 2 + 1, $locs, 'home, quests, about, tarot, guide, blog, joke + 4 paths + 8 published quests + the wall of comments + the bureau of certificates and its register + the errand');
         self::assertContains('http://localhost/kuest/mnogolikata-duma', $locs);
 
         $this->client->request('GET', '/robots.txt');

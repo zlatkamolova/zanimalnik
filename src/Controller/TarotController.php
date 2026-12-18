@@ -66,6 +66,13 @@ final class TarotController extends AbstractController
         return $this->render('tarot/show.html.twig', ['day' => $day, 'card' => $card], $response);
     }
 
+    /** The public introduction never looks up a reading or draws a card. */
+    #[Route('/virtualna-vrachka', name: 'app_tarot_guide', methods: ['GET'])]
+    public function guide(): Response
+    {
+        return $this->render('tarot/guide.html.twig', ['guestEnabled' => $this->guestEnabled]);
+    }
+
     #[Route('/karta-na-denya/vapros', name: 'app_tarot_question', methods: ['GET'])]
     public function question(Request $request, Readings $readings, Challenge $challenge): Response
     {
