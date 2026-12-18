@@ -102,7 +102,7 @@ final class JokeCrudController extends AbstractCrudController
 
         yield BooleanField::new('isActive', 'Активен')
             ->renderAsSwitch(Crud::PAGE_INDEX === $pageName)
-            ->setHelp('Само активните записи могат да бъдат избрани за деня.');
+            ->setHelp('Активните записи се виждат веднага във „Всички шеги“ и участват в избора за деня.');
 
         yield DateField::new('lastShownOn', 'Последно показван')->onlyOnIndex();
     }
