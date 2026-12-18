@@ -8,6 +8,7 @@ use App\Entity\ErrandAnswer;
 use App\Entity\Setting;
 use App\Errand\ErrandService;
 use App\Repository\CertificateRepository;
+use App\Repository\JokeRepository;
 use App\Repository\SettingRepository;
 use App\Repository\WallRepository;
 use App\Seed\ExampleContent;
@@ -26,6 +27,14 @@ final class PageController extends AbstractController
     public function joke(DailyJokeService $jokes): Response
     {
         return $this->render('page/joke.html.twig', ['joke' => $jokes->forDate()]);
+    }
+
+    #[Route('/shegi', name: 'app_jokes', methods: ['GET'])]
+    public function jokes(JokeRepository $jokes): Response
+    {
+        return $this->render('page/jokes.html.twig', [
+            'jokes' => $jokes->findBy(['isActive' => true], ['createdAt' => 'DESC', 'id' => 'DESC']),
+        ]);
     }
 
     #[Route('/za-sajta', name: 'app_about', methods: ['GET'])]
@@ -65,6 +74,7 @@ final class PageController extends AbstractController
             ['loc' => $url('app_tarot'), 'priority' => '0.8'],
             ['loc' => $url('app_tarot_guide'), 'priority' => '0.8'],
             ['loc' => $url('app_blog'), 'priority' => '0.5'],
+            ['loc' => $url('app_jokes'), 'priority' => '0.5'],
             ['loc' => $url('app_joke'), 'priority' => '0.3'],
             ['loc' => $url('app_about'), 'priority' => '0.3'],
         ];

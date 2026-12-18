@@ -75,6 +75,8 @@ final class AdminJokeTest extends WebDatabaseTestCase
         $this->client->request('GET', '/shega-na-denya');
         self::assertSelectorTextSame('#joke-title', 'Меме на деня');
         self::assertSelectorExists('img.joke-image[alt="Котка гледа карта наобратно"][src^="/uploads/jokes/"]');
+        $this->client->request('GET', '/shegi');
+        self::assertSelectorExists('img.joke-image[alt="Котка гледа карта наобратно"][loading="lazy"]');
     }
 
     public function testEmptyEntryAndImageWithoutDescriptionAreRejectedInBulgarian(): void
