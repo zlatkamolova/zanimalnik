@@ -40,7 +40,8 @@
     padding: .9rem 1.4rem; font-size: 1.12rem; margin-top: .35rem; max-width: 100%;
 }
 .tarot-invite .btn:hover { background: #fff0cf; }
-.tarot-invite .btn:focus-visible { outline-color: white; }
+.tarot-invite a:focus-visible { outline-color: white; }
+.tarot-invite .oracle-jump { color: #ffdaa0; text-decoration: underline; font-size: .94rem; }
 @media (max-width: 52rem) {
     .tarot-front { grid-template-columns: 1fr; }
     .tarot-invite { grid-row: 1; padding: 1.5rem 1.2rem; gap: .45rem; }
@@ -155,9 +156,9 @@
 }
 
 /* Ти или врачката? */
-.duel-invite, .duel-score, .duel-round { --violet: #713852; --gold: #a77732; }
+.duel-invite, .duel-score, .duel-round, .oracle-demo { --violet: #713852; --gold: #a77732; }
 @media (prefers-color-scheme: dark) {
-    .duel-invite, .duel-score, .duel-round { --violet: #efb4cf; --gold: #dfb672; }
+    .duel-invite, .duel-score, .duel-round, .oracle-demo { --violet: #efb4cf; --gold: #dfb672; }
 }
 .duel-invite, .duel-score, .duel-reminder {
     border-block: 1px solid var(--rule); padding: .3rem 0;
@@ -209,7 +210,9 @@
 .duel-reply form { margin-top: .75rem; }
 
 /* The public introduction uses a fixed example, independent of the visitor's reading. */
-.tarot-invite h2 a { color: inherit; }
+.oracle-examples { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1.25rem; font-size: .94rem; }
+.oracle-examples a { padding-block: .4rem; text-decoration: underline; }
+.oracle-example, .oracle-demo { scroll-margin-top: 6rem; }
 .oracle-guide .tarot-invite { border-radius: 1rem; padding: 2.2rem 1.5rem; }
 .oracle-guide .tarot-invite p { max-width: 53ch; line-height: 1.65; }
 .oracle-guide .tarot-invite .eyebrow { color: #ffdaa0; letter-spacing: .12em; }
@@ -223,7 +226,7 @@
     box-shadow: var(--shadow);
 }
 .oracle-guide h2 { font-size: clamp(1.6rem, 3.5vw, 2rem); margin-block: .6rem; }
-.oracle-example p + p, .oracle-guide-notes p + p, .oracle-guide-notes p + h2 { margin-top: 1.3rem; }
+.oracle-example p + p { margin-top: 1.3rem; }
 .oracle-example strong { color: var(--accent); }
 .oracle-guide-notes a { text-decoration: underline; }
 @media (max-width: 37rem) {
@@ -231,4 +234,39 @@
     .oracle-example img { float: left; width: 23%; margin: .5rem 1.2rem .7rem .4rem; }
     .oracle-example .eyebrow { font-size: .68rem; letter-spacing: .09em; }
     .oracle-example p + p { clear: both; }
+}
+
+/* Fictional game on the public guide. */
+.oracle-demo {
+    max-width: 42rem; margin: 2rem auto 0; padding-top: 2rem;
+    border-top: 1px solid var(--rule);
+    line-height: 1.6;
+}
+.oracle-demo header, .demo-result, .demo-play { text-align: center; }
+.oracle-demo h2 { font-size: clamp(2.2rem, 6vw, 3rem); color: var(--violet); margin-block: .35rem; }
+.demo-question {
+    display: flex; align-items: center; gap: 1.5rem; margin: 1.65rem 0 1.25rem;
+    font: 600 clamp(1.45rem, 3vw, 1.75rem)/1.2 var(--font-serif);
+}
+.demo-cats { width: 8.5rem; flex: none; color: var(--violet); }
+.demo-reveal { margin-top: 1rem; text-align: center; }
+.demo-reveal summary {
+    display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
+    min-height: 44px; padding: .6rem 1rem; border-radius: .65rem;
+    list-style: none; cursor: pointer; color: var(--violet); font-weight: 750;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.demo-reveal summary:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+.demo-reveal summary::-webkit-details-marker,
+.demo-reveal:not([open]) summary span + span,
+.demo-reveal[open] summary span:first-child { display: none; }
+.demo-reveal[open] summary svg { transform: rotate(180deg); }
+.demo-result { margin-top: 1rem; padding: 1.3rem; background: var(--paper) var(--grain); border-radius: .85rem; border: 1px dashed var(--rule); }
+.demo-result p:first-child { max-width: 42ch; margin-inline: auto; font: 600 1.45rem/1.3 var(--font-serif); }
+.demo-result h3 { margin: 1rem 0 .4rem; font-size: 1.65rem; color: var(--violet); }
+.demo-play { display: grid; justify-items: center; gap: .7rem; margin: 1.5rem auto 0; max-width: 54ch; }
+.demo-play small { color: var(--ink-soft); }
+@media (max-width: 37rem) {
+    .demo-question { flex-direction: column; gap: .6rem; margin-top: 1rem; text-align: center; }
+    .demo-cats { width: 7rem; }
 }

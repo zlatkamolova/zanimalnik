@@ -66,17 +66,23 @@ final class SearchTest extends WebDatabaseTestCase
     public function testOracleIntroIsPublicAndDoesNotUseTheQuestionAllowance(): void
     {
         $home = $this->client->request('GET', '/');
-        self::assertSame('/virtualna-vrachka', $home->filter('.tarot-invite h2 a')->attr('href'));
+        self::assertSame('/virtualna-vrachka', $home->selectLink('Как работи врачката?')->attr('href'));
         self::assertSame('/karta-na-denya/vapros', $home->filter('.tarot-invite .btn')->attr('href'));
+        $this->client->request('GET', '/karta-na-denya');
+        self::assertSelectorExists('main a[href="/virtualna-vrachka"]');
         $db = $this->em->getConnection();
         $requests = (int) $db->fetchOne('SELECT SUM(requests) FROM tarot_usage');
-        $this->client->request('GET', '/virtualna-vrachka');
+        $guide = $this->client->request('GET', '/virtualna-vrachka');
         self::assertSelectorNotExists('main form');
         self::assertSelectorTextContains('.oracle-example', 'Примерно тълкуване');
         self::assertSelectorExists('main a[href="/karta-na-denya/vapros"]');
         self::assertSame([], $this->client->getResponse()->headers->getCookies());
         self::assertSame($requests, (int) $db->fetchOne('SELECT SUM(requests) FROM tarot_usage'));
         $this->client->request('GET', '/karta-na-denya/vapros');
+        foreach (['talkuvane', 'ti-ili-vrachkata'] as $section) {
+            self::assertSelectorExists('.oracle-examples a[href="/virtualna-vrachka#'.$section.'"][target="_blank"]');
+            self::assertCount(1, $guide->filter('section#'.$section));
+        }
         self::assertSelectorExists('meta[name=robots][content=noindex]');
         self::assertSelectorNotExists(self::JSON);
         $this->client->request('GET', '/u/999999');

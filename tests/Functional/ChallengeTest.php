@@ -30,6 +30,47 @@ final class ChallengeTest extends WebDatabaseTestCase
         $this->player = $this->createUser('player@example.org', []);
     }
 
+    public function testPublicDemoLeadsThroughLoginToAnEmptyGameWithoutSpendingAQuestion(): void
+    {
+        $guide = $this->client->request('GET', '/virtualna-vrachka');
+        self::assertSelectorTextContains('.demo-question', 'трета котка');
+        self::assertSelectorCount(2, '.oracle-demo .duel-pair > div');
+        self::assertSelectorExists('.demo-reveal:not([open]) summary');
+        self::assertSelectorTextContains('.demo-result', 'четвърта котка');
+        self::assertSelectorTextContains('.demo-result', 'Мета шок');
+        self::assertSelectorNotExists('main form');
+
+        $login = $this->client->click($guide->selectLink('Предизвикай врачката')->link());
+        $form = $login->filter('form')->form(['_username' => $this->player->getEmail(), '_password' => 'test-password-123']);
+        $this->client->submit($form, [], ['HTTP_ORIGIN' => 'http://localhost']);
+        self::assertResponseRedirects(self::ASK.'?igra=1');
+        $this->client->followRedirect();
+        self::assertSelectorTextSame('.duel-invite[open] textarea#guess', '');
+        self::assertSelectorCount(2, '.oracle-examples a');
+        self::assertSelectorTextSame('textarea#question', '');
+        self::assertSame([], $this->oracle->calls);
+        self::assertFalse(static::getContainer()->get(Readings::class)->spent($this->player->getId(), DailyCard::today()));
+    }
+
+    public function testDemoStaysFictionalAndPlayLinkRespectsAnExistingReading(): void
+    {
+        $this->client->loginUser($this->player);
+        $readings = static::getContainer()->get(Readings::class);
+        $readings->submit($this->player->getId(), DailyCard::today(), 'Кога ще завали?', 'Следобед ще вали.');
+
+        $guide = $this->client->request('GET', '/virtualna-vrachka');
+        self::assertSelectorTextContains('.demo-question', 'трета котка');
+        self::assertStringNotContainsString('Кога ще завали?', $guide->html());
+        self::assertStringNotContainsString('Следобед ще вали.', $guide->html());
+        $link = $guide->selectLink('Предизвикай врачката');
+        self::assertSame(self::ASK.'?igra=1', $link->attr('href'));
+        $this->client->click($link->link());
+        self::assertSelectorTextContains('#vrachka', 'Кога ще завали?');
+        self::assertSelectorNotExists('.oracle-examples');
+        self::assertSelectorNotExists('textarea#question');
+        self::assertCount(1, $this->oracle->calls);
+    }
+
     public function testFullRoundIsBlindPrivateAndOnlyCountedOnce(): void
     {
         $this->client->loginUser($this->player);
