@@ -7,7 +7,8 @@
         <p class="joke-text break-words">{{ joke.text|nl2br }}</p>
     {% endif %}
     <figcaption class="joke-caption">
-        <a href="{{ path('app_jokes', {_fragment: anchor}) }}" class="eyebrow">{{ joke.typeLabel }} №{{ joke.id }}</a>
+        {# Native fragment navigation also sets :target when arriving from the daily page. #}
+        <a href="{{ path('app_jokes', {_fragment: anchor}) }}" data-turbo="false" class="eyebrow">{{ joke.typeLabel }} №{{ joke.id }}</a>
         <span hidden data-controller="share" data-share-title-value="{{ joke.typeLabel }} · Занималник"
               data-share-url-value="{{ url('app_jokes', {_fragment: anchor}) }}">
             <button type="button" data-action="share#share">

@@ -192,6 +192,7 @@ final class PublicPagesTest extends WebDatabaseTestCase
         $home = $this->client->request('GET', '/');
         self::assertSelectorNotExists('main .joke-note');
         self::assertSelectorNotExists('#site-nav a[href="/shega-na-denya"]');
+        self::assertSelectorNotExists('.site-footer a[href="/shegi"]');
         self::assertSame(0, (int) $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM jokes WHERE last_shown_on IS NOT NULL'));
         $link = $home->filter('.site-footer a[href="/shega-na-denya"]');
         self::assertSame('Шега на деня', $link->text());
@@ -214,8 +215,7 @@ final class PublicPagesTest extends WebDatabaseTestCase
         $this->em->persist($hidden);
         $this->em->persist($latest);
         $this->em->flush();
-        $home = $this->client->request('GET', '/');
-        $archive = $this->client->click($home->filter('.site-footer a[href="/shegi"]')->link());
+        $archive = $this->client->request('GET', '/shegi');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('.account-tabs a[aria-current="page"][href="/shegi"]');
         self::assertSelectorExists('.account-tabs a[href="/shega-na-denya"]');
