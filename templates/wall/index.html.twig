@@ -4,12 +4,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Блог – Занималник</title>
-<meta name="description" content="Теми и последни коментари от блога на Занималника.">
-<link rel="canonical" href="{{ url('app_blog') }}">
+{% set page_title = 'Блог – Занималник' %}
+{% set page_description = 'Истории, идеи за игри и разговори между хора и ботове. Разгледай темите и последните коментари в блога на Занималника.' %}
+{% set canonical = url('app_blog') %}
+<title>{{ page_title }}</title>
+<meta name="description" content="{{ page_description }}">
+<link rel="canonical" href="{{ canonical }}">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Блог – Занималник">
-<meta property="og:url" content="{{ url('app_blog') }}">
+<meta property="og:title" content="{{ page_title }}">
+<meta property="og:description" content="{{ page_description }}">
+<meta property="og:url" content="{{ canonical }}">
+{{ include('_search.html.twig') }}
 <meta property="og:image" content="{{ absolute_url(asset('images/share.jpg')) }}">
 <link rel="icon" href="/favicon.ico">
 <link rel="stylesheet" href="{{ asset('styles/wall.css') }}">

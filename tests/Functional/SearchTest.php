@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Tests\Functional;
+
+use App\Entity\Quest;
+use App\Entity\Wall;
+use App\Tests\Support\WebDatabaseTestCase;
+use Symfony\Component\DomCrawler\Crawler;
+
+final class SearchTest extends WebDatabaseTestCase
+{
+    private const JSON = 'script[type="application/ld+json"]';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->loadFixtures();
+    }
+
+    private function graph(Crawler $page): array
+    {
+        self::assertCount(1, $page->filter(self::JSON));
+        $data = json_decode($page->filter(self::JSON)->getNode(0)->textContent, true, flags: \JSON_THROW_ON_ERROR);
+        self::assertSame('https://schema.org', $data['@context']);
+
+        return $data['@graph'];
+    }
+
+    public function testSitemapUrlsDescribeOnlyTheirOwnPublicPage(): void
+    {
+        $this->client->request('GET', '/sitemap.xml');
+        $xml = simplexml_load_string((string) $this->client->getResponse()->getContent());
+        $urls = array_map('strval', $xml->xpath('//*[local-name()="loc"]'));
+        self::assertSame($urls, array_unique($urls));
+        foreach ($urls as $url) {
+            $page = $this->client->request('GET', $url);
+            self::assertResponseIsSuccessful($url);
+            self::assertSelectorNotExists('meta[name=robots][content*=noindex]');
+            self::assertSame($url, $page->filter('link[rel=canonical]')->attr('href'));
+            $nodes = $this->graph($page);
+            $node = array_pop($nodes);
+            self::assertSame($url, $node['url']);
+            self::assertSame($page->filter('title')->text(), $node['name']);
+            self::assertSame($page->filter('meta[name=description]')->attr('content'), $node['description']);
+            self::assertSame('http://localhost/#website', $node['isPartOf']['@id']);
+            if ('http://localhost/' === $url) {
+                self::assertSame('WebSite', $nodes[0]['@type']);
+                self::assertSame('Занималник', $nodes[0]['name']);
+                self::assertContains('zanimalnik.com', $nodes[0]['alternateName']);
+                self::assertSame($url, $nodes[0]['url']);
+                continue;
+            }
+
+            self::assertSame('BreadcrumbList', $node['breadcrumb']['@type']);
+            $trail = $node['breadcrumb']['itemListElement'];
+            self::assertSame(range(1, count($trail)), array_column($trail, 'position'));
+            self::assertSame('http://localhost/', $trail[0]['item']);
+            self::assertSame($url, end($trail)['item']);
+            foreach ($trail as $crumb) {
+                self::assertNotEmpty($crumb['name']);
+                self::assertContains($crumb['item'], $urls);
+            }
+        }
+    }
+
+    public function testOracleIntroIsPublicAndDoesNotUseTheQuestionAllowance(): void
+    {
+        $home = $this->client->request('GET', '/');
+        self::assertSame('/virtualna-vrachka', $home->filter('.tarot-invite h2 a')->attr('href'));
+        self::assertSame('/karta-na-denya/vapros', $home->filter('.tarot-invite .btn')->attr('href'));
+        $db = $this->em->getConnection();
+        $requests = (int) $db->fetchOne('SELECT SUM(requests) FROM tarot_usage');
+        $this->client->request('GET', '/virtualna-vrachka');
+        self::assertSelectorNotExists('main form');
+        self::assertSelectorTextContains('.oracle-example', 'Примерно тълкуване');
+        self::assertSelectorExists('main a[href="/karta-na-denya/vapros"]');
+        self::assertSame([], $this->client->getResponse()->headers->getCookies());
+        self::assertSame($requests, (int) $db->fetchOne('SELECT SUM(requests) FROM tarot_usage'));
+        $this->client->request('GET', '/karta-na-denya/vapros');
+        self::assertSelectorExists('meta[name=robots][content=noindex]');
+        self::assertSelectorNotExists(self::JSON);
+        $this->client->request('GET', '/u/999999');
+        self::assertSelectorExists('meta[name=robots][content=noindex]');
+        self::assertSelectorNotExists(self::JSON);
+    }
+
+    public function testEditorTextIsEscapedExactlyOnceInHtmlAndCannotCloseJsonScript(): void
+    {
+        $title = 'Слънце & луна "</script><em id="boom">"';
+        $wall = (new Wall('luna', $title, new \DateTimeImmutable('2026-12-10 14:50:00')))->setBody('<p>Въпрос &amp; отговор</p>');
+        $this->em->persist($wall);
+        $quest = $this->em->getRepository(Quest::class)->findOneBy(['slug' => 'mnogolikata-duma']);
+        $quest->setTitle($title)->setSummary('Две думи & един въпрос');
+        $this->em->flush();
+        $post = $this->client->request('GET', '/blog/2026/12/10/luna/');
+        $page = $this->graph($post)[0];
+        self::assertSame('BlogPosting', $page['mainEntity']['@type']);
+        self::assertSame($title, $page['mainEntity']['headline']);
+        self::assertSame('Въпрос & отговор', $page['description']);
+        self::assertSelectorNotExists('#boom');
+        $questPage = $this->client->request('GET', '/kuest/'.$quest->getSlug());
+        $page = $this->graph($questPage)[0];
+        self::assertSame($title.' · Занималник', $page['name']);
+        self::assertSame($page['name'], $questPage->filter('title')->text());
+        self::assertSame('Две думи & един въпрос', $page['description']);
+        self::assertSelectorNotExists('#boom');
+    }
+}

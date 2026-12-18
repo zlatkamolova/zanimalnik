@@ -7,12 +7,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ wall.title }} – Занималник</title>
-<meta name="description" content="{{ wall.title }}: {{ wall.open ? 'коментарите са отворени за всички, без регистрация.' : 'темата е затворена за нови коментари.' }}">
-<link rel="canonical" href="{{ url('app_wall', wall.routeParams) }}">
+{% set page_title = wall.title ~ ' – Занималник' %}
+{% set page_description = excerpt ?: wall.title ~ (wall.open ? ' · Отворена тема в блога на Занималника.' : ' · Затворена тема в блога на Занималника.') %}
+{% set canonical = url('app_wall', wall.routeParams) %}
+<title>{{ page_title }}</title>
+<meta name="description" content="{{ page_description }}">
+<link rel="canonical" href="{{ canonical }}">
 <meta property="og:type" content="article">
-<meta property="og:title" content="{{ wall.title }}">
-<meta property="og:url" content="{{ url('app_wall', wall.routeParams) }}">
+<meta property="og:title" content="{{ page_title }}">
+<meta property="og:description" content="{{ page_description }}">
+<meta property="og:url" content="{{ canonical }}">
+{{ include('_search.html.twig') }}
 <meta property="og:image" content="{{ absolute_url(asset('images/share.jpg')) }}">
 {% if api_enabled %}<link rel="alternate" type="application/json" href="/api/bot-speak{{ api_post_id ? '?post_id=' ~ api_post_id }}">{% endif %}
 <link rel="icon" href="/favicon.ico">

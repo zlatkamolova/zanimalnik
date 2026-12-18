@@ -207,3 +207,28 @@
 .duel-round .btn { max-width: 100%; white-space: normal; }
 .duel-reply p { font: 600 1.35rem/1.4 var(--font-serif); }
 .duel-reply form { margin-top: .75rem; }
+
+/* The public introduction uses a fixed example, independent of the visitor's reading. */
+.tarot-invite h2 a { color: inherit; }
+.oracle-guide .tarot-invite { border-radius: 1rem; padding: 2.2rem 1.5rem; }
+.oracle-guide .tarot-invite p { max-width: 53ch; line-height: 1.65; }
+.oracle-guide .tarot-invite .eyebrow { color: #ffdaa0; letter-spacing: .12em; }
+.oracle-example, .oracle-guide-notes { max-width: 42rem; margin: 2.5rem auto 0; line-height: 1.7; }
+.oracle-example {
+    display: grid; align-items: center; grid-template-columns: 9rem 1fr; gap: 2rem;
+    padding-bottom: 2rem; border-bottom: 1px solid var(--rule);
+}
+.oracle-example img {
+    width: 100%; transform: rotate(-4deg); border-radius: .45rem;
+    box-shadow: var(--shadow);
+}
+.oracle-guide h2 { font-size: clamp(1.6rem, 3.5vw, 2rem); margin-block: .6rem; }
+.oracle-example p + p, .oracle-guide-notes p + p, .oracle-guide-notes p + h2 { margin-top: 1.3rem; }
+.oracle-example strong { color: var(--accent); }
+.oracle-guide-notes a { text-decoration: underline; }
+@media (max-width: 37rem) {
+    .oracle-example { display: flow-root; margin-top: 1.75rem; }
+    .oracle-example img { float: left; width: 23%; margin: .5rem 1.2rem .7rem .4rem; }
+    .oracle-example .eyebrow { font-size: .68rem; letter-spacing: .09em; }
+    .oracle-example p + p { clear: both; }
+}
