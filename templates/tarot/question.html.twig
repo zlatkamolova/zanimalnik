@@ -8,6 +8,12 @@
         {{ include('tarot/_header.html.twig', {day: day}, with_context = false) }}
         <section id="vrachka" class="space-y-4">
             {% set tokenId = (guest ? 'tarot-guest-' : 'tarot-') ~ day %}
+            {% if not reading %}
+                <p class="oracle-examples">
+                    <a href="{{ path('app_tarot_guide', {_fragment: 'talkuvane'}) }}" target="_blank" rel="noopener">Примерно тълкуване<span class="sr-only"> (отваря се в нов раздел)</span></a>
+                    <a href="{{ path('app_tarot_guide', {_fragment: 'ti-ili-vrachkata'}) }}" target="_blank" rel="noopener">Примерна игра<span class="sr-only"> (отваря се в нов раздел)</span></a>
+                </p>
+            {% endif %}
             {% if pending %}
                 <aside class="duel-reminder">
                     <div><strong>Имаме неуредени сметки.</strong>
@@ -63,7 +69,7 @@
                         {{ f.counter('question_counter', questionLimit) }}
                     </div>
                     {% if games %}
-                        <details class="duel-invite" data-controller="challenge" data-action="toggle->challenge#sync">
+                        <details class="duel-invite"{% if app.request.query.get('igra') == '1' %} open{% endif %} data-controller="challenge" data-action="toggle->challenge#sync">
                             <summary>
                                 <span><strong>Ти или врачката?</strong>Мислиш, че ще познаеш по-добре от мен?</span>
                                 <span class="duel-accept">Приемам предизвикателството</span>
