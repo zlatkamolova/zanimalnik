@@ -157,16 +157,24 @@ final class ChallengeTest extends WebDatabaseTestCase
             'prediction' => 'Пътепис.',
         ];
         $cues = [
-            'game_me' => 'Човекът позна.',
-            'game_teller' => 'Ти позна.',
-            'game_both' => 'И двамата познахте.',
-            'game_neither' => 'Никой не позна.',
-            'game_meta' => 'Мета шок.',
+            'game_me' => 'през зъби',
+            'game_teller' => 'уж скромно',
+            'game_both' => 'основната заслуга',
+            'game_neither' => 'оправдание',
+            'game_meta' => 'загадката',
         ];
         foreach (Challenge::RESULTS as $rating => $result) {
             $story = 'game_me' === $rating ? 'Библиотекарят препоръча стихосбирка. Обяви себе си за победител!' : null;
             $this->oracle->react($card, ['rating' => $rating, 'outcome' => $story] + $round, []);
             [$prompt, $input] = array_pop($this->oracle->calls);
+            self::assertStringContainsString('убедена в дарбата си', $prompt);
+            self::assertStringContainsString('без хумор и съревнование', $prompt);
+            self::assertSame(null !== $story, str_contains($prompt, 'детайл от „какво стана“'));
+            self::assertSame(null === $story, str_contains($prompt, 'Не гадай какво е станало'));
+            self::assertStringContainsString('Не обявявай кой позна', $prompt);
+            self::assertStringContainsString('не преразказвай случилото се', $prompt);
+            self::assertStringContainsString('Ако няма повод за шега', $prompt);
+            self::assertStringNotContainsString('Добави второ само', $prompt);
             foreach ($cues as $key => $cue) {
                 self::assertSame($rating === $key, str_contains($prompt, $cue));
             }
