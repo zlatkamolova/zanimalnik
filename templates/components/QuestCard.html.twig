@@ -9,27 +9,28 @@
     <div class="quest-card-body">
         <p class="quest-card-paths">
             {% for p in quest.allPaths %}
-                <span class="path-chip" style="--path: {{ p.color }}">{{ p.name }}</span>
+                <span class="path-chip" style="--path: {{ p.color }}">{{ p.name|localize }}</span>
             {% endfor %}
         </p>
         <h{{ headingLevel }} class="quest-card-title">
-            <a href="{{ path('app_quest', {slug: quest.slug}) }}" class="stretched-link">{{ quest.title }}</a>
+            <a href="{{ path('app_quest', {slug: quest.slug}) }}" class="stretched-link">{{ quest.title|localize }}</a>
         </h{{ headingLevel }}>
-        <p class="quest-card-summary">{{ quest.summary }}</p>
+        {{ include('_pending.html.twig', {sources: [quest.title, quest.summary, quest.duration]|merge(quest.allPaths|map(p => p.name))|merge(quest.tags|map(t => t.name))}) }}
+        <p class="quest-card-summary">{{ quest.summary|localize }}</p>
         {# plain labels, not links: the whole card is already one link #}
         {% if quest.tags is not empty %}
             <p class="quest-card-tags">
-                <span class="sr-only">Тагове:</span>
+                <span class="sr-only">{{ 'Тагове:'|trans }}</span>
                 {% for tag in quest.tags %}
-                    <span>#{{ tag.name }}</span>
+                    <span>#{{ tag.name|localize }}</span>
                 {% endfor %}
             </p>
         {% endif %}
         <p class="quest-card-meta">
             <twig:Difficulty :level="quest.difficulty"/>
             <span aria-hidden="true">·</span>
-            <span>{{ quest.duration }}</span>
-            {% if quest.pdfPath %}<span aria-hidden="true">·</span><span>с лист за изтегляне</span>{% endif %}
+            <span>{{ quest.duration|localize }}</span>
+            {% if quest.pdfPath %}<span aria-hidden="true">·</span><span>{{ 'с лист за изтегляне'|trans }}</span>{% endif %}
         </p>
     </div>
     <span class="scroll-rod" aria-hidden="true"></span>

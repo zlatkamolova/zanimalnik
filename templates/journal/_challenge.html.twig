@@ -1,56 +1,56 @@
 {% import '_form.html.twig' as f %}
 <section id="game-{{ day }}" class="duel-round">
-    <h3>Ти или врачката?</h3>
+    <h3>{{ 'Ти или врачката?'|trans }}</h3>
     {{ include('tarot/_predictions.html.twig', {game: game}, with_context = false) }}
     {% if not game.prediction %}
-        <p>Врачката не успя да даде прогноза. Тази игра не влиза в сметките.</p>
-        {% if day == today %}<a href="{{ path('app_tarot_question') }}">Към днешния въпрос →</a>{% endif %}
+        <p>{{ 'Врачката не успя да даде прогноза. Тази игра не влиза в сметките.'|trans }}</p>
+        {% if day == today %}<a href="{{ path('app_tarot_question') }}">{{ 'Към днешния въпрос →'|trans }}</a>{% endif %}
     {% elseif entry.rating %}
         {% if game.outcome is not null %}
-            <div class="duel-outcome"><h4>Какво се случи</h4><p>{{ game.outcome }}</p></div>
+            <div class="duel-outcome"><h4>{{ 'Какво се случи'|trans }}</h4><p>{{ game.outcome }}</p></div>
         {% endif %}
         <div class="duel-reply">
-            <h4>{{ labels[entry.rating] }}</h4>
+            <h4>{{ labels[entry.rating]|trans }}</h4>
             {% if game.reaction is not null %}
                 <p>{{ game.reaction }}</p>
             {% elseif game.busy %}
-                <p role="status">Врачката подбира думите си. Презареди след малко.</p>
+                <p role="status">{{ 'Врачката подбира думите си. Презареди след малко.'|trans }}</p>
             {% else %}
-                <p>Резултатът е записан. Врачката остана без думи.</p>
+                <p>{{ 'Резултатът е записан. Врачката остана без думи.'|trans }}</p>
                 {% if today <= game.deadline and game.attempts < maxAttempts %}
                     {% if available %}
                         <form method="post" data-turbo="false" action="{{ path('app_journal_questions_game', {day: day, action: 'retry'}) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token(token ~ 'retry') }}">
-                            <button class="btn btn-outline">Опитай пак</button>
+                            <button class="btn btn-outline">{{ 'Опитай пак'|trans }}</button>
                         </form>
                     {% else %}
-                        <p>В момента врачката си почива.</p>
+                        <p>{{ 'В момента врачката си почива.'|trans }}</p>
                     {% endif %}
                 {% endif %}
             {% endif %}
         </div>
     {% elseif today > game.deadline %}
-        <p>Срокът за отговор изтече. Тази игра остава извън сметките.</p>
+        <p>{{ 'Срокът за отговор изтече. Тази игра остава извън сметките.'|trans }}</p>
     {% else %}
         <form class="reading-form" method="post" data-turbo="false" action="{{ path('app_journal_questions_game', {day: day, action: 'finish'}) }}">
             <input type="hidden" name="_token" value="{{ csrf_token(token ~ 'finish') }}">
             <fieldset>
-                <legend>Е, кой позна?</legend>
-                <p class="field-help">Избираш веднъж, до {{ game.deadline|format_date(pattern: 'd MMMM', locale: 'bg') }} включително.</p>
+                <legend>{{ 'Е, кой позна?'|trans }}</legend>
+                <p class="field-help">{{ 'Избираш веднъж, до'|trans }} {{ game.deadline|format_date(pattern: 'd MMMM', locale: app.request.locale) }} {{ 'включително.'|trans }}</p>
                 <div class="reading-ratings">
                     {% for key, option in results %}
-                        <label><input type="radio" name="verdict" value="{{ key }}" required> {{ option.button }}</label>
+                        <label><input type="radio" name="verdict" value="{{ key }}" required> {{ option.button|trans }}</label>
                     {% endfor %}
                 </div>
             </fieldset>
             <div class="reading-field" data-controller="counter">
-                <label for="outcome-{{ day }}">Какво стана? <span>по желание</span></label>
+                <label for="outcome-{{ day }}">{{ 'Какво стана?'|trans }} <span>{{ 'по желание'|trans }}</span></label>
                 <textarea class="field-input" rows="2" name="outcome" id="outcome-{{ day }}" maxlength="300"
                           aria-describedby="outcome-count-{{ day }} share-{{ day }}"></textarea>
                 {{ f.counter('outcome-count-' ~ day, 300) }}
-                <p class="field-help" id="share-{{ day }}">Врачката ще види разказа и двете прогнози. Личната бележка остава само за теб. <a href="{{ path('app_privacy') }}#igra">Какво изпращаме до OpenAI?</a></p>
+                <p class="field-help" id="share-{{ day }}">{{ 'Врачката ще види разказа и двете прогнози. Личната бележка остава само за теб.'|trans }} <a href="{{ path('app_privacy') }}#igra">{{ 'Какво изпращаме до OpenAI?'|trans }}</a></p>
             </div>
-            <div><button class="btn">{{ available ? 'Виж какво ще каже врачката' : 'Запази резултата' }}</button></div>
+            <div><button class="btn">{{ available ? ('Виж какво ще каже врачката'|trans) : ('Запази резултата'|trans) }}</button></div>
         </form>
     {% endif %}
 </section>

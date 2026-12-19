@@ -103,7 +103,9 @@ final class ErrandPocket
         if (($kept[$answer->getId()] ?? null) !== $answer->getSecret()) {
             $kept = \array_slice([$answer->getId() => $answer->getSecret()] + $kept, 0, self::SIZE, true);
             $value = implode('-', array_map(static fn (int $number, string $secret) => $number.'.'.$secret, array_keys($kept), $kept));
-            $response->headers->setCookie(Cookie::create(self::COOKIE, $value, new \DateTimeImmutable(self::LIFETIME), '/zaraka', null, $request->isSecure(), true, false, Cookie::SAMESITE_LAX));
+            foreach (['/zaraka', '/en/errand'] as $path) {
+                $response->headers->setCookie(Cookie::create(self::COOKIE, $value, new \DateTimeImmutable(self::LIFETIME), $path, null, $request->isSecure(), true, false, Cookie::SAMESITE_LAX));
+            }
         }
 
         return false;

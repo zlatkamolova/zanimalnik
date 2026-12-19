@@ -17,7 +17,10 @@
 {% macro counter(id, limit) %}
     <div class="field-meter">
         <progress data-counter-target="progress" aria-hidden="true" hidden></progress>
-        <span id="{{ id }}" class="field-counter" data-counter-target="output">До {{ limit }} знака.</span>
+        <span id="{{ id }}" class="field-counter" data-counter-target="output"
+              data-empty="{{ 'Няма повече място.'|trans }}"
+              data-one="{{ 'Остава 1 знак.'|trans }}"
+              data-many="{{ 'Остават %left% знака.'|trans }}">{{ 'До %limit% знака.'|trans({'%limit%': limit}) }}</span>
     </div>
 {% endmacro %}
 
@@ -26,7 +29,7 @@
     {% set help_id = field.vars.id ~ '_help' %}
     <div class="field">
         <label class="field-check" for="{{ field.vars.id }}">
-            {{ form_widget(field, {attr: help ? {'aria-describedby': help_id} : {}}) }} {{ field.vars.label }}
+            {{ form_widget(field, {attr: help ? {'aria-describedby': help_id} : {}}) }} {{ field.vars.label|trans }}
         </label>
         {% if help %}<p class="field-help" id="{{ help_id }}">{{ help }}</p>{% endif %}
         {{ form_errors(field) }}
@@ -36,7 +39,7 @@
 {% macro flashes() %}
     {% if app.request and app.request.hasPreviousSession %}
         {% for message in app.flashes('success') %}
-            <p class="flash" role="status">{{ message }}</p>
+            <p class="flash" role="status">{{ message|trans }}</p>
         {% endfor %}
     {% endif %}
 {% endmacro %}

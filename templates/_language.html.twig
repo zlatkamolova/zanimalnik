@@ -1,0 +1,6 @@
+{% set other = app.request.locale == 'en' ? 'bg' : 'en' %}
+{% set query = app.request.query.all|filter((value, key) => key in constant('App\\EventListener\\LanguagePreference::FILTERS')) %}
+{% set params = language_route|default(null) ? {_locale: other} : query|merge(app.request.attributes.get('_route_params')|default({}))|merge({_locale: other}) %}
+<a class="language-switch" href="{{ path(language_route ?? app.request.attributes.get('_route') ?? 'app_home', params|merge({choose_language: other})) }}"
+   lang="{{ other }}" hreflang="{{ other }}" aria-label="{{ other == 'en' ? 'English' : 'Български' }}"
+   data-turbo="false" data-turbo-prefetch="false">{{ other|upper }}</a>

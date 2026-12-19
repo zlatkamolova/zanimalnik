@@ -15,13 +15,13 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 final class QuestController extends AbstractController
 {
     /** All quests with live filters (see App\Twig\Components\QuestBrowser). */
-    #[Route('/kuesti', name: 'app_quests', methods: ['GET'])]
+    #[Route(['bg' => '/kuesti', 'en' => '/en/quests'], name: 'app_quests', methods: ['GET'])]
     public function index(): Response
     {
         return $this->render('quest/index.html.twig');
     }
 
-    #[Route('/kuest/{slug}', name: 'app_quest', requirements: ['slug' => '[a-z0-9-]+'], methods: ['GET'])]
+    #[Route(['bg' => '/kuest/{slug}', 'en' => '/en/quest/{slug}'], name: 'app_quest', requirements: ['slug' => '[a-z0-9-]+'], methods: ['GET'])]
     public function show(string $slug, QuestCatalog $catalog, JournalEntryRepository $entries, #[CurrentUser] ?User $user = null): Response
     {
         $quest = $catalog->findBySlug($slug) ?? throw $this->createNotFoundException('Няма такъв куест.');

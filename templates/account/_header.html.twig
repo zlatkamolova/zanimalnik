@@ -1,20 +1,20 @@
 {% import '_icons.html.twig' as icons %}
 {% set sections = {
-    journal: {label: 'Всички записи', url: path('app_journal'), icon: 'journal'},
-    quests: {label: 'Куестове', url: path('app_journal_quests'), icon: 'quest'},
-    questions: {label: 'Таро въпроси', url: path('app_journal_questions'), icon: 'tarot'},
-    notes: {label: 'Заръки', url: path('app_errand_notes'), icon: 'errand'},
-    certificates: {label: 'Удостоверения', url: path('app_journal_certificates'), icon: 'certificate'},
+    journal: {label: ('Всички записи'|trans), url: path('app_journal'), icon: 'journal'},
+    quests: {label: ('Куестове'|trans), url: path('app_journal_quests'), icon: 'quest'},
+    questions: {label: ('Таро въпроси'|trans), url: path('app_journal_questions'), icon: 'tarot'},
+    notes: {label: ('Заръки'|trans), url: path('app_errand_notes'), icon: 'errand'},
+    certificates: {label: ('Удостоверения'|trans), url: path('app_journal_certificates'), icon: 'certificate'},
 } %}
 <header class="account-head">
     {% if app.user.displayName %}<p class="eyebrow text-center">{{ app.user.displayName }}</p>{% endif %}
     <h1 class="page-title text-center">{{ title }}</h1>
     {% if lead|default %}<p class="page-lead text-center">{{ lead }}</p>{% endif %}
     <details class="journal-filter" data-controller="menu">
-        <summary aria-label="Филтър на дневника, {{ sections[current].label }}">
+        <summary aria-label="{{ 'Филтър на дневника,'|trans }} {{ sections[current].label }}">
             {{ icons.draw(sections[current].icon) }}{{ sections[current].label }}{{ icons.draw('down') }}
         </summary>
-        <nav aria-label="Записи в дневника" data-turbo-prefetch="false">
+        <nav aria-label="{{ 'Записи в дневника'|trans }}" data-turbo-prefetch="false">
             {% for key, section in sections %}
                 <a href="{{ section.url }}" {{ key == current ? 'aria-current="page"' }}>{{ icons.draw(section.icon) }}{{ section.label }}</a>
             {% endfor %}

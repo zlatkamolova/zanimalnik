@@ -79,6 +79,18 @@ textarea:focus-visible {
     gap: 20px 24px;
 }
 
+.site-header .language-switch {
+    margin-inline-start: auto;
+    font-weight: bold;
+    font-size: 15px;
+    padding: 10px 6px;
+    text-underline-offset: 3px;
+}
+
+@media (max-width: 460px) {
+    .site-header .site-title { flex-basis: 100%; }
+}
+
 .site-title {
     margin: 0;
     font-family: var(--serif);

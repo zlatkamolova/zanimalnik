@@ -2,19 +2,19 @@
 {% for n in score %}{% set count = count + n %}{% endfor %}
 {% set lead = score.game_me - score.game_teller %}
 <details class="duel-score">
-    <summary><span>Ти и врачката</span><small>{{ count }} {{ count == 1 ? 'игра' : 'игри' }}</small></summary>
+    <summary><span>{{ 'Ти и врачката'|trans }}</span><small>{{ count }} {{ count == 1 ? ('игра'|trans) : ('игри'|trans) }}</small></summary>
     {% if count %}
         <dl>
             {% for key, option in results %}
-                <div><dt>{{ option.label }}</dt><dd>{{ score[key] }}</dd></div>
+                <div><dt>{{ option.label|trans }}</dt><dd>{{ score[key] }}</dd></div>
             {% endfor %}
         </dl>
-        <p>{% if score.game_meta == count %}Дори картите поискаха време да осмислят случилото се.
-           {% elseif score.game_neither == count %}Реалността пак си направи каквото си иска.
-           {% elseif lead > 0 %}Водиш. Врачката поиска повторно преброяване.
-           {% elseif lead < 0 %}Врачката води. От скромност ще го спомене само веднъж.
-           {% else %}Наравно сте. Във Вселената цари подозрително спокойствие.{% endif %}</p>
+        <p>{% if score.game_meta == count %}{{ 'Дори картите поискаха време да осмислят случилото се.'|trans }}
+           {% elseif score.game_neither == count %}{{ 'Реалността пак си направи каквото си иска.'|trans }}
+           {% elseif lead > 0 %}{{ 'Водиш. Врачката поиска повторно преброяване.'|trans }}
+           {% elseif lead < 0 %}{{ 'Врачката води. От скромност ще го спомене само веднъж.'|trans }}
+           {% else %}{{ 'Наравно сте. Във Вселената цари подозрително спокойствие.'|trans }}{% endif %}</p>
     {% else %}
-        <p>Още няма завършени игри. За да започнеш, запиши предчувствие при следващия си въпрос.</p>
+        <p>{{ 'Още няма завършени игри. За да започнеш, запиши предчувствие при следващия си въпрос.'|trans }}</p>
     {% endif %}
 </details>

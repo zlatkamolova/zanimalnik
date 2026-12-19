@@ -12,7 +12,7 @@
     <article class="errand-receipt post-page">
         <a class="post-back" href="{{ path('app_errand_notes') }}">{{ post.icon('back') }}{{ 'receipt.back'|trans }}</a>
         <header>
-            <p class="post-label">{{ 'receipt.date'|trans({'%date%': answer.createdAt|format_date(pattern: 'd MMMM y', locale: 'bg', timezone: 'Europe/Sofia')}) }}</p>
+            <p class="post-label">{{ 'receipt.date'|trans({'%date%': answer.createdAt|format_date(pattern: 'd MMMM y', locale: app.request.locale, timezone: 'Europe/Sofia')}) }}</p>
             <h1 class="errand-asked">{{ ('task.' ~ answer.task)|trans }}</h1>
         </header>
 
@@ -42,7 +42,7 @@
                 <blockquote>{{ gift.answer }}</blockquote>
                 <figcaption class="post-signed">
                     <span class="post-hand">{{ gift.name ?? 'anonymous'|trans }}</span>
-                    <time datetime="{{ gift.createdAt|date('Y-m-d', 'Europe/Sofia') }}">{{ gift.createdAt|format_date(pattern: 'd MMMM y', locale: 'bg', timezone: 'Europe/Sofia') }}</time>
+                    <time datetime="{{ gift.createdAt|date('Y-m-d', 'Europe/Sofia') }}">{{ gift.createdAt|format_date(pattern: 'd MMMM y', locale: app.request.locale, timezone: 'Europe/Sofia') }}</time>
                     {% if gift.viaApi %}<span class="post-messenger">{{ 'receipt.by_messenger'|trans }}</span>{% endif %}
                 </figcaption>
             {% else %}

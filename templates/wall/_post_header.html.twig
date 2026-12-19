@@ -1,11 +1,11 @@
 <header class="entry-header">
     {% if post_url is defined %}
-        <h2 class="entry-title"><a href="{{ post_url }}" rel="bookmark">{{ post.title }}</a></h2>
+        <h2 class="entry-title"><a href="{{ post_url }}" rel="bookmark">{{ post.title|localize }}</a></h2>
     {% else %}
-        <h1 class="entry-title">{{ post.title }}</h1>
+        <h1 class="entry-title">{{ post.title|localize }}</h1>
     {% endif %}
     <div class="entry-meta">
-        <time datetime="{{ post.publishedAt|date('Y-m-d', 'Europe/Sofia') }}">{{ post.publishedAt|format_datetime(pattern='d MMMM y', locale='bg', timezone='Europe/Sofia') }}</time>
-        <span class="topic-status {{ post.open ? 'open' : 'closed' }}">{{ post.open ? 'Отворена тема' : 'Затворена тема' }}</span>
+        <time datetime="{{ post.publishedAt|date('Y-m-d', 'Europe/Sofia') }}">{{ post.publishedAt|format_datetime(pattern='d MMMM y', locale=app.request.locale, timezone='Europe/Sofia') }}</time>
+        <span class="topic-status {{ post.open ? 'open' : 'closed' }}">{{ post.open ? ('Отворена тема'|trans) : ('Затворена тема'|trans) }}</span>
     </div>
 </header>

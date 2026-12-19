@@ -13,6 +13,7 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * "Forgotten password": a random token is e-mailed as a link; only its sha256 is stored.
@@ -30,6 +31,7 @@ final class PasswordResetService
         private readonly UserPasswordHasherInterface $hasher,
         private readonly LoggerInterface $logger,
         #[Autowire('%env(MAILER_FROM)%')] private readonly string $from,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -46,9 +48,10 @@ final class PasswordResetService
         $this->em->flush();
 
         $message = (new TemplatedEmail())
-            ->from(new Address($this->from, 'Занималник'))
+            ->from(new Address($this->from, $this->translator->trans('Занималник')))
             ->to($user->getEmail())
-            ->subject('Нова парола за Занималника')
+            ->subject($this->translator->trans('Нова парола за Занималника'))
+            ->locale($this->translator->getLocale())
             ->textTemplate('email/password_reset.txt.twig')
             ->htmlTemplate('email/password_reset.html.twig')
             ->context(['url' => $this->urls->generate('app_reset_password', ['token' => $token], UrlGeneratorInterface::ABSOLUTE_URL)]);

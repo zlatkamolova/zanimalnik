@@ -1,0 +1,47 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+{% block content_title %}Преводи · Български → English{% endblock %}
+{% block main %}
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-md-3">
+            <select class="form-select" name="group" aria-label="Раздел">
+                <option value="">Всички раздели</option>
+                {% for key, label in groups %}<option value="{{ key }}" {{ key == group ? 'selected' }}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" name="status" aria-label="Състояние">
+                <option value="">Всички текстове</option>
+                <option value="missing" {{ status == 'missing' ? 'selected' }}>Без превод</option>
+                <option value="custom" {{ status == 'custom' ? 'selected' }}>Редактирани</option>
+            </select>
+        </div>
+        <div class="col-md-4"><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Търси на двата езика" aria-label="Търси"></div>
+        <div class="col-md-2"><button class="btn btn-primary">Покажи</button></div>
+    </form>
+    <p><strong>{{ total - missing }} от {{ total }} преведени</strong> · {{ missing }} без превод</p>
+    <p class="text-muted">Еднаквите текстове се превеждат веднъж за целия сайт. Празно поле връща стандартния превод или българския оригинал. Запазвай HTML таговете и променливите.</p>
+    {% if error %}<p role="alert" class="alert alert-danger">{{ error }}</p>{% endif %}
+    {% for id, entry in entries %}
+        <form method="post" id="t-{{ id }}" class="border-top py-3" style="scroll-margin-top: 6rem">
+            <input type="hidden" name="id" value="{{ id }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('translate-' ~ id) }}">
+            <div class="d-flex justify-content-between mb-2">
+                <strong>{{ groups[entry.group] }}</strong>
+                <span>{{ entry.custom ? 'Редактиран' : (entry.value is empty ? 'Без превод' : 'Стандартен') }}</span>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6"><div class="text-break overflow-auto" style="white-space: pre-wrap;max-height:24rem">{{ entry.original }}</div></div>
+                <div class="col-md-6">
+                    <textarea aria-label="Английски превод" lang="en" class="form-control w-100" name="english" maxlength="60000" rows="{{ min(16, 2 + (entry.original|length / 65)|round(0, 'floor')) }}">{{ editing == id ? app.request.request.get('english') : entry.value }}</textarea>
+                    <button class="btn btn-primary mt-2">Запази</button>
+                </div>
+            </div>
+        </form>
+    {% else %}<p>Няма текстове по тези критерии.</p>{% endfor %}
+    {% set filters = {group: group, status: status, q: q} %}
+    <nav class="d-flex gap-3 align-items-center mt-3">
+        {% if page > 1 %}<a class="btn btn-secondary" href="{{ path('admin_translations_index', filters|merge({page: page - 1})) }}">← Назад</a>{% endif %}
+        Страница {{ page }} от {{ pages }}
+        {% if page < pages %}<a class="btn btn-secondary" href="{{ path('admin_translations_index', filters|merge({page: page + 1})) }}">Напред →</a>{% endif %}
+    </nav>
+{% endblock %}

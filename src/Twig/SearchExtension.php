@@ -4,6 +4,7 @@ namespace App\Twig;
 
 use App\Entity\Wall;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Attribute\AsTwigFilter;
 use Twig\Attribute\AsTwigFunction;
 
@@ -28,7 +29,7 @@ final class SearchExtension
         'app_wall' => ['WebPage', null, 'app_blog'],
     ];
 
-    public function __construct(private readonly UrlGeneratorInterface $urls)
+    public function __construct(private readonly UrlGeneratorInterface $urls, private readonly TranslatorInterface $translator)
     {
     }
 
@@ -57,29 +58,34 @@ final class SearchExtension
             'url' => $canonical,
             'name' => $title,
             'description' => $description,
-            'inLanguage' => 'bg',
+            'inLanguage' => $this->translator->getLocale(),
             'isPartOf' => $site,
         ];
         $nodes = [];
         if ('app_home' === $route) {
             $nodes[] = $site + [
                 '@type' => 'WebSite',
-                'name' => 'Занималник',
+                'name' => $this->translator->trans('Занималник'),
                 'alternateName' => ['Zanimalnik', 'zanimalnik.com'],
                 'url' => $home,
-                'inLanguage' => 'bg',
+                'inLanguage' => $this->translator->getLocale(),
             ];
         } else {
             $items = [];
             foreach (['app_home', ...array_slice(self::PAGES[$route], 2)] as $parent) {
                 $items[] = [
                     '@type' => 'ListItem', 'position' => count($items) + 1,
-                    'name' => self::PAGES[$parent][1], 'item' => $this->url($parent),
+                    'name' => $this->translator->trans(self::PAGES[$parent][1]), 'item' => $this->url($parent),
                 ];
             }
+            $current = match (true) {
+                isset(self::PAGES[$route][1]) => $this->translator->trans(self::PAGES[$route][1]),
+                null !== $post => $this->translator->trans($post->getTitle(), [], 'content'),
+                default => preg_replace('/ · (Занималник|Zanimalnik)$/u', '', $title),
+            };
             $items[] = [
                 '@type' => 'ListItem', 'position' => count($items) + 1,
-                'name' => self::PAGES[$route][1] ?? $post?->getTitle() ?? preg_replace('/ · Занималник$/u', '', $title),
+                'name' => $current,
                 'item' => $canonical,
             ];
             $page['breadcrumb'] = ['@type' => 'BreadcrumbList', 'itemListElement' => $items];
@@ -87,9 +93,9 @@ final class SearchExtension
         if ('app_wall' === $route && $post) {
             $page['mainEntity'] = [
                 '@type' => 'BlogPosting',
-                'headline' => $post->getTitle(),
+                'headline' => $this->translator->trans($post->getTitle(), [], 'content'),
                 'datePublished' => $post->getPublishedAt()->format(\DATE_ATOM),
-                'inLanguage' => 'bg',
+                'inLanguage' => $this->translator->getLocale(),
                 'mainEntityOfPage' => ['@id' => $page['@id']],
                 'url' => $canonical,
             ];

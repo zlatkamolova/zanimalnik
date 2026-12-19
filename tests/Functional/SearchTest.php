@@ -42,10 +42,14 @@ final class SearchTest extends WebDatabaseTestCase
             self::assertSame($url, $node['url']);
             self::assertSame($page->filter('title')->text(), $node['name']);
             self::assertSame($page->filter('meta[name=description]')->attr('content'), $node['description']);
-            self::assertSame('http://localhost/#website', $node['isPartOf']['@id']);
-            if ('http://localhost/' === $url) {
+            $english = str_starts_with($url, 'http://localhost/en');
+            $home = $english ? 'http://localhost/en' : 'http://localhost/';
+            self::assertSame($english ? 'en' : 'bg', $node['inLanguage']);
+            self::assertSame($url, $page->filter('link[hreflang="'.$node['inLanguage'].'"]')->attr('href'));
+            self::assertSame($home.'#website', $node['isPartOf']['@id']);
+            if ($home === $url) {
                 self::assertSame('WebSite', $nodes[0]['@type']);
-                self::assertSame('Занималник', $nodes[0]['name']);
+                self::assertSame($english ? 'Zanimalnik' : 'Занималник', $nodes[0]['name']);
                 self::assertContains('zanimalnik.com', $nodes[0]['alternateName']);
                 self::assertSame($url, $nodes[0]['url']);
                 continue;
@@ -54,7 +58,7 @@ final class SearchTest extends WebDatabaseTestCase
             self::assertSame('BreadcrumbList', $node['breadcrumb']['@type']);
             $trail = $node['breadcrumb']['itemListElement'];
             self::assertSame(range(1, count($trail)), array_column($trail, 'position'));
-            self::assertSame('http://localhost/', $trail[0]['item']);
+            self::assertSame($home, $trail[0]['item']);
             self::assertSame($url, end($trail)['item']);
             foreach ($trail as $crumb) {
                 self::assertNotEmpty($crumb['name']);

@@ -6,7 +6,7 @@
             <a href="{{ path('app_errand_receipt', {number: note.id, secret: note.secret}) }}">
                 {{ post.envelope(note.state) }}
                 <span class="post-subject">
-                    <time class="post-label" datetime="{{ note.createdAt|date('Y-m-d', 'Europe/Sofia') }}">{{ note.createdAt|format_date(pattern: 'd MMMM y', locale: 'bg', timezone: 'Europe/Sofia') }}</time>
+                    <time class="post-label" datetime="{{ note.createdAt|date('Y-m-d', 'Europe/Sofia') }}">{{ note.createdAt|format_date(pattern: 'd MMMM y', locale: app.request.locale, timezone: 'Europe/Sofia') }}</time>
                     {% if app.user %}
                         <span class="errand-excerpt">{{ note.answer|u.truncate(150, '…') }}</span>
                     {% else %}

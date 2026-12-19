@@ -49,9 +49,9 @@ final class CertificateImage
     ) {
     }
 
-    public static function formatDate(\DateTimeImmutable $date): string
+    public static function formatDate(\DateTimeImmutable $date, string $locale = 'bg'): string
     {
-        return (string) (new \IntlDateFormatter('bg', \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, Kernel::TIMEZONE, null, self::DATE_PATTERN))->format($date);
+        return (string) (new \IntlDateFormatter($locale, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, Kernel::TIMEZONE, null, 'en' === $locale ? 'd MMMM y' : self::DATE_PATTERN))->format($date);
     }
 
     /** @return string the A4 sheet as a PNG, raw bytes */
@@ -232,7 +232,7 @@ final class CertificateImage
         }
 
         $y = $this->label($this->t('sheet.date'), $layout['date']);
-        $this->text(self::formatDate($certificate->getCreatedAt()), self::SERIF_BOLD, 17, CertificateLayout::MARGIN, $y + 5.6, 'ink');
+        $this->text(self::formatDate($certificate->getCreatedAt(), $this->translator->getLocale()), self::SERIF_BOLD, 17, CertificateLayout::MARGIN, $y + 5.6, 'ink');
     }
 
     /** @return float where the value under the label starts, in mm */

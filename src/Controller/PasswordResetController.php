@@ -16,7 +16,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 final class PasswordResetController extends AbstractController
 {
-    #[Route('/zabravena-parola', name: 'app_forgot_password', methods: ['GET', 'POST'])]
+    #[Route(['bg' => '/zabravena-parola', 'en' => '/en/forgot-password'], name: 'app_forgot_password', methods: ['GET', 'POST'])]
     public function request(
         Request $request,
         PasswordResetService $reset,
@@ -48,7 +48,7 @@ final class PasswordResetController extends AbstractController
         ]);
     }
 
-    #[Route('/nova-parola/{token}', name: 'app_reset_password', requirements: ['token' => '[a-f0-9]{64}'], methods: ['GET', 'POST'])]
+    #[Route(['bg' => '/nova-parola/{token}', 'en' => '/en/reset-password/{token}'], name: 'app_reset_password', requirements: ['token' => '[a-f0-9]{64}'], methods: ['GET', 'POST'])]
     public function reset(string $token, Request $request, PasswordResetService $reset, Security $security): Response
     {
         $user = $reset->findUser($token);

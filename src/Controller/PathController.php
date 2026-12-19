@@ -9,7 +9,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class PathController extends AbstractController
 {
-    #[Route('/pateki/{slug}', name: 'app_path', requirements: ['slug' => '[a-z0-9-]+'], methods: ['GET'])]
+    #[Route(['bg' => '/pateki/{slug}', 'en' => '/en/paths/{slug}'], name: 'app_path', requirements: ['slug' => '[a-z0-9-]+'], methods: ['GET'])]
     public function show(string $slug, QuestCatalog $catalog): Response
     {
         $path = $catalog->pathBySlug($slug) ?? throw $this->createNotFoundException('Няма такава пътека.');

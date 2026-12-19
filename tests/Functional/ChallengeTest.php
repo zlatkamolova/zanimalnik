@@ -25,7 +25,7 @@ final class ChallengeTest extends WebDatabaseTestCase
         $this->client->disableReboot();
         $this->db = $this->em->getConnection();
         $this->db->executeStatement('DELETE FROM tarot_usage');
-        $this->oracle = new TestOracle('', 'test');
+        $this->oracle = new TestOracle('', 'test', static::getContainer()->get('request_stack'));
         static::getContainer()->set(Oracle::class, $this->oracle);
         $this->player = $this->createUser('player@example.org', []);
     }
@@ -69,6 +69,30 @@ final class ChallengeTest extends WebDatabaseTestCase
         self::assertSelectorNotExists('.oracle-examples');
         self::assertSelectorNotExists('textarea#question');
         self::assertCount(1, $this->oracle->calls);
+    }
+
+    public function testLanguageSwitchSharesTheRoundAndDoesNotTriggerMoreCalls(): void
+    {
+        $this->client->loginUser($this->player);
+        $page = $this->client->request('GET', '/en/card-of-the-day/question?igra=1');
+        self::assertSelectorExists('.duel-invite[open]');
+        $this->client->submit($page->selectButton('Draw a card')->form(['question' => 'Will my train be late?', 'guess' => 'Exactly on time.']));
+        self::assertResponseRedirects('/en/card-of-the-day/question');
+        $this->client->followRedirect();
+        self::assertStringContainsString('natural English', $this->oracle->calls[0][0]);
+        self::assertStringNotContainsString('Exactly on time.', implode(' ', $this->oracle->calls[0]));
+        $this->client->request('GET', self::ASK);
+        self::assertSelectorTextContains('.duel-pair', 'Exactly on time.');
+        self::assertSelectorNotExists('textarea#question');
+        self::assertCount(1, $this->oracle->calls);
+        $page = $this->client->request('GET', '/en/journal/questions');
+        $this->client->submit($page->filter('.duel-round form')->form(['verdict' => 'game_me', 'outcome' => 'It was on time.']));
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.duel-reply', 'You got it right');
+        self::assertStringContainsString('natural English', $this->oracle->calls[1][0]);
+        $this->client->request('GET', self::HISTORY);
+        self::assertSelectorTextContains('.duel-reply', 'Ти позна');
+        self::assertCount(2, $this->oracle->calls);
     }
 
     public function testFullRoundIsBlindPrivateAndOnlyCountedOnce(): void

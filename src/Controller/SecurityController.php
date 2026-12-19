@@ -39,7 +39,7 @@ final class SecurityController extends AbstractController
      * Visitor login, in the site's look. After logging in the visitor returns to "?kam=" (a page of
      * this site), or to the protected page that sent them here, or to the journal.
      */
-    #[Route('/vhod', name: 'app_user_login', methods: ['GET'])]
+    #[Route(['bg' => '/vhod', 'en' => '/en/login'], name: 'app_user_login', methods: ['GET'])]
     public function userLogin(Request $request, AuthenticationUtils $authenticationUtils): Response
     {
         if ($this->getUser()) {
@@ -57,7 +57,7 @@ final class SecurityController extends AbstractController
         ]);
     }
 
-    #[Route('/izhod', name: 'app_logout')]
+    #[Route(['bg' => '/izhod', 'en' => '/en/logout'], name: 'app_logout')]
     public function logout(): never
     {
         throw new \LogicException('Handled by the firewall.');

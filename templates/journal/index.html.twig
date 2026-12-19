@@ -1,54 +1,54 @@
 {% extends 'base.html.twig' %}
 {% import '_form.html.twig' as f %}
 
-{% block title %}Изиграни куестове{% endblock %}
+{% block title %}{{ 'Изиграни куестове'|trans }}{% endblock %}
 {% block robots %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block body %}
     <section class="mx-auto max-w-3xl px-4 py-12">
         {{ include('account/_header.html.twig', {
             current: 'quests',
-            title: 'Изиграни куестове',
-            lead: total ? total ~ (total == 1 ? ' запис' : ' записа') ~ ' · ' ~ quest_count ~ (quest_count == 1 ? ' различен куест' : ' различни куеста') : null,
+            title: ('Изиграни куестове'|trans),
+            lead: total ? total ~ (total == 1 ? (' ' ~ ('запис'|trans)) : (' ' ~ ('записа'|trans))) ~ ' · ' ~ quest_count ~ (quest_count == 1 ? (' ' ~ ('различен куест'|trans)) : (' ' ~ ('различни куеста'|trans))) : null,
         }) }}
         {{ f.flashes() }}
 
         {% if entries is empty %}
-            <p class="empty-note">Още нямаш изиграни куестове. Изпълни куест и го запиши от неговата страница — заедно с бележка как е минало.</p>
-            <p class="mt-6 text-center"><a href="{{ path('app_quests') }}" class="btn">Към куестовете</a></p>
+            <p class="empty-note">{{ 'Още нямаш изиграни куестове. Изпълни куест и го запиши от неговата страница — заедно с бележка как е минало.'|trans }}</p>
+            <p class="mt-6 text-center"><a href="{{ path('app_quests') }}" class="btn">{{ 'Към куестовете'|trans }}</a></p>
         {% else %}
             <ol class="journal" role="list">
                 {% for entry in entries %}
                     {% set quest = entry.quest %}
                     <li class="journal-entry" style="--path: {{ quest ? quest.path.color : 'var(--rule)' }}">
                         <p class="journal-date">
-                            <time datetime="{{ entry.completedOn|date('Y-m-d') }}">{{ entry.completedOn|format_date(pattern: 'd MMMM y', locale: 'bg') }}</time>
+                            <time datetime="{{ entry.completedOn|date('Y-m-d') }}">{{ entry.completedOn|format_date(pattern: 'd MMMM y', locale: app.request.locale) }}</time>
                         </p>
                         <h2 class="journal-title">
                             {% if quest and quest.visible %}
-                                <a href="{{ path('app_quest', {slug: quest.slug}) }}">{{ entry.questTitle }}</a>
+                                <a href="{{ path('app_quest', {slug: quest.slug}) }}">{{ entry.questTitle|localize }}</a>
                             {% else %}
-                                {{ entry.questTitle }}
+                                {{ entry.questTitle|localize }}
                             {% endif %}
                         </h2>
                         {% if entry.note %}
                             <p class="journal-note">{{ entry.note|nl2br }}</p>
                         {% endif %}
                         {% if entry.offeredToPublic %}
-                            <p class="journal-flag">{{ entry.hidden ? 'Бележката е свалена от страницата на куеста от администратора.' : 'Бележката се вижда под куеста.' }}</p>
+                            <p class="journal-flag">{{ entry.hidden ? ('Бележката е свалена от страницата на куеста от администратора.'|trans) : ('Бележката се вижда под куеста.'|trans) }}</p>
                         {% endif %}
                         <p class="journal-actions">
-                            <a href="{{ path('app_journal_edit', {id: entry.id}) }}">Промени<span class="sr-only"> записа за „{{ entry.questTitle }}“ от {{ entry.completedOn|date('d.m.Y') }}</span></a>
+                            <a href="{{ path('app_journal_edit', {id: entry.id}) }}">{{ 'Промени'|trans }}<span class="sr-only"> {{ 'записа за „'|trans }}{{ entry.questTitle|localize }}{{ '“ от'|trans }} {{ entry.completedOn|date('d.m.Y') }}</span></a>
                         </p>
                     </li>
                 {% endfor %}
             </ol>
 
             {% if pages > 1 %}
-                <nav class="journal-pages" aria-label="Страници на дневника">
-                    {% if page > 1 %}<a href="{{ path('app_journal_quests', {stranitsa: page - 1}) }}" class="btn btn-outline">← По-нови</a>{% endif %}
-                    <span>Страница {{ page }} от {{ pages }}</span>
-                    {% if page < pages %}<a href="{{ path('app_journal_quests', {stranitsa: page + 1}) }}" class="btn btn-outline">По-стари →</a>{% endif %}
+                <nav class="journal-pages" aria-label="{{ 'Страници на дневника'|trans }}">
+                    {% if page > 1 %}<a href="{{ path('app_journal_quests', {stranitsa: page - 1}) }}" class="btn btn-outline">{{ '← По-нови'|trans }}</a>{% endif %}
+                    <span>{{ 'Страница'|trans }} {{ page }} {{ 'от'|trans }} {{ pages }}</span>
+                    {% if page < pages %}<a href="{{ path('app_journal_quests', {stranitsa: page + 1}) }}" class="btn btn-outline">{{ 'По-стари →'|trans }}</a>{% endif %}
                 </nav>
             {% endif %}
         {% endif %}

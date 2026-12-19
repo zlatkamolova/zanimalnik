@@ -1,31 +1,31 @@
 {% extends 'base.html.twig' %}
 {% import '_form.html.twig' as f %}
 
-{% block title %}Запис в дневника{% endblock %}
+{% block title %}{{ 'Запис в дневника'|trans }}{% endblock %}
 {% block robots %}<meta name="robots" content="noindex">{% endblock %}
 {% block canonical %}{{ url('app_journal') }}{% endblock %}
 
 {% block body %}
     <section class="mx-auto max-w-md px-4 py-12">
-        <p class="eyebrow text-center">Запис в дневника</p>
-        <h1 class="page-title text-center">{{ entry.questTitle }}</h1>
+        <p class="eyebrow text-center">{{ 'Запис в дневника'|trans }}</p>
+        <h1 class="page-title text-center">{{ entry.questTitle|localize }}</h1>
 
         {{ form_start(form, {attr: {class: 'form-card'}}) }}
             {{ form_errors(form) }}
             {{ f.row(form.completedOn) }}
-            {{ f.row(form.note, 'Как мина, какво откри, какво би направил другояче.') }}
-            {{ f.check(form.isPublic, 'Без отметка бележката виждаш само ти. С отметка тя, датата и името от профила ти се виждат от всички на страницата на куеста. Можеш да я скриеш отново по всяко време.') }}
-            <button type="submit" class="btn">Запази</button>
+            {{ f.row(form.note, ('Как мина, какво откри, какво би направил другояче.'|trans)) }}
+            {{ f.check(form.isPublic, ('Без отметка бележката виждаш само ти. С отметка тя, датата и името от профила ти се виждат от всички на страницата на куеста. Можеш да я скриеш отново по всяко време.'|trans)) }}
+            <button type="submit" class="btn">{{ 'Запази'|trans }}</button>
         {{ form_end(form) }}
 
         {% if delete_form %}
             {{ form_start(delete_form, {attr: {class: 'form-card form-card-danger'}}) }}
-                <h2 class="form-title">Изтриване</h2>
-                <p>Записът и бележката към него се изтриват безвъзвратно.</p>
-                <button type="submit" class="btn btn-danger">Изтрий записа</button>
+                <h2 class="form-title">{{ 'Изтриване'|trans }}</h2>
+                <p>{{ 'Записът и бележката към него се изтриват безвъзвратно.'|trans }}</p>
+                <button type="submit" class="btn btn-danger">{{ 'Изтрий записа'|trans }}</button>
             {{ form_end(delete_form) }}
         {% endif %}
 
-        <p class="form-links"><a href="{{ path('app_journal') }}">← Към дневника</a></p>
+        <p class="form-links"><a href="{{ path('app_journal') }}">{{ '← Към дневника'|trans }}</a></p>
     </section>
 {% endblock %}

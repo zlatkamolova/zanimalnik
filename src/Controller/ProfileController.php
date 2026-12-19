@@ -25,7 +25,7 @@ final class ProfileController extends AbstractController
     /** The same stateless CSRF token as every other form of the site (see config/packages/csrf.yaml). */
     private const STATELESS_CSRF = ['csrf_token_id' => 'submit'];
 
-    #[Route('/profil', name: 'app_profile', methods: ['GET', 'POST'])]
+    #[Route(['bg' => '/profil', 'en' => '/en/profile'], name: 'app_profile', methods: ['GET', 'POST'])]
     public function index(Request $request, #[CurrentUser] User $user, EntityManagerInterface $em, UserPasswordHasherInterface $hasher, Security $security): Response
     {
         $name = $this->container->get('form.factory')->createNamedBuilder('name', FormType::class, $user, self::STATELESS_CSRF)

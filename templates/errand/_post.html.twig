@@ -49,7 +49,7 @@
 {% endmacro %}
 
 {% macro seal(date) %}
-    <span class="sr-only">{{ 'receipt.given'|trans({'%date%': date|format_date(pattern: 'd MMMM y', locale: 'bg', timezone: 'Europe/Sofia')}) }}</span>
+    <span class="sr-only">{{ 'receipt.given'|trans({'%date%': date|format_date(pattern: 'd MMMM y', locale: app.request.locale, timezone: 'Europe/Sofia')}) }}</span>
     <svg class="post-seal" viewBox="0 0 165 66" aria-hidden="true">
         <defs>
             <filter id="rubber">

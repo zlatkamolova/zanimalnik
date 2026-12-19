@@ -11,18 +11,21 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class HomeController extends AbstractController
 {
-    #[Route('/', name: 'app_home', methods: ['GET'])]
+    #[Route(['bg' => '/', 'en' => '/en'], name: 'app_home', methods: ['GET'])]
     public function index(
         QuestCatalog $catalog,
         DailyPickService $daily,
         #[Autowire('%env(bool:TAROT_GUEST_ENABLED)%')] bool $guestOracle,
     ): Response
     {
-        return $this->render('home/index.html.twig', [
+        $response = $this->render('home/index.html.twig', [
             'guestOracle' => $guestOracle,
             'paths' => $catalog->paths(),
             // creates today's challenges if the nightly cron hasn't run
             'daily' => $daily->ensureForDate(),
         ]);
+        $response->setVary('Cookie', false);
+
+        return $response;
     }
 }

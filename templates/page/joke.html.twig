@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ joke ? joke.typeLabel : 'Шега' }} на деня{% endblock %}
-{% block description %}Една шега, виц или меме за днес. Ако ти стане смешно, разкажи го на някого.{% endblock %}
+{% block title %}{{ joke ? joke.typeLabel|trans : ('Шега'|trans) }} {{ 'на деня'|trans }}{% endblock %}
+{% block description %}{{ 'Една шега, виц или меме за днес. Ако ти стане смешно, разкажи го на някого.'|trans }}{% endblock %}
 {% block robots %}<meta name="turbo-cache-control" content="no-cache">{% endblock %}
 
 {% block body %}
@@ -11,8 +11,8 @@
         {% if joke %}
             {{ include('page/_joke_note.html.twig', {joke: joke, archive: false}, with_context = false) }}
         {% else %}
-            <p class="joke-note joke-text">Днес сме сериозни. Засега.</p>
+            <p class="joke-note joke-text">{{ 'Днес сме сериозни. Засега.'|trans }}</p>
         {% endif %}
-        <p class="mt-8"><a href="{{ path('app_home') }}">Към началната страница</a></p>
+        <p class="mt-8"><a href="{{ path('app_home') }}">{{ 'Към началната страница'|trans }}</a></p>
     </article>
 {% endblock %}

@@ -569,7 +569,8 @@ final class ErrandTest extends WebDatabaseTestCase
         // a note brought by a program is remembered once its person opens the address the program gave them
         $this->api(['errand' => 'today', 'answer' => 'Донесена от програма бележка.']);
         $this->client->request('GET', (string) parse_url($this->json()['receipt'], \PHP_URL_PATH));
-        self::assertCount(1, $this->client->getResponse()->headers->getCookies());
+        self::assertCount(2, $this->client->getResponse()->headers->getCookies());
+        self::assertCount(2, $this->client->request('GET', '/en/errand/notes')->filter('.errand-notes li'));
         self::assertCount(2, $this->client->request('GET', '/zaraka/belezhki')->filter('.errand-notes li'));
 
         // a cookie that is not ours, or a wrong key, shows nothing

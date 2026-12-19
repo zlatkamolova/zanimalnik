@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="bg">
+<html lang="{{ app.request.locale|default('bg') }}">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         {% set page_title = block('title') is defined and block('title')|trim is not empty
-            ? block('title')|metadata_text ~ ' · Занималник'
-            : 'Занималник – ежедневни предизвикателства, игри и таро' %}
+            ? block('title')|metadata_text ~ (' ' ~ ('· Занималник'|trans))
+            : ('Занималник – ежедневни предизвикателства, игри и таро'|trans) %}
         {% set page_description = block('description') is defined and block('description')|trim is not empty
             ? block('description')|metadata_text
-            : 'Куестове от реалния живот, които тренират внимание, нестандартно мислене, интуиция и усет за думите.' %}
+            : ('Куестове от реалния живот, които тренират внимание, нестандартно мислене, интуиция и усет за думите.'|trans) %}
         {% set canonical = block('canonical') is defined and block('canonical')|trim is not empty
             ? block('canonical')|trim
             : url(app.request.attributes.get('_route') ?? 'app_home', app.request.attributes.get('_route_params') ?? {}) %}
@@ -17,10 +17,15 @@
         <meta name="description" content="{{ page_description }}">
         {# error pages have no address of their own: {% block canonical %}none{% endblock %} #}
         {% set has_canonical = canonical != 'none' %}
-        {% if has_canonical %}<link rel="canonical" href="{{ canonical }}">{% endif %}
+        {% if has_canonical %}
+            <link rel="canonical" href="{{ canonical }}">
+            {% if block('robots') is not defined or 'noindex' not in block('robots') %}
+                {{ include('_alternates.html.twig') }}
+            {% endif %}
+        {% endif %}
 
-        <meta property="og:site_name" content="Занималник">
-        <meta property="og:locale" content="bg_BG">
+        <meta property="og:site_name" content="{{ 'Занималник'|trans }}">
+        <meta property="og:locale" content="{{ app.request.locale == 'en' ? 'en_US' : 'bg_BG' }}">
         <meta property="og:type" content="{% block og_type %}website{% endblock %}">
         <meta property="og:title" content="{{ page_title }}">
         <meta property="og:description" content="{{ page_description }}">
@@ -33,7 +38,7 @@
             <meta property="og:image" content="{{ absolute_url(asset('images/share.jpg')) }}">
             <meta property="og:image:width" content="1200">
             <meta property="og:image:height" content="630">
-            <meta property="og:image:alt" content="Занималник — куестове от реалния живот">
+            <meta property="og:image:alt" content="{{ 'Занималник — куестове от реалния живот'|trans }}">
         {% endif %}
         {% block robots %}{% endblock %}
         <meta name="twitter:card" content="summary_large_image">
@@ -56,9 +61,9 @@
         {% endif %}
     </head>
     <body class="flex min-h-screen flex-col antialiased">
-        <a href="#main" class="skip-link">Към съдържанието</a>
+        <a href="#main" class="skip-link">{{ 'Към съдържанието'|trans }}</a>
 
-        {{ include('_navigation.html.twig', {route: app.request.attributes.get('_route') ?? ''}, with_context = false) }}
+        {{ include('_navigation.html.twig', {route: app.request.attributes.get('_route') ?? '', language_route: language_route|default(null)}, with_context = false) }}
 
         <main id="main" class="flex-1">
             {% block body %}{% endblock %}
@@ -68,12 +73,12 @@
             <div class="mx-auto max-w-6xl px-4 py-8">
                 <twig:Ornament/>
                 <p class="mt-4 text-center text-sm">
-                    Занималник · куестове от реалния живот ·
-                    <a href="{{ path('app_joke') }}" class="whitespace-nowrap" data-turbo-prefetch="false">Шега на деня</a> ·
-                    <a href="{{ path('app_about') }}">За сайта</a> ·
-                    <a href="{{ path('app_privacy') }}">Поверителност</a> ·
+                    {{ 'Занималник · куестове от реалния живот ·'|trans }}
+                    <a href="{{ path('app_joke') }}" class="whitespace-nowrap" data-turbo-prefetch="false">{{ 'Шега на деня'|trans }}</a> ·
+                    <a href="{{ path('app_about') }}">{{ 'За сайта'|trans }}</a> ·
+                    <a href="{{ path('app_privacy') }}">{{ 'Поверителност'|trans }}</a> ·
                     {# a page with a layout of its own (templates/wall/), so Turbo must load it in full #}
-                    <a href="{{ path('app_blog') }}" data-turbo="false">Блог</a>
+                    <a href="{{ path('app_blog') }}" data-turbo="false">{{ 'Блог'|trans }}</a>
                 </p>
             </div>
         </footer>

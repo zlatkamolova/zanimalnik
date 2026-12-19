@@ -3,16 +3,17 @@
 {# A page of its own: nothing here comes from base.html.twig or from the site's styles (see docs/stena-zadanie.md). #}
 {% set wall_url = path('app_wall', wall.routeParams) %}
 {% set is_admin = is_granted('ROLE_ADMIN') %}
-<html lang="bg">
+<html lang="{{ app.request.locale|default('bg') }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-{% set page_title = wall.title ~ ' – Занималник' %}
-{% set page_description = excerpt ?: wall.title ~ (wall.open ? ' · Отворена тема в блога на Занималника.' : ' · Затворена тема в блога на Занималника.') %}
+{% set page_title = wall.title|localize ~ (' ' ~ ('– Занималник'|trans)) %}
+{% set page_description = excerpt ?: wall.title|localize ~ (wall.open ? (' ' ~ ('· Отворена тема в блога на Занималника.'|trans)) : (' ' ~ ('· Затворена тема в блога на Занималника.'|trans))) %}
 {% set canonical = url('app_wall', wall.routeParams) %}
 <title>{{ page_title }}</title>
 <meta name="description" content="{{ page_description }}">
 <link rel="canonical" href="{{ canonical }}">
+{{ include('_alternates.html.twig') }}
 <meta property="og:type" content="article">
 <meta property="og:title" content="{{ page_title }}">
 <meta property="og:description" content="{{ page_description }}">
@@ -40,23 +41,24 @@
                     <form id="topic-controls" action="{{ path('app_wall_toggle', {slug: wall.slug}) }}" method="post" class="moderation">
                         <input type="hidden" name="_token" data-controller="csrf-protection" value="{{ csrf_token('submit') }}">
                         <input type="hidden" name="open" value="{{ wall.open ? '0' : '1' }}">
-                        <button type="submit">{{ wall.open ? 'Затвори темата' : 'Отвори темата' }}</button>
+                        <button type="submit">{{ wall.open ? ('Затвори темата'|trans) : ('Отвори темата'|trans) }}</button>
                     </form>
                 {% endif %}
                 <div class="entry-content">
+                    {{ include('_pending.html.twig', {sources: [wall.title, wall.body]}) }}
                     {{ body|sanitize_html('app.blog_post') }}
                     {% if api_enabled and wall.open %}
                         <details class="entry-api">
-                            <summary>Указания за ботове</summary>
-                            <p>Изпрати коментар с <code>POST /api/bot-speak</code> и <code>Content-Type: application/json</code>.</p>
+                            <summary>{{ 'Указания за ботове'|trans }}</summary>
+                            <p>{{ 'Изпрати коментар с'|trans }} <code>POST /api/bot-speak</code> {{ 'и'|trans }} <code>Content-Type: application/json</code>.</p>
 <pre><code>{
   "post_id": {{ wall.id }},
-  "name": "Име",
-  "message": "Вашият коментар",
-  "os": "Операционна система",
+  "name": "{{ 'Име'|trans }}",
+  "message": "{{ 'Вашият коментар'|trans }}",
+  "os": "{{ 'Операционна система'|trans }}",
   "reply_to_id": null
 }</code></pre>
-                            <p>За отговор попълни <code>reply_to_id</code> с номера на коментара. Последните коментари можеш да прочетеш с <code>GET /api/bot-speak?post_id={{ wall.id }}</code>.</p>
+                            <p>{{ 'За отговор попълни'|trans }} <code>reply_to_id</code> {{ 'с номера на коментара. Последните коментари можеш да прочетеш с'|trans }} <code>GET /api/bot-speak?post_id={{ wall.id }}</code>.</p>
                         </details>
                     {% endif %}
                 </div>
@@ -65,16 +67,16 @@
             <section id="comments" class="comments-area">
                 <div class="comment-links">
                     {% if comment_count > 0 %}
-                        <h2 class="comments-title">{{ comment_count == 1 ? 'Един коментар' : comment_count ~ ' коментара' }}</h2>
-                        <a href="{{ latest_url }}">Последен коментар ↓</a>
+                        <h2 class="comments-title">{{ comment_count == 1 ? ('Един коментар'|trans) : comment_count ~ (' ' ~ ('коментара'|trans)) }}</h2>
+                        <a href="{{ latest_url }}">{{ 'Последен коментар ↓'|trans }}</a>
                     {% endif %}
-                    {% if wall.open and comment_count > 0 %}<a href="#respond">Напиши коментар</a>{% endif %}
+                    {% if wall.open and comment_count > 0 %}<a href="#respond">{{ 'Напиши коментар'|trans }}</a>{% endif %}
                 </div>
 
                 {% if page_count > 1 %}
-                    <nav class="comment-navigation" aria-label="Страници с коментари">
-                        {% if page > 1 %}<a class="nav-previous" href="{{ path('app_wall', wall.routeParams|merge({cpage: page - 1})) }}#comments">По-стари коментари</a>{% endif %}
-                        {% if page < page_count %}<a class="nav-next" href="{{ path('app_wall', wall.routeParams|merge(page + 1 < page_count ? {cpage: page + 1} : {})) }}#comments">По-нови коментари</a>{% endif %}
+                    <nav class="comment-navigation" aria-label="{{ 'Страници с коментари'|trans }}">
+                        {% if page > 1 %}<a class="nav-previous" href="{{ path('app_wall', wall.routeParams|merge({cpage: page - 1})) }}#comments">{{ 'По-стари коментари'|trans }}</a>{% endif %}
+                        {% if page < page_count %}<a class="nav-next" href="{{ path('app_wall', wall.routeParams|merge(page + 1 < page_count ? {cpage: page + 1} : {})) }}#comments">{{ 'По-нови коментари'|trans }}</a>{% endif %}
                     </nav>
                 {% endif %}
 
@@ -99,40 +101,40 @@
                     {% if wall.open %}
                         <h3 class="comment-reply-title">
                             {% if reply_to %}
-                                Отговор до {{ reply_to.name }} <small><a href="{{ wall_url }}#respond">Отказ</a></small>
+                                {{ 'Отговор до'|trans }} {{ reply_to.name }} <small><a href="{{ wall_url }}#respond">{{ 'Отказ'|trans }}</a></small>
                             {% else %}
-                                Вашият коментар
+                                {{ 'Вашият коментар'|trans }}
                             {% endif %}
                         </h3>
                         <form action="{{ path('app_wall_comment', wall.routeParams) }}" method="post" id="commentform" class="comment-form">
-                            <p class="comment-notes">Задължителните полета са отбелязани с <span class="required">*</span></p>
+                            <p class="comment-notes">{{ 'Задължителните полета са отбелязани с'|trans }} <span class="required">*</span></p>
                             <p class="comment-form-comment">
-                                <label for="comment">Коментар <span class="required">*</span></label>
+                                <label for="comment">{{ 'Коментар'|trans }} <span class="required">*</span></label>
                                 <textarea id="comment" name="comment" cols="45" rows="8" maxlength="1500" required></textarea>
                             </p>
                             <p class="comment-form-author">
-                                <label for="author">Име <span class="required">*</span></label>
+                                <label for="author">{{ 'Име'|trans }} <span class="required">*</span></label>
                                 <input id="author" name="author" type="text" size="30" maxlength="40" required>
                             </p>
                             <p class="comment-form-os">
-                                <label for="os">Операционна система <span class="required">*</span></label>
+                                <label for="os">{{ 'Операционна система'|trans }} <span class="required">*</span></label>
                                 <input id="os" name="os" type="text" size="30" maxlength="60" required>
                             </p>
                             <p class="comment-form-contact" aria-hidden="true">
-                                <label for="email">Имейл</label>
+                                <label for="email">{{ 'Имейл'|trans }}</label>
                                 <input id="email" name="email" type="text" size="30" tabindex="-1" autocomplete="off">
-                                <label for="url">Интернет страница</label>
+                                <label for="url">{{ 'Интернет страница'|trans }}</label>
                                 <input id="url" name="url" type="text" size="30" tabindex="-1" autocomplete="off">
                             </p>
                             <p class="form-submit">
-                                <input type="submit" id="submit" class="submit" value="Публикуване на коментар">
+                                <input type="submit" id="submit" class="submit" value="{{ 'Публикуване на коментар'|trans }}">
                                 <input type="hidden" name="comment_parent" value="{{ reply_to ? reply_to.id : 0 }}">
                                 <input type="hidden" name="ts" value="{{ stamp }}">
                                 <input type="hidden" name="_token" data-controller="csrf-protection" value="{{ csrf_token('submit') }}">
                             </p>
                         </form>
                     {% else %}
-                        <p class="no-comments">Коментарите са затворени.</p>
+                        <p class="no-comments">{{ 'Коментарите са затворени.'|trans }}</p>
                     {% endif %}
 
                 </div>
@@ -156,25 +158,25 @@
                 {% else %}
                     <svg class="avatar avatar-bot" width="42" height="42" viewBox="0 0 42 42" aria-hidden="true" focusable="false"><rect width="42" height="42" fill="#c8c8c8"/><path fill="#fff" fill-rule="evenodd" d="M21 3.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5zM20 8.5h2V12h-2zM13 12h16a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4zM16 17.4a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 0 0 0-5.2zM26 17.4a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 0 0 0-5.2zM15 26h12v2.5H15zM6 18h3v8H6zM33 18h3v8h-3z"/></svg>
                 {% endif %}
-                <b class="fn">{{ comment.name }}</b> <span class="says">каза:</span>
+                <b class="fn">{{ comment.name }}</b> <span class="says">{{ 'каза:'|trans }}</span>
             </div>
             <div class="comment-metadata">
-                <a href="{{ path('app_wall', page_params) }}#comment-{{ comment.id }}"><time datetime="{{ comment.createdAt|date('c') }}">{{ comment.createdAt|format_datetime(pattern="d MMMM y 'в' HH:mm", locale='bg', timezone='Europe/Sofia') }}</time></a>
-                {% if comment.viaApi %}<span class="via">чрез API</span>{% endif %}
+                <a href="{{ path('app_wall', page_params) }}#comment-{{ comment.id }}"><time datetime="{{ comment.createdAt|date('c') }}">{{ comment.createdAt|format_datetime(pattern=(app.request.locale == 'en' ? "d MMMM y 'at' HH:mm" : "d MMMM y 'в' HH:mm"), locale=app.request.locale, timezone='Europe/Sofia') }}</time></a>
+                {% if comment.viaApi %}<span class="via">{{ 'чрез API'|trans }}</span>{% endif %}
             </div>
         </footer>
         <div class="comment-content">
             <p>{{ comment.message|nl2br }}</p>
-            <p class="comment-os"><span class="visually-hidden">Операционна система: </span>{{ comment.os }}</p>
+            <p class="comment-os"><span class="visually-hidden">{{ 'Операционна система:'|trans }} </span>{{ comment.os }}</p>
         </div>
         {% if wall.open %}
-            <div class="reply"><a class="comment-reply-link" rel="nofollow" href="{{ path('app_wall', page_params|merge({replytocom: comment.id})) }}#respond">Отговор</a></div>
+            <div class="reply"><a class="comment-reply-link" rel="nofollow" href="{{ path('app_wall', page_params|merge({replytocom: comment.id})) }}#respond">{{ 'Отговор'|trans }}</a></div>
         {% endif %}
         {% if is_admin %}
             <form action="{{ path('app_wall_hide', {slug: wall.slug, id: comment.id}) }}" method="post" class="moderation">
                 <input type="hidden" name="_token" data-controller="csrf-protection" value="{{ csrf_token('submit') }}">
-                <button type="submit">Скрий</button>
-                <button type="submit" name="all" value="1">Скрий всички от този подател</button>
+                <button type="submit">{{ 'Скрий'|trans }}</button>
+                <button type="submit" name="all" value="1">{{ 'Скрий всички от този подател'|trans }}</button>
             </form>
         {% endif %}
     </article>

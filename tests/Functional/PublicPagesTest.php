@@ -10,7 +10,7 @@ use Symfony\Component\DomCrawler\Crawler;
 final class PublicPagesTest extends WebDatabaseTestCase
 {
     /** Latin words that are fine on a Bulgarian page. */
-    private const ALLOWED_LATIN = ['OpenAI', 'PDF', 'IP', 'zanimalnik', 'com', 'QR', 'buro'];
+    private const ALLOWED_LATIN = ['EN', 'English', 'OpenAI', 'PDF', 'IP', 'zanimalnik', 'com', 'QR', 'buro'];
 
     public static function pages(): iterable
     {
@@ -72,7 +72,9 @@ final class PublicPagesTest extends WebDatabaseTestCase
 
         $cookies = $this->client->getResponse()->headers->getCookies();
         if ('/karta-na-denya' === $url) {
-            self::assertCount(1, $cookies);
+            self::assertCount(2, $cookies);
+            self::assertSame('/en/card-of-the-day', $cookies[1]->getPath());
+            self::assertSame($cookies[0]->getValue(), $cookies[1]->getValue());
             self::assertSame('zanimalnik_tarot', $cookies[0]->getName());
             self::assertSame($url, $cookies[0]->getPath());
             self::assertTrue($cookies[0]->isHttpOnly());
@@ -256,7 +258,7 @@ final class PublicPagesTest extends WebDatabaseTestCase
         self::assertContains('http://localhost/virtualna-vrachka', $locs);
         self::assertContains('http://localhost/blog', $locs);
         self::assertNotContains('http://localhost/karta-na-denya/vapros', $locs);
-        self::assertCount(8 + 4 + 8 + 1 + 2 + 1, $locs, 'home, quests, about, tarot, guide, blog, joke, archive + 4 paths + 8 published quests + the wall of comments + the bureau of certificates and its register + the errand');
+        self::assertCount(2 * (8 + 4 + 8 + 1 + 2 + 1), $locs, 'home, quests, about, tarot, guide, blog, joke, archive + 4 paths + 8 published quests + the wall of comments + the bureau of certificates and its register + the errand');
         self::assertContains('http://localhost/kuest/mnogolikata-duma', $locs);
 
         $this->client->request('GET', '/robots.txt');

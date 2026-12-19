@@ -2,14 +2,14 @@
     <aside class="widget-area">
         {% if latest|default([]) is not empty %}
             <section class="widget">
-                <h2 class="widget-title">Последни коментари</h2>
+                <h2 class="widget-title">{{ 'Последни коментари'|trans }}</h2>
                 <ul>
                     {% for item in latest %}
                         <li>
-                            <a class="recent-comment" href="{{ item.url }}" title="{{ item.comment.wall.title }}">
+                            <a class="recent-comment" href="{{ item.url }}" title="{{ item.comment.wall.title|localize }}">
                                 <strong>{{ item.comment.name }}</strong>
                                 <span>{{ item.comment.message|u.collapseWhitespace.truncate(70, '…', false) }}</span>
-                                <time datetime="{{ item.comment.createdAt|date('c') }}">{{ item.comment.createdAt|format_datetime(pattern="d MMM y 'в' HH:mm", locale='bg', timezone='Europe/Sofia') }}</time>
+                                <time datetime="{{ item.comment.createdAt|date('c') }}">{{ item.comment.createdAt|format_datetime(pattern=(app.request.locale == 'en' ? "d MMM y 'at' HH:mm" : "d MMM y 'в' HH:mm"), locale=app.request.locale, timezone='Europe/Sofia') }}</time>
                             </a>
                         </li>
                     {% endfor %}
@@ -18,10 +18,10 @@
         {% endif %}
         {% if recent_posts|default([]) is not empty %}
             <section class="widget">
-                <h2 class="widget-title">Други теми</h2>
+                <h2 class="widget-title">{{ 'Други теми'|trans }}</h2>
                 <ul>
                     {% for post in recent_posts %}
-                        <li><a href="{{ path('app_wall', post.routeParams) }}">{{ post.title }}</a></li>
+                        <li><a href="{{ path('app_wall', post.routeParams) }}">{{ post.title|localize }}</a></li>
                     {% endfor %}
                 </ul>
             </section>

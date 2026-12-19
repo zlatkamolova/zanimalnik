@@ -1,28 +1,28 @@
 {# "Удостоверения": the certificates of the Bureau issued by this visitor while logged in, using the private link only for hidden certificates. #}
 {% extends 'base.html.twig' %}
 
-{% block title %}Моите удостоверения{% endblock %}
+{% block title %}{{ 'Моите удостоверения'|trans }}{% endblock %}
 {% block robots %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block body %}
     <section class="mx-auto max-w-3xl px-4 py-12">
         {{ include('account/_header.html.twig', {
             current: 'certificates',
-            title: 'Моите удостоверения',
-            lead: total ? total ~ (total == 1 ? ' удостоверение' : ' удостоверения') : null,
+            title: ('Моите удостоверения'|trans),
+            lead: total ? total ~ (total == 1 ? (' ' ~ ('удостоверение'|trans)) : (' ' ~ ('удостоверения'|trans))) : null,
         }) }}
 
         {% if certificates is empty %}
-            <p class="empty-note">Още нямаш удостоверения. Издай си едно от Бюрото, докато си влязъл в профила си, и то ще се появи тук.</p>
-            <p class="mt-6 text-center"><a href="{{ path('app_certificates') }}" class="btn">Към Бюрото за удостоверения</a></p>
+            <p class="empty-note">{{ 'Още нямаш удостоверения. Издай си едно от Бюрото, докато си влязъл в профила си, и то ще се появи тук.'|trans }}</p>
+            <p class="mt-6 text-center"><a href="{{ path('app_certificates') }}" class="btn">{{ 'Към Бюрото за удостоверения'|trans }}</a></p>
         {% else %}
             {{ include('certificate/_entries.html.twig', {certificates: certificates, journal: true}, with_context = false) }}
 
             {% if pages > 1 %}
-                <nav class="journal-pages" aria-label="Страници с удостоверения">
-                    {% if page > 1 %}<a href="{{ path('app_journal_certificates', {stranitsa: page - 1}) }}" class="btn btn-outline">← По-нови</a>{% endif %}
-                    <span>Страница {{ page }} от {{ pages }}</span>
-                    {% if page < pages %}<a href="{{ path('app_journal_certificates', {stranitsa: page + 1}) }}" class="btn btn-outline">По-стари →</a>{% endif %}
+                <nav class="journal-pages" aria-label="{{ 'Страници с удостоверения'|trans }}">
+                    {% if page > 1 %}<a href="{{ path('app_journal_certificates', {stranitsa: page - 1}) }}" class="btn btn-outline">{{ '← По-нови'|trans }}</a>{% endif %}
+                    <span>{{ 'Страница'|trans }} {{ page }} {{ 'от'|trans }} {{ pages }}</span>
+                    {% if page < pages %}<a href="{{ path('app_journal_certificates', {stranitsa: page + 1}) }}" class="btn btn-outline">{{ 'По-стари →'|trans }}</a>{% endif %}
                 </nav>
             {% endif %}
         {% endif %}

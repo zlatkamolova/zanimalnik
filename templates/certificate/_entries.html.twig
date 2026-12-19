@@ -9,8 +9,8 @@
             <span class="cert-entry-name">{{ certificate.name }}</span>
             <span class="cert-entry-action">{{ certificate.action }}</span>
             <span class="cert-entry-date">
-                {{ certificate.createdAt|format_datetime(pattern: constant('App\\Certificate\\CertificateImage::DATE_PATTERN'), locale: 'bg') }}
-                {% if journal %} · {{ certificate.hidden ? 'свалено от публичния регистър' : 'в публичния регистър' }}{% endif %}
+                {{ certificate.createdAt|format_datetime(pattern: app.request.locale == 'en' ? 'd MMMM y' : constant('App\\Certificate\\CertificateImage::DATE_PATTERN'), locale: app.request.locale) }}
+                {% if journal %} · {{ certificate.hidden ? ('свалено от публичния регистър'|trans({}, 'messages')) : ('в публичния регистър'|trans({}, 'messages')) }}{% endif %}
             </span>
         </li>
     {% endfor %}

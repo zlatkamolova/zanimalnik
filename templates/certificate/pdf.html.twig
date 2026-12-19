@@ -4,7 +4,7 @@
    Everything from the visitor (name, action) is escaped by Twig. #}
 {% trans_default_domain 'buro' %}
 <!DOCTYPE html>
-<html lang="bg">
+<html lang="{{ app.request.locale|default('bg') }}">
 <head>
     <meta charset="UTF-8">
     <title>{{ 'private.title'|trans({'%number%': certificate.number}) }}</title>
@@ -80,7 +80,7 @@
 
     <div class="date">
         <p class="label">{{ 'sheet.date'|trans }}</p>
-        <p class="value">{{ certificate.createdAt|format_datetime(pattern: constant('App\\Certificate\\CertificateImage::DATE_PATTERN'), locale: 'bg') }}</p>
+        <p class="value">{{ certificate.createdAt|format_datetime(pattern: app.request.locale == 'en' ? 'd MMMM y' : constant('App\\Certificate\\CertificateImage::DATE_PATTERN'), locale: app.request.locale) }}</p>
     </div>
 
     <div class="seal">

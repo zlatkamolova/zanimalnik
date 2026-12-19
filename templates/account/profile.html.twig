@@ -2,45 +2,45 @@
 {% import '_form.html.twig' as f %}
 {% import '_icons.html.twig' as icons %}
 
-{% block title %}Профил{% endblock %}
+{% block title %}{{ 'Профил'|trans }}{% endblock %}
 {% block robots %}<meta name="robots" content="noindex"><meta name="turbo-cache-control" content="no-cache">{% endblock %}
 
 {% block body %}
     <section class="mx-auto max-w-3xl px-4 py-10">
         <header class="profile-head">
             <span>{{ icons.draw('profile') }}</span>
-            <h1 class="page-title">Профил</h1>
+            <h1 class="page-title">{{ 'Профил'|trans }}</h1>
             {% if app.user.displayName %}<p class="page-lead">{{ app.user.displayName }}</p>{% endif %}
         </header>
         {{ f.flashes() }}
 
         <div class="account-forms">
             <details class="profile-section" {{ name_form.vars.submitted ? 'open' }}>
-                <summary>{{ icons.draw('profile') }}Име и имейл{{ icons.draw('down') }}</summary>
+                <summary>{{ icons.draw('profile') }}{{ 'Име и имейл'|trans }}{{ icons.draw('down') }}</summary>
                 {{ form_start(name_form, {attr: {class: 'form-card'}}) }}
-                    <p class="profile-email">Имейл <strong>{{ app.user.email }}</strong></p>
-                    {{ f.row(name_form.displayName, 'Така ще те наричаме в дневника и до бележките, които споделяш под куестовете. Можеш да оставиш името празно.') }}
-                    <button type="submit" class="btn">Запази</button>
+                    <p class="profile-email">{{ 'Имейл'|trans }} <strong>{{ app.user.email }}</strong></p>
+                    {{ f.row(name_form.displayName, ('Така ще те наричаме в дневника и до бележките, които споделяш под куестовете. Можеш да оставиш името празно.'|trans)) }}
+                    <button type="submit" class="btn">{{ 'Запази'|trans }}</button>
                 {{ form_end(name_form) }}
             </details>
             <details class="profile-section" {{ password_form.vars.submitted ? 'open' }}>
-                <summary>{{ icons.draw('key') }}Смяна на паролата{{ icons.draw('down') }}</summary>
+                <summary>{{ icons.draw('key') }}{{ 'Смяна на паролата'|trans }}{{ icons.draw('down') }}</summary>
                 {{ form_start(password_form, {attr: {class: 'form-card'}}) }}
                     {{ f.row(password_form.current) }}
-                    {{ f.row(password_form.new, 'Поне 8 знака.') }}
-                    <button type="submit" class="btn">Смени паролата</button>
+                    {{ f.row(password_form.new, ('Поне 8 знака.'|trans)) }}
+                    <button type="submit" class="btn">{{ 'Смени паролата'|trans }}</button>
                 {{ form_end(password_form) }}
             </details>
             <form method="post" action="{{ path('app_logout') }}" data-turbo="false">
-                <button type="submit" class="profile-logout">{{ icons.draw('logout') }}Излез от профила</button>
+                <button type="submit" class="profile-logout">{{ icons.draw('logout') }}{{ 'Излез от профила'|trans }}</button>
             </form>
             {% if delete_form %}
                 <details class="profile-section profile-delete" {{ delete_form.vars.submitted ? 'open' }}>
-                    <summary>{{ icons.draw('delete') }}Изтриване на профила{{ icons.draw('down') }}</summary>
+                    <summary>{{ icons.draw('delete') }}{{ 'Изтриване на профила'|trans }}{{ icons.draw('down') }}</summary>
                     {{ form_start(delete_form, {attr: {class: 'form-card form-card-danger', 'data-turbo': 'false'}}) }}
-                        <p>Профилът, името и целият дневник с бележките се изтриват безвъзвратно. Бележките ти от „Заръка“ остават при хората, които са ги получили, а удостоверенията ти остават в регистъра на Бюрото, но вече не са свързани с теб.</p>
-                        {{ f.row(delete_form.current, 'За да сме сигурни, че си ти.') }}
-                        <button type="submit" class="btn btn-danger">Изтрий профила и дневника</button>
+                        <p>{{ 'Профилът, името и целият дневник с бележките се изтриват безвъзвратно. Бележките ти от „Заръка“ остават при хората, които са ги получили, а удостоверенията ти остават в регистъра на Бюрото, но вече не са свързани с теб.'|trans }}</p>
+                        {{ f.row(delete_form.current, ('За да сме сигурни, че си ти.'|trans)) }}
+                        <button type="submit" class="btn btn-danger">{{ 'Изтрий профила и дневника'|trans }}</button>
                     {{ form_end(delete_form) }}
                 </details>
             {% endif %}

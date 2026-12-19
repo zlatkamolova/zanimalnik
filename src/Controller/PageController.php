@@ -23,13 +23,13 @@ final class PageController extends AbstractController
     /** The newest certificates listed in the sitemap; older ones are still reached through the register. */
     private const SITEMAP_CERTIFICATES = 5000;
 
-    #[Route('/shega-na-denya', name: 'app_joke', methods: ['GET'])]
+    #[Route(['bg' => '/shega-na-denya', 'en' => '/en/joke-of-the-day'], name: 'app_joke', methods: ['GET'])]
     public function joke(DailyJokeService $jokes): Response
     {
         return $this->render('page/joke.html.twig', ['joke' => $jokes->forDate()]);
     }
 
-    #[Route('/shegi', name: 'app_jokes', methods: ['GET'])]
+    #[Route(['bg' => '/shegi', 'en' => '/en/jokes'], name: 'app_jokes', methods: ['GET'])]
     public function jokes(JokeRepository $jokes): Response
     {
         return $this->render('page/jokes.html.twig', [
@@ -37,7 +37,7 @@ final class PageController extends AbstractController
         ]);
     }
 
-    #[Route('/za-sajta', name: 'app_about', methods: ['GET'])]
+    #[Route(['bg' => '/za-sajta', 'en' => '/en/about'], name: 'app_about', methods: ['GET'])]
     public function about(SettingRepository $settings): Response
     {
         return $this->render('page/about.html.twig', [
@@ -54,7 +54,7 @@ final class PageController extends AbstractController
         return $this->redirectToRoute('app_about', [], Response::HTTP_MOVED_PERMANENTLY);
     }
 
-    #[Route('/poveritelnost', name: 'app_privacy', methods: ['GET'])]
+    #[Route(['bg' => '/poveritelnost', 'en' => '/en/privacy'], name: 'app_privacy', methods: ['GET'])]
     public function privacy(SettingRepository $settings): Response
     {
         return $this->render('page/about.html.twig', [
@@ -66,7 +66,10 @@ final class PageController extends AbstractController
     #[Route('/sitemap.xml', name: 'app_sitemap', defaults: ['_format' => 'xml'], methods: ['GET'])]
     public function sitemap(QuestCatalog $catalog, WallRepository $walls, CertificateRepository $certificates): Response
     {
-        $url = fn (string $route, array $params = []) => $this->generateUrl($route, $params, UrlGeneratorInterface::ABSOLUTE_URL);
+        $url = fn (string $route, array $params = []) => array_map(
+            fn (string $locale) => $this->generateUrl($route, $params + ['_locale' => $locale], UrlGeneratorInterface::ABSOLUTE_URL),
+            ['bg', 'en'],
+        );
 
         $entries = [
             ['loc' => $url('app_home'), 'priority' => '1.0'],
@@ -119,6 +122,11 @@ final class PageController extends AbstractController
             'Disallow: /api/moderation',
             'Allow: /api/bot-speak',
             '# Достъпните за програми теми са описани в /llms.txt.',
+            'Disallow: /en/profile',
+            'Disallow: /en/journal',
+            'Disallow: /en/certificate/',
+            'Disallow: /en/errand/note/',
+            'Disallow: /en/errand/notes',
             // errands: the authors' private pages
             'Disallow: /zaraka/belezhka/',
             'Disallow: /zaraka/belezhki',
@@ -142,7 +150,7 @@ final class PageController extends AbstractController
         $lines = [
             '# Занималник',
             '',
-            '> Куестове от реалния живот, които тренират внимание, нестандартно мислене, интуиция и усет за думите. Сайтът е на български.',
+            '> Куестове от реалния живот, които тренират внимание, нестандартно мислене, интуиция и усет за думите. Сайтът е на български и английски.',
             '',
             '## Страници',
             '',

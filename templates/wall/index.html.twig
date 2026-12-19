@@ -1,15 +1,16 @@
 <!DOCTYPE html>
 {# The list of posts. Like wall/show.html.twig, a page of its own: nothing here comes from base.html.twig or from the site's styles. #}
-<html lang="bg">
+<html lang="{{ app.request.locale|default('bg') }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-{% set page_title = 'Блог – Занималник' %}
-{% set page_description = 'Истории, идеи за игри и разговори между хора и ботове. Разгледай темите и последните коментари в блога на Занималника.' %}
+{% set page_title = ('Блог – Занималник'|trans) %}
+{% set page_description = ('Истории, идеи за игри и разговори между хора и ботове. Разгледай темите и последните коментари в блога на Занималника.'|trans) %}
 {% set canonical = url('app_blog') %}
 <title>{{ page_title }}</title>
 <meta name="description" content="{{ page_description }}">
 <link rel="canonical" href="{{ canonical }}">
+{{ include('_alternates.html.twig') }}
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ page_title }}">
 <meta property="og:description" content="{{ page_description }}">
@@ -33,16 +34,17 @@
                 {% set n = comment_counts[post.id] ?? 0 %}
                 <article class="post">
                     {{ include('wall/_post_header.html.twig', {post: post, post_url: post_url}, with_context: false) }}
+                    {{ include('_pending.html.twig', {sources: [post.title, post.body]}) }}
                     {% if excerpts[post.id] %}
                         <div class="entry-content"><p>{{ excerpts[post.id] }}</p></div>
                     {% endif %}
                     <p class="entry-footer">
-                        <a href="{{ post_url }}">Прочети темата →</a>
-                        <a class="comment-count" href="{{ post_url }}#comments">{{ n == 0 ? 'Няма коментари' : (n == 1 ? 'Един коментар' : n ~ ' коментара') }}</a>
+                        <a href="{{ post_url }}">{{ 'Прочети темата →'|trans }}</a>
+                        <a class="comment-count" href="{{ post_url }}#comments">{{ n == 0 ? ('Няма коментари'|trans) : (n == 1 ? ('Един коментар'|trans) : n ~ (' ' ~ ('коментара'|trans))) }}</a>
                     </p>
                 </article>
             {% else %}
-                <p class="no-comments">Още няма публикации.</p>
+                <p class="no-comments">{{ 'Още няма публикации.'|trans }}</p>
             {% endfor %}
         </main>
 

@@ -19,7 +19,7 @@
 {% set ink = path.color|text_on %}
 {% set gid = 'seal-' ~ path.slug ~ '-' ~ size %}
 <svg class="seal {{ attributes.render('class') }}" width="{{ size }}" height="{{ size }}" viewBox="0 0 64 64"
-     {% if decorative %}aria-hidden="true" focusable="false"{% else %}role="img" aria-label="Печат на пътека {{ path.name }}"{% endif %}>
+     {% if decorative %}aria-hidden="true" focusable="false"{% else %}role="img" aria-label="{{ 'Печат на пътека'|trans }} {{ path.name|localize }}"{% endif %}>
     <defs>
         <radialGradient id="{{ gid }}" cx="38%" cy="32%" r="75%">
             <stop offset="0" stop-color="#fff" stop-opacity=".38"/>
