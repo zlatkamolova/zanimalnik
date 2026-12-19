@@ -519,5 +519,7 @@
   "Остават %left% знака.": "%left% characters left.",
   "До %limit% знака.": "Up to %limit% characters.",
   "Връзката е копирана.": "Link copied.",
-  "Не успях да копирам връзката. Вземи я от адресната лента.": "Couldn’t copy the link. Copy it from the address bar."
+  "Не успях да копирам връзката. Вземи я от адресната лента.": "Couldn’t copy the link. Copy it from the address bar.",
+  "Език на сайта": "Site language",
+  "Когато смениш езика на сайта, запазваме избора ти в бисквитка за една година. Когато отвориш zanimalnik.com, началната страница ще е на избрания език. Можеш да го смениш по всяко време.": "When you change the site language, we remember your language in a cookie for one year. When you visit zanimalnik.com, the home page opens in that language. You can change it at any time."
 }

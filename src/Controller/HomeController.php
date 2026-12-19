@@ -18,11 +18,14 @@ final class HomeController extends AbstractController
         #[Autowire('%env(bool:TAROT_GUEST_ENABLED)%')] bool $guestOracle,
     ): Response
     {
-        return $this->render('home/index.html.twig', [
+        $response = $this->render('home/index.html.twig', [
             'guestOracle' => $guestOracle,
             'paths' => $catalog->paths(),
             // creates today's challenges if the nightly cron hasn't run
             'daily' => $daily->ensureForDate(),
         ]);
+        $response->setVary('Cookie', false);
+
+        return $response;
     }
 }

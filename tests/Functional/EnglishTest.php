@@ -16,20 +16,65 @@ final class EnglishTest extends WebDatabaseTestCase
     {
         $this->loadFixtures();
         $page = $this->client->request('GET', '/kuest/mnogolikata-duma');
-        self::assertSame('/en/quest/mnogolikata-duma', $page->filter('.language-switch')->attr('href'));
+        self::assertSame('/en/quest/mnogolikata-duma?choose_language=en', $page->filter('.language-switch')->attr('href'));
         $this->client->click($page->filter('.language-switch')->link());
+        self::assertResponseRedirects('/en/quest/mnogolikata-duma', 303);
+        $this->client->followRedirect();
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'A word of many faces');
         self::assertSelectorTextContains('main', 'A key opens a door');
-        self::assertSelectorExists('a.language-switch[href="/kuest/mnogolikata-duma"]');
+        self::assertSelectorExists('a.language-switch[href="/kuest/mnogolikata-duma?choose_language=bg"]');
         $page = $this->client->request('GET', '/en/quests?trudnost=2');
         self::assertSelectorExists('[data-live-url-value^="/en/_components/"]');
-        self::assertSame('/kuesti?trudnost=2', $page->filter('.language-switch')->attr('href'));
+        self::assertSame('/kuesti?trudnost=2&choose_language=bg', $page->filter('.language-switch')->attr('href'));
         self::assertDoesNotMatchRegularExpression('/\p{Cyrillic}/u', $page->filter('main')->text());
         $this->client->request('GET', '/en');
         self::assertSelectorExists('turbo-frame[src="/en/card-of-the-day"]');
         self::assertSelectorExists('a.site-account[href="/en/login"]');
         self::assertSelectorExists('html[lang="en"]');
+    }
+
+    public function testOnlyTheSwitcherSetsALanguagePreference(): void
+    {
+        $this->loadFixtures();
+        $this->client->request('GET', '/en');
+        self::assertSame([], $this->client->getResponse()->headers->getCookies());
+        $page = $this->client->request('GET', '/');
+        self::assertSelectorExists('html[lang=bg]');
+        $this->client->click($page->filter('.language-switch')->link());
+        self::assertResponseRedirects('/en', 303);
+        $response = $this->client->getResponse();
+        self::assertTrue($response->headers->hasCacheControlDirective('no-store'));
+        $cookie = $response->headers->getCookies()[0];
+        self::assertSame('zanimalnik_language', $cookie->getName());
+        self::assertSame('en', $cookie->getValue());
+        self::assertSame('/', $cookie->getPath());
+        self::assertTrue($cookie->isHttpOnly());
+        self::assertSame('lax', $cookie->getSameSite());
+        self::assertEqualsWithDelta(strtotime('+1 year'), $cookie->getExpiresTime(), 5);
+        $this->client->request('GET', '/kuesti');
+        self::assertSelectorExists('html[lang=bg]');
+        $this->client->request('GET', '/');
+        self::assertResponseRedirects('/en', 302);
+        $page = $this->client->followRedirect();
+        self::assertSelectorExists('html[lang=en]');
+        $this->client->click($page->filter('.language-switch')->link());
+        self::assertResponseRedirects('/', 303);
+        self::assertSame('bg', $this->client->getResponse()->headers->getCookies()[0]->getValue());
+        $this->client->followRedirect();
+        self::assertSelectorExists('html[lang=bg]');
+    }
+
+    public function testPrefetchAndInvalidChoiceDoNotSetACookie(): void
+    {
+        $this->loadFixtures();
+        $this->client->request('GET', '/en?choose_language=en', [], [], ['HTTP_SEC_PURPOSE' => 'prefetch']);
+        self::assertSame([], $this->client->getResponse()->headers->getCookies());
+        $this->client->request('GET', '/en?choose_language=bg');
+        self::assertSame([], $this->client->getResponse()->headers->getCookies());
+        $this->client->request('GET', 'https://localhost/en/quests?trudnost=2&choose_language=en');
+        self::assertResponseRedirects('/en/quests?trudnost=2', 303);
+        self::assertTrue($this->client->getResponse()->headers->getCookies()[0]->isSecure());
     }
 
     public function testEnglishLoginFailureAndReturnToQuest(): void
