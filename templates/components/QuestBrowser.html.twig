@@ -1,47 +1,47 @@
 <div {{ attributes.defaults({class: 'quest-browser'}) }}>
     {# The paths, ready-made as buttons. Plain links without JavaScript; with it the Live Component changes the list in place. #}
-    <nav aria-label="Пътеки">
+    <nav aria-label="{{ 'Пътеки'|trans }}">
         <ul class="path-picks" role="list">
             <li><a href="{{ path('app_quests', this.query('')) }}" class="path-pick path-pick-all" {{ path == '' ? 'aria-current="true"' }}
-                   data-action="live#action:prevent" data-live-action-param="choosePath" data-live-slug-param="">Всички</a></li>
+                   data-action="live#action:prevent" data-live-action-param="choosePath" data-live-slug-param="">{{ 'Всички'|trans }}</a></li>
             {% for p in this.paths %}
                 <li><a href="{{ path('app_quests', this.query(p.slug)) }}" class="path-pick" {{ p.slug == path ? 'aria-current="true"' }}
-                       data-action="live#action:prevent" data-live-action-param="choosePath" data-live-slug-param="{{ p.slug }}"><twig:PathSeal :path="p" :size="28"/> {{ p.name }}</a></li>
+                       data-action="live#action:prevent" data-live-action-param="choosePath" data-live-slug-param="{{ p.slug }}"><twig:PathSeal :path="p" :size="28"/> {{ p.name|localize }}</a></li>
             {% endfor %}
         </ul>
     </nav>
 
     {# Works as a plain GET form without JavaScript; with JS the Live Component updates on change. #}
-    <form method="get" action="{{ path('app_quests') }}" class="filters" role="search" aria-label="Филтър на куестовете"
+    <form method="get" action="{{ path('app_quests') }}" class="filters" role="search" aria-label="{{ 'Филтър на куестовете'|trans }}"
           data-action="submit->live#$render:prevent">
         {% if path != '' %}<input type="hidden" name="pateka" value="{{ path }}">{% endif %}
         <div class="filter">
-            <label for="f-difficulty">Трудност</label>
+            <label for="f-difficulty">{{ 'Трудност'|trans }}</label>
             <select id="f-difficulty" name="trudnost" data-model="difficulty">
-                <option value="0">Всякаква</option>
+                <option value="0">{{ 'Всякаква'|trans }}</option>
                 {% for value, label in this.difficulties %}
-                    <option value="{{ value }}" {{ value == difficulty ? 'selected' }}>{{ label }}</option>
+                    <option value="{{ value }}" {{ value == difficulty ? 'selected' }}>{{ label|trans }}</option>
                 {% endfor %}
             </select>
         </div>
         <div class="filter">
-            <label for="f-tag">Таг</label>
+            <label for="f-tag">{{ 'Таг'|trans }}</label>
             <select id="f-tag" name="tag" data-model="tag">
-                <option value="">Всички тагове</option>
+                <option value="">{{ 'Всички тагове'|trans }}</option>
                 {% for t in this.tags %}
-                    <option value="{{ t.slug }}" {{ t.slug == tag ? 'selected' }}>{{ t.name }}</option>
+                    <option value="{{ t.slug }}" {{ t.slug == tag ? 'selected' }}>{{ t.name|localize }}</option>
                 {% endfor %}
             </select>
         </div>
-        <noscript><button type="submit" class="btn">Покажи</button></noscript>
+        <noscript><button type="submit" class="btn">{{ 'Покажи'|trans }}</button></noscript>
         {% if this.hasFilters %}
-            <button type="button" class="btn-link" data-action="live#action" data-live-action-param="reset">Изчисти филтрите</button>
+            <button type="button" class="btn-link" data-action="live#action" data-live-action-param="reset">{{ 'Изчисти филтрите'|trans }}</button>
         {% endif %}
     </form>
 
     <p class="results-count" role="status" aria-live="polite">
         {% set n = this.quests|length %}
-        {% if n == 0 %}Няма куестове по тези филтри.{% elseif n == 1 %}1 куест{% else %}{{ n }} куеста{% endif %}
+        {% if n == 0 %}{{ 'Няма куестове по тези филтри.'|trans }}{% elseif n == 1 %}{{ '1 куест'|trans }}{% else %}{{ n }} {{ 'куеста'|trans }}{% endif %}
     </p>
 
     <ul class="card-grid" role="list" data-loading="addClass(is-loading)">

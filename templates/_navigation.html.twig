@@ -2,19 +2,19 @@
 {% set user = current_user() %}
 {% set journal = route starts with 'app_journal' or (user and route in ['app_errand_notes', 'app_errand_receipt']) %}
 {% set links = {
-    quest: {name: 'Куестове', url: path('app_quests'), current: route in ['app_quests','app_quest','app_path']},
-    tarot: {name: 'Таро', url: path('app_tarot'), current: route starts with 'app_tarot'},
+    quest: {name: ('Куестове'|trans), url: path('app_quests'), current: route in ['app_quests','app_quest','app_path']},
+    tarot: {name: ('Таро'|trans), url: path('app_tarot'), current: route starts with 'app_tarot'},
     errand: {name: 'menu'|trans({}, 'zaraka'), url: path('app_errand'), current: route starts with 'app_errand' and not journal},
-    certificate: {name: 'Бюро', url: path('app_certificates'), current: route starts with 'app_certificate'},
-    journal: {name: 'Дневник', url: user ? path('app_journal') : path('app_user_login', {kam: path('app_journal')}), current: journal},
+    certificate: {name: ('Бюро'|trans), url: path('app_certificates'), current: route starts with 'app_certificate'},
+    journal: {name: ('Дневник'|trans), url: user ? path('app_journal') : path('app_user_login', {kam: path('app_journal')}), current: journal},
 } %}
 <header class="site-header">
     <div class="site-bar">
         <a href="{{ path('app_home') }}" class="site-logo" {{ route == 'app_home' ? 'aria-current="page"' }}>
-            <span class="site-logo-mark" aria-hidden="true">З</span>
-            Занималник
+            <span class="site-logo-mark" aria-hidden="true">{{ 'З'|trans }}</span>
+            {{ 'Занималник'|trans }}
         </a>
-        <nav id="site-nav" class="site-nav" aria-label="Основно меню">
+        <nav id="site-nav" class="site-nav" aria-label="{{ 'Основно меню'|trans }}">
             <ul>
                 {% for icon, link in links %}
                     <li><a href="{{ link.url }}" {{ link.current ? 'aria-current="page"' }}
@@ -25,10 +25,13 @@
                 {% endfor %}
             </ul>
         </nav>
-        <a class="site-account" href="{{ path(user ? 'app_profile' : 'app_user_login') }}"
-           {{ route == (user ? 'app_profile' : 'app_user_login') ? 'aria-current="page"' }}
-           aria-label="{{ user ? 'Профил' : 'Вход' }}" title="{{ user ? 'Профил' : 'Вход' }}">
-            {{ icons.draw('profile') }}{% if not user %}<span>Вход</span>{% endif %}
-        </a>
+        <div class="site-tools">
+            {{ include('_language.html.twig') }}
+            <a class="site-account" href="{{ path(user ? 'app_profile' : 'app_user_login') }}"
+               {{ route == (user ? 'app_profile' : 'app_user_login') ? 'aria-current="page"' }}
+               aria-label="{{ user ? ('Профил'|trans) : ('Вход'|trans) }}" title="{{ user ? ('Профил'|trans) : ('Вход'|trans) }}">
+                {{ icons.draw('profile') }}{% if not user %}<span>{{ 'Вход'|trans }}</span>{% endif %}
+            </a>
+        </div>
     </div>
 </header>

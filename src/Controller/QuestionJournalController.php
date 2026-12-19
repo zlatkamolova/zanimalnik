@@ -15,11 +15,16 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
-#[Route('/dnevnik/vaprosi', name: 'app_journal_questions')]
+#[Route(['bg' => '/dnevnik/vaprosi', 'en' => '/en/journal/questions'], name: 'app_journal_questions')]
 final class QuestionJournalController extends AbstractController
 {
     private const PER_PAGE = 10;
+
+    public function __construct(private readonly TranslatorInterface $translator)
+    {
+    }
 
     #[Route('', name: '', methods: ['GET'])]
     public function index(#[CurrentUser] User $user, Request $request, Connection $db, Readings $readings, Challenge $challenge): Response
@@ -87,13 +92,13 @@ final class QuestionJournalController extends AbstractController
             $this->addFlash('success', 'Въпросът и тълкуването са изтрити.');
         } else {
             if ('save' === $action && $readings->gamesReady() && $challenge->forDays($id, [$day])) {
-                return new Response('Избери резултат от играта.', 422);
+                return new Response($this->translator->trans('Избери резултат от играта.'), 422, ['Content-Type' => 'text/plain; charset=UTF-8']);
             }
             $note = trim($request->request->getString('note'));
             $rating = $request->request->getString('rating');
             if (mb_strlen($note) > 2000 || ('save' === $action && !isset(Readings::RATINGS[$rating]))
                 || ('note' === $action && ('' !== $rating || !$request->request->has('note')))) {
-                return new Response('Провери оценката и дължината на бележката (до 2000 знака).', 422);
+                return new Response($this->translator->trans('Провери оценката и дължината на бележката (до 2000 знака).'), 422, ['Content-Type' => 'text/plain; charset=UTF-8']);
             }
             $params += ['otvori' => $day, '_fragment' => 'question-'.$day];
             $note = '' === $note ? null : $note;
@@ -114,7 +119,7 @@ final class QuestionJournalController extends AbstractController
         return $this->redirectToRoute('app_journal_questions', $params, 303);
     }
 
-    #[Route('/{day}/igra/{action}', name: '_game', requirements: ['day' => '\d{4}-\d{2}-\d{2}', 'action' => 'finish|retry'], methods: ['POST'])]
+    #[Route(['bg' => '/{day}/igra/{action}', 'en' => '/{day}/game/{action}'], name: '_game', requirements: ['day' => '\d{4}-\d{2}-\d{2}', 'action' => 'finish|retry'], methods: ['POST'])]
     public function game(
         string $day, string $action, #[CurrentUser] User $user, Request $request, Readings $readings, Challenge $challenge,
         #[Target('tarot_user.limiter')] RateLimiterFactoryInterface $userLimit,
@@ -131,11 +136,11 @@ final class QuestionJournalController extends AbstractController
         $outcome = trim($request->request->getString('outcome'));
         if (mb_strlen($outcome) > 300 || (null !== $verdict && !isset(Challenge::RESULTS[$verdict]))
             || (null === $verdict && ('' !== $outcome || $request->request->has('verdict')))) {
-            return new Response('Избери кой позна и провери разказа си (до 300 знака).', 422);
+            return new Response($this->translator->trans('Избери кой позна и провери разказа си (до 300 знака).'), 422, ['Content-Type' => 'text/plain; charset=UTF-8']);
         }
         if (!$ipLimit->create($request->getClientIp())->consume()->isAccepted()
             || !$userLimit->create((string) $id)->consume()->isAccepted()) {
-            return new Response('Изчакай минутка и опитай отново.', 429);
+            return new Response($this->translator->trans('Изчакай минутка и опитай отново.'), 429, ['Content-Type' => 'text/plain; charset=UTF-8']);
         }
         if (!$challenge->finish($id, $day, $verdict, '' === $outcome ? null : $outcome)) {
             $this->addFlash('success', 'Играта остана без промяна.');

@@ -1,73 +1,73 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Виртуална врачка – онлайн таро за личен въпрос{% endblock %}
-{% block description %}Задай въпрос и изтегли таро карта с лично тълкуване от виртуалната врачка. Имаш предчувствие? Запиши го и виж кой ще познае.{% endblock %}
+{% block title %}{{ 'Виртуална врачка – онлайн таро за личен въпрос'|trans }}{% endblock %}
+{% block description %}{{ 'Задай въпрос и изтегли таро карта с лично тълкуване от виртуалната врачка. Имаш предчувствие? Запиши го и виж кой ще познае.'|trans }}{% endblock %}
 
 {% block body %}
     {% set member = current_user() is not null %}
     <article class="oracle-guide mx-auto max-w-4xl px-4 py-10">
         <header class="tarot-invite">
-            <p class="eyebrow">Онлайн таро · Един въпрос на ден</p>
-            <h1 class="page-title">Виртуална врачка</h1>
-            <p>Какво ти е на ума? Задай въпрос и изтегли една от 78 карти таро. Врачката ще ти предложи свой прочит и нещо малко, което да направиш днес.</p>
-            <a class="btn" href="{{ path('app_tarot_question') }}" data-turbo-prefetch="false">Задай личен въпрос</a>
-            {% if not member %}<small>{{ guestEnabled ? 'Можеш да попиташ и без регистрация.' : 'За личен въпрос влез в профила си.' }}</small>{% endif %}
-            <a class="oracle-jump" href="#ti-ili-vrachkata">Виж играта „Ти или врачката?“ <span aria-hidden="true">↓</span></a>
+            <p class="eyebrow">{{ 'Онлайн таро · Един въпрос на ден'|trans }}</p>
+            <h1 class="page-title">{{ 'Виртуална врачка'|trans }}</h1>
+            <p>{{ 'Какво ти е на ума? Задай въпрос и изтегли една от 78 карти таро. Врачката ще ти предложи свой прочит и нещо малко, което да направиш днес.'|trans }}</p>
+            <a class="btn" href="{{ path('app_tarot_question') }}" data-turbo-prefetch="false">{{ 'Задай личен въпрос'|trans }}</a>
+            {% if not member %}<small>{{ guestEnabled ? ('Можеш да попиташ и без регистрация.'|trans) : ('За личен въпрос влез в профила си.'|trans) }}</small>{% endif %}
+            <a class="oracle-jump" href="#ti-ili-vrachkata">{{ 'Виж играта „Ти или врачката?“'|trans }} <span aria-hidden="true">↓</span></a>
         </header>
 
         <section class="oracle-example" id="talkuvane" aria-labelledby="example-title">
-            <img src="{{ asset('images/tarot/17.webp') }}" alt="Таро карта „Звездата“ в права позиция">
+            <img src="{{ asset('images/tarot/17.webp') }}" alt="{{ 'Таро карта „Звездата“ в права позиция'|trans }}">
             <div>
-                <p class="eyebrow">Примерно тълкуване · Звездата</p>
-                <h2 id="example-title">„Как да подновя разговор след година мълчание?“</h2>
-                <p>Виж как спокойно жената на картата налива вода в езерото. Едва ли е започнала с обяснение къде е била цяла година. И ти можеш да започнеш с нещо малко.</p>
-                <p><strong>Странична задача</strong><br>Прати на този човек песен, която сте слушали заедно, и му кажи за кой ден ти напомня.</p>
+                <p class="eyebrow">{{ 'Примерно тълкуване · Звездата'|trans }}</p>
+                <h2 id="example-title">{{ '„Как да подновя разговор след година мълчание?“'|trans }}</h2>
+                <p>{{ 'Виж как спокойно жената на картата налива вода в езерото. Едва ли е започнала с обяснение къде е била цяла година. И ти можеш да започнеш с нещо малко.'|trans }}</p>
+                <p><strong>{{ 'Странична задача'|trans }}</strong><br>{{ 'Прати на този човек песен, която сте слушали заедно, и му кажи за кой ден ти напомня.'|trans }}</p>
             </div>
         </section>
 
         <section class="oracle-guide-notes">
-            <h2>Как да попиташ?</h2>
-            <p>Имаш 200 знака. Опитай с „Какво пропускам…“ или „Откъде да започна…“. Когато изпратиш въпроса, теглиш отделна карта. Твоята <a href="{{ path('app_tarot') }}" data-turbo-prefetch="false">карта на деня</a> си остава същата.</p>
+            <h2>{{ 'Как да попиташ?'|trans }}</h2>
+            <p>{{ 'Имаш 200 знака. Опитай с „Какво пропускам…“ или „Откъде да започна…“. Когато изпратиш въпроса, теглиш отделна карта. Твоята'|trans }} <a href="{{ path('app_tarot') }}" data-turbo-prefetch="false">{{ 'карта на деня'|trans }}</a> {{ 'си остава същата.'|trans }}</p>
         </section>
 
         <section class="oracle-demo" id="ti-ili-vrachkata" aria-labelledby="demo-title">
             <header>
-                <p class="eyebrow">Примерна игра</p>
-                <h2 id="demo-title">Ти или врачката?</h2>
-                <p>Мислиш, че ще познаеш по-добре от мен? Да проверим.</p>
+                <p class="eyebrow">{{ 'Примерна игра'|trans }}</p>
+                <h2 id="demo-title">{{ 'Ти или врачката?'|trans }}</h2>
+                <p>{{ 'Мислиш, че ще познаеш по-добре от мен? Да проверим.'|trans }}</p>
             </header>
             <div class="demo-question">
                 {{ include('tarot/_cats.html.twig', with_context = false) }}
-                <blockquote>„Как ще реагира майка ми, когато разбере, че съм си взела трета котка?“</blockquote>
+                <blockquote>{{ '„Как ще реагира майка ми, когато разбере, че съм си взела трета котка?“'|trans }}</blockquote>
             </div>
 
             {{ include('tarot/_predictions.html.twig', {game: {
-                guess: 'Ще ми изнесе половинчасова лекция за отговорността.',
-                prediction: 'Ще се възмути, но още същия ден ще предложи име на котката.'
+                guess: ('Ще ми изнесе половинчасова лекция за отговорността.'|trans),
+                prediction: ('Ще се възмути, но още същия ден ще предложи име на котката.'|trans)
             }}, with_context = false) }}
 
             <details class="demo-reveal">
                 <summary>
-                    <span>Виж какво се случи</span><span>Скрий развръзката</span>
+                    <span>{{ 'Виж какво се случи'|trans }}</span><span>{{ 'Скрий развръзката'|trans }}</span>
                     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 6 6 6-6"/></svg>
                 </summary>
                 <div class="demo-result" data-nosnippet>
-                    <p>Майка ми пристигна с храна, транспортна чанта и снимка на четвърта котка, която си търси дом.</p>
-                    <h3>🌀 Мета шок</h3>
-                    <p>Врачката признава, че е подценила майка ти.</p>
+                    <p>{{ 'Майка ми пристигна с храна, транспортна чанта и снимка на четвърта котка, която си търси дом.'|trans }}</p>
+                    <h3>{{ '🌀 Мета шок'|trans }}</h3>
+                    <p>{{ 'Врачката признава, че е подценила майка ти.'|trans }}</p>
                 </div>
             </details>
 
             <div class="demo-play">
-                <p>Запиши предчувствието си заедно с въпроса. Врачката ще даде своята прогноза, без да е видяла твоята. Върни се в дневника до седмица и кажи кой позна.</p>
+                <p>{{ 'Запиши предчувствието си заедно с въпроса. Врачката ще даде своята прогноза, без да е видяла твоята. Върни се в дневника до седмица и кажи кой позна.'|trans }}</p>
                 {% set play_url = path('app_tarot_question', {igra: 1}) %}
-                <a class="btn" href="{{ member ? play_url : path('app_user_login', {kam: play_url}) }}" data-turbo-prefetch="false">Предизвикай врачката</a>
-                {% if not member %}<small>За играта ти трябва безплатен профил.</small>{% endif %}
+                <a class="btn" href="{{ member ? play_url : path('app_user_login', {kam: play_url}) }}" data-turbo-prefetch="false">{{ 'Предизвикай врачката'|trans }}</a>
+                {% if not member %}<small>{{ 'За играта ти трябва безплатен профил.'|trans }}</small>{% endif %}
             </div>
         </section>
 
         <footer class="oracle-guide-notes">
-            <p class="oracle-guest-note">Тълкуванията са за забавление и се създават с изкуствен интелект. Пропусни имената и личните данни. <a href="{{ path('app_privacy') }}">Как пазим въпроса ти</a></p>
+            <p class="oracle-guest-note">{{ 'Тълкуванията са за забавление и се създават с изкуствен интелект. Пропусни имената и личните данни.'|trans }} <a href="{{ path('app_privacy') }}">{{ 'Как пазим въпроса ти'|trans }}</a></p>
         </footer>
     </article>
 {% endblock %}

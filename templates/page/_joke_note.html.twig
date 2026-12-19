@@ -1,21 +1,23 @@
 {% set anchor = 'shega-' ~ joke.id %}
 <figure class="joke-note" id="{{ anchor }}">
+    {{ include('_pending.html.twig', {sources: [joke.text, joke.imageAlt]}) }}
     {% if joke.imagePath %}
-        <img class="joke-image" src="{{ joke_image_url(joke) }}" alt="{{ joke.imageAlt }}" decoding="async"{% if archive %} loading="lazy"{% endif %}>
+        <img class="joke-image" src="{{ joke_image_url(joke) }}" alt="{{ joke.imageAlt|localize }}" decoding="async"{% if archive %} loading="lazy"{% endif %}>
     {% endif %}
     {% if joke.text %}
-        <p class="joke-text break-words">{{ joke.text|nl2br }}</p>
+        <p class="joke-text break-words">{{ joke.text|localize|nl2br }}</p>
     {% endif %}
     <figcaption class="joke-caption">
         {# Native fragment navigation also sets :target when arriving from the daily page. #}
-        <a href="{{ path('app_jokes', {_fragment: anchor}) }}" data-turbo="false" class="eyebrow">{{ joke.typeLabel }} №{{ joke.id }}</a>
-        <span hidden data-controller="share" data-share-title-value="{{ joke.typeLabel }} · Занималник"
+        <a href="{{ path('app_jokes', {_fragment: anchor}) }}" data-turbo="false" class="eyebrow">{{ joke.typeLabel|trans }} №{{ joke.id }}</a>
+        <span hidden data-controller="share" data-share-title-value="{{ joke.typeLabel|trans }} {{ '· Занималник'|trans }}"
               data-share-url-value="{{ url('app_jokes', {_fragment: anchor}) }}">
             <button type="button" data-action="share#share">
                 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.7 6.8-4.4m-6.8 7 6.8 4.4"/></svg>
-                Сподели<span class="sr-only"> {{ joke.typeLabel|lower }} №{{ joke.id }}</span>
+                {{ 'Сподели'|trans }}<span class="sr-only"> {{ joke.typeLabel|trans|lower }} №{{ joke.id }}</span>
             </button>
-            <span role="status" data-share-target="status"></span>
+            <span role="status" data-share-target="status" data-copied="{{ 'Връзката е копирана.'|trans }}"
+                  data-failed="{{ 'Не успях да копирам връзката. Вземи я от адресната лента.'|trans }}"></span>
         </span>
     </figcaption>
 </figure>

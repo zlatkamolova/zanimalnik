@@ -51,7 +51,7 @@ final class CertificateController extends AbstractController
     ) {
     }
 
-    #[Route('/udostoverenia', name: 'app_certificates', methods: ['GET', 'POST'])]
+    #[Route(['bg' => '/udostoverenia', 'en' => '/en/certificates'], name: 'app_certificates', methods: ['GET', 'POST'])]
     public function new(
         Request $request,
         CertificateIssuer $issuer,
@@ -103,7 +103,7 @@ final class CertificateController extends AbstractController
         return $this->render('certificate/new.html.twig', ['form' => $form], $response);
     }
 
-    #[Route('/udostoverenia/registar', name: 'app_certificate_register', methods: ['GET'])]
+    #[Route(['bg' => '/udostoverenia/registar', 'en' => '/en/certificates/register'], name: 'app_certificate_register', methods: ['GET'])]
     public function register(Request $request): Response
     {
         $total = $this->certificates->countPublic();
@@ -118,7 +118,7 @@ final class CertificateController extends AbstractController
     }
 
     /** The owner's page: opens only with the secret key; a wrong one gets the same page of the Bureau as everybody else. */
-    #[Route('/udostoverenie/{number}/{secret}', name: 'app_certificate_private', requirements: self::PRIVATE, methods: ['GET'])]
+    #[Route(['bg' => '/udostoverenie/{number}/{secret}', 'en' => '/en/certificate/{number}/{secret}'], name: 'app_certificate_private', requirements: self::PRIVATE, methods: ['GET'])]
     public function private(string $number, string $secret, EntityManagerInterface $em): Response
     {
         $certificate = $this->owned($number, $secret);
@@ -135,7 +135,7 @@ final class CertificateController extends AbstractController
         return $this->secretResponse($this->render('certificate/private.html.twig', ['certificate' => $certificate]));
     }
 
-    #[Route('/udostoverenie/{number}/{secret}/udostoverenie.pdf', name: 'app_certificate_private_pdf', requirements: self::PRIVATE, methods: ['GET'])]
+    #[Route(['bg' => '/udostoverenie/{number}/{secret}/udostoverenie.pdf', 'en' => '/en/certificate/{number}/{secret}/certificate.pdf'], name: 'app_certificate_private_pdf', requirements: self::PRIVATE, methods: ['GET'])]
     public function privatePdf(string $number, string $secret, Request $request, CertificatePdf $pdf): Response
     {
         $certificate = $this->owned($number, $secret) ?? throw $this->createNotFoundException();
@@ -143,7 +143,7 @@ final class CertificateController extends AbstractController
         return $this->secretResponse($this->document($request, $certificate, $pdf->pdf(...), 'pdf', 'application/pdf'));
     }
 
-    #[Route('/udostoverenie/{number}/{secret}/kartinka.png', name: 'app_certificate_private_image', requirements: self::PRIVATE, methods: ['GET'])]
+    #[Route(['bg' => '/udostoverenie/{number}/{secret}/kartinka.png', 'en' => '/en/certificate/{number}/{secret}/image.png'], name: 'app_certificate_private_image', requirements: self::PRIVATE, methods: ['GET'])]
     public function privateImage(string $number, string $secret, Request $request, CertificateImage $image): Response
     {
         $certificate = $this->owned($number, $secret) ?? throw $this->createNotFoundException();
@@ -152,7 +152,7 @@ final class CertificateController extends AbstractController
     }
 
     /** The permanent public address, also inside the QR code. */
-    #[Route('/u/{number}', name: 'app_certificate_public', requirements: self::NUMBER, methods: ['GET'])]
+    #[Route(['bg' => '/u/{number}', 'en' => '/en/u/{number}'], name: 'app_certificate_public', requirements: self::NUMBER, methods: ['GET'])]
     public function public(string $number): Response
     {
         $certificate = $this->certificates->findPublicByNumber($number);
@@ -160,7 +160,7 @@ final class CertificateController extends AbstractController
         return $certificate ? $this->render('certificate/show.html.twig', ['certificate' => $certificate]) : $this->bureau();
     }
 
-    #[Route('/u/{number}/udostoverenie.pdf', name: 'app_certificate_public_pdf', requirements: self::NUMBER, methods: ['GET'])]
+    #[Route(['bg' => '/u/{number}/udostoverenie.pdf', 'en' => '/en/u/{number}/certificate.pdf'], name: 'app_certificate_public_pdf', requirements: self::NUMBER, methods: ['GET'])]
     public function publicPdf(string $number, Request $request, CertificatePdf $pdf): Response
     {
         $certificate = $this->certificates->findPublicByNumber($number) ?? throw $this->createNotFoundException();
@@ -172,7 +172,7 @@ final class CertificateController extends AbstractController
      * The frame and the ornaments of a design on a sheet turned one way: a picture drawn by our own code, the
      * same for every certificate, so browsers may keep it. The page and the preview in the form lay it under the texts.
      */
-    #[Route('/udostoverenia/ramka/{design}/{orientation}.svg', name: 'app_certificate_ornament', methods: ['GET'])]
+    #[Route(['bg' => '/udostoverenia/ramka/{design}/{orientation}.svg', 'en' => '/en/certificates/frame/{design}/{orientation}.svg'], name: 'app_certificate_ornament', methods: ['GET'])]
     public function ornament(string $design, string $orientation): Response
     {
         $design = CertificateDesign::tryFrom($design) ?? throw $this->createNotFoundException();
@@ -182,7 +182,7 @@ final class CertificateController extends AbstractController
     }
 
     /** The card shown when the public page is shared (og:image): the sheet on 1200×630. */
-    #[Route('/u/{number}/spodelyane.png', name: 'app_certificate_public_share', requirements: self::NUMBER, methods: ['GET'])]
+    #[Route(['bg' => '/u/{number}/spodelyane.png', 'en' => '/en/u/{number}/share.png'], name: 'app_certificate_public_share', requirements: self::NUMBER, methods: ['GET'])]
     public function publicShare(string $number, Request $request, CertificateImage $image): Response
     {
         $certificate = $this->certificates->findPublicByNumber($number) ?? throw $this->createNotFoundException();
@@ -191,7 +191,7 @@ final class CertificateController extends AbstractController
     }
 
     /** The A4 sheet as a picture. */
-    #[Route('/u/{number}/kartinka.png', name: 'app_certificate_public_image', requirements: self::NUMBER, methods: ['GET'])]
+    #[Route(['bg' => '/u/{number}/kartinka.png', 'en' => '/en/u/{number}/image.png'], name: 'app_certificate_public_image', requirements: self::NUMBER, methods: ['GET'])]
     public function publicImage(string $number, Request $request, CertificateImage $image): Response
     {
         $certificate = $this->certificates->findPublicByNumber($number) ?? throw $this->createNotFoundException();
@@ -219,7 +219,7 @@ final class CertificateController extends AbstractController
      */
     private function bureau(): Response
     {
-        return $this->render('certificate/bureau.html.twig');
+        return $this->render('certificate/bureau.html.twig', ['language_route' => 'app_certificates']);
     }
 
     /**

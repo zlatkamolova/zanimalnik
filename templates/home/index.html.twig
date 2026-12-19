@@ -1,12 +1,12 @@
 {% extends 'base.html.twig' %}
 
-{% block description %}Малки приключения за обикновените дни. Избери куест, размени бележка с непознат, изтегли таро карта за деня или издай забавно удостоверение на приятел.{% endblock %}
+{% block description %}{{ 'Малки приключения за обикновените дни. Избери куест, размени бележка с непознат, изтегли таро карта за деня или издай забавно удостоверение на приятел.'|trans }}{% endblock %}
 {% block robots %}<meta name="turbo-cache-control" content="no-cache">{% endblock %}
 {% block body %}
     <section class="hero">
-        <p class="eyebrow">Куестове от реалния живот</p>
-        <h1 class="hero-title">Занималник</h1>
-        <p class="hero-lead">Малки приключения за обикновените дни. Тренирай смелостта да тръгнеш по друг път.</p>
+        <p class="eyebrow">{{ 'Куестове от реалния живот'|trans }}</p>
+        <h1 class="hero-title">{{ 'Занималник'|trans }}</h1>
+        <p class="hero-lead">{{ 'Малки приключения за обикновените дни. Тренирай смелостта да тръгнеш по друг път.'|trans }}</p>
     </section>
 
     <section class="home-errand" aria-labelledby="errand-title">
@@ -25,9 +25,9 @@
 
     <section class="tarot-front" aria-labelledby="tarot-title">
         <div class="tarot-today">
-            <h2 id="tarot-title"><a href="{{ path('app_tarot') }}" data-turbo-prefetch="false">Таро · Карта на деня</a></h2>
+            <h2 id="tarot-title"><a href="{{ path('app_tarot') }}" data-turbo-prefetch="false">{{ 'Таро · Карта на деня'|trans }}</a></h2>
             <turbo-frame id="today-card" src="{{ path('app_tarot') }}" target="_top">
-                <a class="btn btn-outline" href="{{ path('app_tarot') }}">Виж картата на деня</a>
+                <a class="btn btn-outline" href="{{ path('app_tarot') }}">{{ 'Виж картата на деня'|trans }}</a>
             </turbo-frame>
         </div>
         <div class="tarot-invite">
@@ -36,25 +36,26 @@
                 <path d="M100 6q0 12 10 12-10 0-10 12 0-12-10-12 10 0 10-12ZM39 18q0 10 8 10-8 0-8 10 0-10-8-10 8 0 8-10ZM125 24v12m-6-6h12M16 31h9m111 0h9"/>
                 <circle cx="53" cy="12" r="1.5"/><circle cx="112" cy="44" r="1.5"/>
             </svg>
-            <h2>Виртуална врачка</h2>
-            <p>Какво ти е на ума? Задай въпрос и изтегли отделна карта с лично тълкуване.</p>
-            <a class="btn" href="{{ path('app_tarot_question') }}" data-turbo-prefetch="false">Задай личен въпрос</a>
-            {% if not current_user() and guestOracle %}<small>Сега и без регистрация · веднъж на ден</small>{% endif %}
-            <a class="oracle-jump" href="{{ path('app_tarot_guide') }}">Как работи врачката?</a>
+            <h2>{{ 'Виртуална врачка'|trans }}</h2>
+            <p>{{ 'Какво ти е на ума? Задай въпрос и изтегли отделна карта с лично тълкуване.'|trans }}</p>
+            <a class="btn" href="{{ path('app_tarot_question') }}" data-turbo-prefetch="false">{{ 'Задай личен въпрос'|trans }}</a>
+            {% if not current_user() and guestOracle %}<small>{{ 'Сега и без регистрация · веднъж на ден'|trans }}</small>{% endif %}
+            <a class="oracle-jump" href="{{ path('app_tarot_guide') }}">{{ 'Как работи врачката?'|trans }}</a>
         </div>
     </section>
 
     <section class="mx-auto max-w-6xl px-4 py-8" aria-labelledby="paths-title">
         <twig:Ornament/>
-        <h2 id="paths-title" class="section-title">Четирите пътеки</h2>
-        <p class="section-lead mx-auto max-w-2xl">Тренират погледа, думите, предчувствието и смелостта.</p>
+        <h2 id="paths-title" class="section-title">{{ 'Четирите пътеки'|trans }}</h2>
+        <p class="section-lead mx-auto max-w-2xl">{{ 'Тренират погледа, думите, предчувствието и смелостта.'|trans }}</p>
         <ul class="path-grid" role="list">
             {% for p in paths %}
                 <li>
                     <a href="{{ path('app_path', {slug: p.slug}) }}" class="path-tile" style="--path: {{ p.color }}">
                         <twig:PathSeal :path="p" :size="64"/>
-                        <span class="path-tile-name">{{ p.name }}</span>
-                        <span class="path-tile-text">{{ p.description|u.truncate(120, '…', false) }}</span>
+                        <span class="path-tile-name">{{ p.name|localize }}</span>
+                        {{ include('_pending.html.twig', {sources: [p.name, p.description]}) }}
+                        <span class="path-tile-text">{{ p.description|localize|u.truncate(120, '…', false) }}</span>
                     </a>
                 </li>
             {% endfor %}
@@ -66,8 +67,8 @@
     {% if daily is not empty %}
         <section class="mx-auto max-w-6xl px-4 py-8" aria-labelledby="daily-title">
             <twig:Ornament/>
-            <h2 id="daily-title" class="section-title">Предизвикателства на деня</h2>
-            <p class="section-lead">{{ 'now'|format_date(pattern: "EEEE, d MMMM", locale: 'bg')|capitalize }} — по едно за всяка пътека.</p>
+            <h2 id="daily-title" class="section-title">{{ 'Предизвикателства на деня'|trans }}</h2>
+            <p class="section-lead">{{ 'now'|format_date(pattern: "EEEE, d MMMM", locale: app.request.locale)|capitalize }} {{ '— по едно за всяка пътека.'|trans }}</p>
             <ul class="card-grid card-grid-4" role="list">
                 {% for challenge in daily %}
                     <li><twig:QuestCard :quest="challenge.quest"/></li>
@@ -78,22 +79,19 @@
 
     <section class="mx-auto max-w-3xl px-4 py-8 text-center" aria-labelledby="journal-title">
         <twig:Ornament/>
-        <h2 id="journal-title" class="section-title">Личен дневник</h2>
+        <h2 id="journal-title" class="section-title">{{ 'Личен дневник'|trans }}</h2>
         <p class="page-lead">
-            Отбелязвай изпълнените куестове и записвай как е минало.
-            Дневникът е само твой. Ти решаваш кои бележки да покажеш под куестовете.
+            {{ 'Отбелязвай изпълнените куестове и записвай как е минало. Дневникът е само твой. Ти решаваш кои бележки да покажеш под куестовете.'|trans }}
         </p>
         <p class="page-lead">
-            Оттук можеш да отвориш удостоверенията си от Бюрото и да препрочетеш
-            бележките от непознати, получени за изпълнените заръки.
-            В „Таро въпроси“ можеш да се върнеш към тълкуванията и да отбележиш дали врачката е познала.
+            {{ 'Оттук можеш да отвориш удостоверенията си от Бюрото и да препрочетеш бележките от непознати, получени за изпълнените заръки. В „Таро въпроси“ можеш да се върнеш към тълкуванията и да отбележиш дали врачката е познала.'|trans }}
         </p>
         <p class="mt-6 flex flex-wrap justify-center gap-3">
             {% if current_user() %}
-                <a href="{{ path('app_journal') }}" class="btn">Към дневника</a>
+                <a href="{{ path('app_journal') }}" class="btn">{{ 'Към дневника'|trans }}</a>
             {% else %}
-                <a href="{{ path('app_register') }}" class="btn">Регистрация</a>
-                <a href="{{ path('app_user_login') }}" class="btn btn-outline">Вход</a>
+                <a href="{{ path('app_register') }}" class="btn">{{ 'Регистрация'|trans }}</a>
+                <a href="{{ path('app_user_login') }}" class="btn btn-outline">{{ 'Вход'|trans }}</a>
             {% endif %}
         </p>
     </section>

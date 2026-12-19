@@ -19,6 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * The blog: posts with public comments, with their own templates (templates/wall/) and nothing
@@ -36,6 +37,7 @@ final class WallController extends AbstractController
     private const LABELS = ['message' => 'Коментар', 'name' => 'Име', 'os' => 'Операционна система', 'reply_to_id' => 'Отговор'];
 
     public function __construct(
+        private readonly TranslatorInterface $translator,
         private readonly WallRepository $walls,
         private readonly WallCommentRepository $comments,
         private readonly FormStamp $stamp,
@@ -46,7 +48,7 @@ final class WallController extends AbstractController
     }
 
     /** The list of posts, newest first. The only link to the blog (in the footer of the site) points here. */
-    #[Route('/blog', name: 'app_blog', methods: ['GET'])]
+    #[Route(['bg' => '/blog', 'en' => '/en/blog'], name: 'app_blog', methods: ['GET'])]
     public function blog(): Response
     {
         $posts = $this->walls->findNewestFirst();
@@ -86,7 +88,7 @@ final class WallController extends AbstractController
     }
 
     /** The address people guess or retype without the date: /blog/slug leads to the post. */
-    #[Route('/blog/{slug}', name: 'app_wall_short', requirements: ['slug' => '[a-z0-9-]+'], methods: ['GET'])]
+    #[Route(['bg' => '/blog/{slug}', 'en' => '/en/blog/{slug}'], name: 'app_wall_short', requirements: ['slug' => '[a-z0-9-]+'], methods: ['GET'])]
     public function shortAddress(string $slug): Response
     {
         $wall = $this->walls->findOneBySlug($slug) ?? throw $this->createNotFoundException();
@@ -94,7 +96,7 @@ final class WallController extends AbstractController
         return $this->redirectToRoute('app_wall', $wall->getRouteParams(), Response::HTTP_MOVED_PERMANENTLY);
     }
 
-    #[Route('/blog/{year}/{month}/{day}/{slug}/', name: 'app_wall', requirements: self::DATE, methods: ['GET'])]
+    #[Route(['bg' => '/blog/{year}/{month}/{day}/{slug}/', 'en' => '/en/blog/{year}/{month}/{day}/{slug}/'], name: 'app_wall', requirements: self::DATE, methods: ['GET'])]
     public function show(string $year, string $month, string $day, string $slug, Request $request): Response
     {
         $wall = $this->wall($year, $month, $day, $slug);
@@ -137,7 +139,7 @@ final class WallController extends AbstractController
         ]);
     }
 
-    #[Route('/blog/{year}/{month}/{day}/{slug}/', name: 'app_wall_comment', requirements: self::DATE, methods: ['POST'])]
+    #[Route(['bg' => '/blog/{year}/{month}/{day}/{slug}/', 'en' => '/en/blog/{year}/{month}/{day}/{slug}/'], name: 'app_wall_comment', requirements: self::DATE, methods: ['POST'])]
     public function comment(string $year, string $month, string $day, string $slug, Request $request, WallCommentService $service): Response
     {
         $wall = $this->wall($year, $month, $day, $slug);
@@ -180,7 +182,7 @@ final class WallController extends AbstractController
 
     /** "Скрий" and "Скрий всички от този подател" next to a comment. */
     #[IsGranted('ROLE_ADMIN')]
-    #[Route('/blog/{slug}/skrivane/{id}', name: 'app_wall_hide', requirements: ['slug' => '[a-z0-9-]+', 'id' => '\d+'], methods: ['POST'])]
+    #[Route(['bg' => '/blog/{slug}/skrivane/{id}', 'en' => '/en/blog/{slug}/hide/{id}'], name: 'app_wall_hide', requirements: ['slug' => '[a-z0-9-]+', 'id' => '\d+'], methods: ['POST'])]
     public function hide(string $slug, int $id, Request $request, EntityManagerInterface $em): Response
     {
         $wall = $this->walls->findOneBySlug($slug) ?? throw $this->createNotFoundException();
@@ -199,7 +201,7 @@ final class WallController extends AbstractController
 
     /** Explicit state so that submitting an old tab twice never reopens a topic. */
     #[IsGranted('ROLE_ADMIN')]
-    #[Route('/blog/{slug}/zatvaryane', name: 'app_wall_toggle', requirements: ['slug' => '[a-z0-9-]+'], methods: ['POST'])]
+    #[Route(['bg' => '/blog/{slug}/zatvaryane', 'en' => '/en/blog/{slug}/close'], name: 'app_wall_toggle', requirements: ['slug' => '[a-z0-9-]+'], methods: ['POST'])]
     public function toggle(string $slug, Request $request, EntityManagerInterface $em): Response
     {
         $wall = $this->walls->findOneBySlug($slug) ?? throw $this->createNotFoundException();
@@ -263,7 +265,7 @@ final class WallController extends AbstractController
     {
         $lines = [];
         foreach ($fields as $field => $text) {
-            $lines[] = (self::LABELS[$field] ?? $field).': '.$text;
+            $lines[] = $this->translator->trans(self::LABELS[$field] ?? $field).': '.$this->translator->trans($text);
         }
 
         $response = $this->render('wall/error.html.twig', ['message' => $message, 'lines' => $lines, 'back' => $back], new Response(status: $status));

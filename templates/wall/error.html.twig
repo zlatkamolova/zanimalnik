@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="bg">
+<html lang="{{ app.request.locale|default('bg') }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Грешка при публикуване на коментар</title>
+<title>{{ 'Грешка при публикуване на коментар'|trans }}</title>
 </head>
 <body>
-<p>{{ message }}</p>
+<p>{{ message|trans }}</p>
 {% if lines %}
 <ul>
 {% for line in lines %}
@@ -15,6 +15,6 @@
 {% endfor %}
 </ul>
 {% endif %}
-<p><a href="{{ back }}">« Назад</a></p>
+<p><a href="{{ back }}">{{ '« Назад'|trans }}</a></p>
 </body>
 </html>

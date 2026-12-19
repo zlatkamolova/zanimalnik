@@ -1,26 +1,26 @@
 {% extends 'base.html.twig' %}
 {% import '_form.html.twig' as f %}
 
-{% block title %}Регистрация{% endblock %}
-{% block description %}Направи си профил в Занималника и получи личен дневник: отбелязвай изпълнените куестове и пази бележки за тях.{% endblock %}
+{% block title %}{{ 'Регистрация'|trans }}{% endblock %}
+{% block description %}{{ 'Направи си профил в Занималника и получи личен дневник: отбелязвай изпълнените куестове и пази бележки за тях.'|trans }}{% endblock %}
 
 {% block body %}
     <section class="mx-auto max-w-md px-4 py-12">
-        <h1 class="page-title text-center">Регистрация</h1>
+        <h1 class="page-title text-center">{{ 'Регистрация'|trans }}</h1>
         {% if saveReading %}
-            <p class="page-lead text-center">Създай профил до полунощ, за да запазиш днешния си въпрос, картата към него и тълкуването в „Таро въпроси“.</p>
+            <p class="page-lead text-center">{{ 'Създай профил до полунощ, за да запазиш днешния си въпрос, картата към него и тълкуването в „Таро въпроси“.'|trans }}</p>
         {% else %}
-            <p class="page-lead text-center">С профил получаваш личен дневник. В него пазиш изпълнените куестове, удостоверенията си, бележките от заръки и личните си въпроси към врачката. Само ти решаваш кои бележки да покажеш под куестовете.</p>
+            <p class="page-lead text-center">{{ 'С профил получаваш личен дневник. В него пазиш изпълнените куестове, удостоверенията си, бележките от заръки и личните си въпроси към врачката. Само ти решаваш кои бележки да покажеш под куестовете.'|trans }}</p>
         {% endif %}
         {{ form_start(form, {attr: {class: 'form-card'}}) }}
             {{ form_errors(form) }}
-            {{ f.row(form.email, 'С него влизаш. Писмо получаваш само ако забравиш паролата си.') }}
-            {{ f.row(form.displayName, 'Как да те наричаме в дневника. Показва се и до бележките, които решиш да покажеш под някой куест.') }}
-            {{ f.row(form.plainPassword, 'Поне 8 знака.') }}
+            {{ f.row(form.email, ('С него влизаш. Писмо получаваш само ако забравиш паролата си.'|trans)) }}
+            {{ f.row(form.displayName, ('Как да те наричаме в дневника. Показва се и до бележките, които решиш да покажеш под някой куест.'|trans)) }}
+            {{ f.row(form.plainPassword, ('Поне 8 знака.'|trans)) }}
             <div class="field{{ form.agree.vars.errors|length ? ' has-error' }}">
                 <label class="field-check">
                     {{ form_widget(form.agree) }}
-                    <span>Приемам <a href="{{ path('app_privacy') }}">правилата за поверителност</a></span>
+                    <span>{{ 'Приемам'|trans }} <a href="{{ path('app_privacy') }}">{{ 'правилата за поверителност'|trans }}</a></span>
                 </label>
                 {{ form_errors(form.agree) }}
             </div>
@@ -28,11 +28,11 @@
                 {{ form_label(form.website) }}
                 {{ form_widget(form.website) }}
             </div>
-            <button type="submit" class="btn">{{ saveReading ? 'Създай профил и запази въпроса' : 'Създай профил' }}</button>
+            <button type="submit" class="btn">{{ saveReading ? ('Създай профил и запази въпроса'|trans) : ('Създай профил'|trans) }}</button>
         {{ form_end(form) }}
 
         <p class="form-links">
-            <a href="{{ path('app_user_login', back ? {kam: back} : {}) }}">Вече имаш профил? Влез</a>
+            <a href="{{ path('app_user_login', back ? {kam: back} : {}) }}">{{ 'Вече имаш профил? Влез'|trans }}</a>
         </p>
     </section>
 {% endblock %}

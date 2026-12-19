@@ -38,7 +38,7 @@ final class ErrandController extends AbstractController
     }
 
     /** The errand of the day. */
-    #[Route('/zaraka', name: 'app_errand', methods: ['GET', 'POST'])]
+    #[Route(['bg' => '/zaraka', 'en' => '/en/errand'], name: 'app_errand', methods: ['GET', 'POST'])]
     public function today(Request $request, FormStamp $stamp): Response
     {
         return $this->errand($this->errands->today(), $request, $stamp);
@@ -48,7 +48,7 @@ final class ErrandController extends AbstractController
      * "Моите бележки": every note of a logged-in author, or the ones this browser remembers.
      * Before the route below, whose pattern its address would match too.
      */
-    #[Route('/zaraka/belezhki', name: 'app_errand_notes', methods: ['GET'], priority: 1)]
+    #[Route(['bg' => '/zaraka/belezhki', 'en' => '/en/errand/notes'], name: 'app_errand_notes', methods: ['GET'], priority: 1)]
     public function notes(Request $request): Response
     {
         $author = $this->author();
@@ -73,7 +73,7 @@ final class ErrandController extends AbstractController
     }
 
     /** One errand by its key: the address a messenger gives its person, good on any later day too. */
-    #[Route('/zaraka/{task}', name: 'app_errand_task', requirements: ['task' => ErrandCatalog::KEY_PATTERN], methods: ['GET', 'POST'])]
+    #[Route(['bg' => '/zaraka/{task}', 'en' => '/en/errand/{task}'], name: 'app_errand_task', requirements: ['task' => ErrandCatalog::KEY_PATTERN], methods: ['GET', 'POST'])]
     public function task(string $task, Request $request, FormStamp $stamp): Response
     {
         if (!ErrandCatalog::has($task)) {
@@ -88,7 +88,7 @@ final class ErrandController extends AbstractController
      * Whoever opens it has the key, so the note is remembered for them (ErrandPocket): this is how a note brought
      * by a program reaches its person's profile or browser.
      */
-    #[Route('/zaraka/belezhka/{number}/{secret}', name: 'app_errand_receipt', requirements: ['number' => '\d+', 'secret' => '[^/]+'], methods: ['GET'])]
+    #[Route(['bg' => '/zaraka/belezhka/{number}/{secret}', 'en' => '/en/errand/note/{number}/{secret}'], name: 'app_errand_receipt', requirements: ['number' => '\d+', 'secret' => '[^/]+'], methods: ['GET'])]
     public function receipt(string $number, string $secret, Request $request, ErrandAnswerRepository $answers, EntityManagerInterface $em): Response
     {
         $answer = $answers->findByNumber($number);

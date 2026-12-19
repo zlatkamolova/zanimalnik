@@ -1,0 +1,5 @@
+{
+  "Invalid credentials.": "Incorrect email or password.",
+  "Too many failed login attempts, please try again in %minutes% minute.": "Too many failed attempts. Please try again in %minutes% minute.",
+  "Too many failed login attempts, please try again in %minutes% minutes.": "Too many failed attempts. Please try again in %minutes% minutes."
+}

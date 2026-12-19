@@ -17,10 +17,12 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class TarotController extends AbstractController
 {
     public function __construct(
+        private readonly TranslatorInterface $translator,
         #[Autowire('%env(bool:TAROT_GUEST_ENABLED)%')] private readonly bool $guestEnabled,
         #[Autowire('%env(TAROT_SECRET)%')] private readonly string $secret,
     ) {
@@ -35,15 +37,17 @@ final class TarotController extends AbstractController
     {
         $response = new Response(headers: ['Cache-Control' => 'private, no-store']);
         if (null !== $browser && null === GuestPass::cookie($request)) {
-            $response->headers->setCookie(Cookie::create(GuestPass::COOKIE, $browser, $this->midnight($day),
-                $this->generateUrl('app_tarot'), secure: $request->isSecure(),
-                httpOnly: true, sameSite: Cookie::SAMESITE_LAX));
+            foreach (['bg', 'en'] as $locale) {
+                $response->headers->setCookie(Cookie::create(GuestPass::COOKIE, $browser, $this->midnight($day),
+                    $this->generateUrl('app_tarot', ['_locale' => $locale]), secure: $request->isSecure(),
+                    httpOnly: true, sameSite: Cookie::SAMESITE_LAX));
+            }
         }
 
         return $response;
     }
 
-    #[Route('/karta-na-denya', name: 'app_tarot', methods: ['GET'])]
+    #[Route(['bg' => '/karta-na-denya', 'en' => '/en/card-of-the-day'], name: 'app_tarot', methods: ['GET'])]
     public function show(Request $request, DailyCard $daily, Readings $readings, CacheInterface $cache): Response
     {
         $day = DailyCard::today();
@@ -67,13 +71,13 @@ final class TarotController extends AbstractController
     }
 
     /** The public introduction never looks up a reading or draws a card. */
-    #[Route('/virtualna-vrachka', name: 'app_tarot_guide', methods: ['GET'])]
+    #[Route(['bg' => '/virtualna-vrachka', 'en' => '/en/fortune-teller'], name: 'app_tarot_guide', methods: ['GET'])]
     public function guide(): Response
     {
         return $this->render('tarot/guide.html.twig', ['guestEnabled' => $this->guestEnabled]);
     }
 
-    #[Route('/karta-na-denya/vapros', name: 'app_tarot_question', methods: ['GET'])]
+    #[Route(['bg' => '/karta-na-denya/vapros', 'en' => '/en/card-of-the-day/question'], name: 'app_tarot_question', methods: ['GET'])]
     public function question(Request $request, Readings $readings, Challenge $challenge): Response
     {
         $day = DailyCard::today();
@@ -105,7 +109,7 @@ final class TarotController extends AbstractController
         ], $this->response($request, $day, $browser));
     }
 
-    #[Route('/karta-na-denya/vapros', name: 'app_tarot_ask', methods: ['POST'])]
+    #[Route(['bg' => '/karta-na-denya/vapros', 'en' => '/en/card-of-the-day/question'], name: 'app_tarot_ask', methods: ['POST'])]
     public function ask(
         Request $request,
         Readings $readings,
@@ -129,11 +133,11 @@ final class TarotController extends AbstractController
         $limitKey = $guest ? 'guest-'.bin2hex($owner->browser) : (string) $owner;
         if (!$ipLimit->create($request->getClientIp())->consume()->isAccepted()
             || !$userLimit->create($limitKey)->consume()->isAccepted()) {
-            return new Response('Изчакай минутка и опитай отново.', 429);
+            return new Response($this->translator->trans('Изчакай минутка и опитай отново.'), 429, ['Content-Type' => 'text/plain; charset=UTF-8']);
         }
         $question = $request->request->getBoolean('retry') ? null : trim($request->request->getString('question'));
         if (null !== $question && (!preg_match('/\S/u', $question) || mb_strlen($question) > 200)) {
-            return new Response('Напиши въпрос от 1 до 200 знака.', 422);
+            return new Response($this->translator->trans('Напиши въпрос от 1 до 200 знака.'), 422, ['Content-Type' => 'text/plain; charset=UTF-8']);
         }
         $guess = trim($request->request->getString('guess'));
         if ('' !== $guess) {
@@ -141,7 +145,7 @@ final class TarotController extends AbstractController
                 throw $this->createAccessDeniedException();
             }
             if (null === $question || !preg_match('/\S/u', $guess) || mb_strlen($guess) > 200) {
-                return new Response('Предчувствието може да е до 200 знака и се записва само при теглене.', 422);
+                return new Response($this->translator->trans('Предчувствието може да е до 200 знака и се записва само при теглене.'), 422, ['Content-Type' => 'text/plain; charset=UTF-8']);
             }
         }
         $readings->submit($owner, $day, $question, '' === $guess ? null : $guess);

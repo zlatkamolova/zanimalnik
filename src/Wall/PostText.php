@@ -5,6 +5,7 @@ namespace App\Wall;
 use App\Entity\Wall;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function Symfony\Component\String\u;
 
@@ -13,6 +14,7 @@ final class PostText
     public function __construct(
         #[Autowire(service: 'html_sanitizer.sanitizer.app.blog_post')]
         private readonly HtmlSanitizerInterface $sanitizer,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -22,7 +24,7 @@ final class PostText
      */
     public function body(Wall $wall, bool $acceptsApi): string
     {
-        $body = $wall->getBody() ?? '';
+        $body = $this->translator->trans($wall->getBody() ?? '', [], 'content');
         if (!\in_array($wall->getSlug(), ['sabirame-idei', 'vhod-b'], true)) {
             return $body;
         }

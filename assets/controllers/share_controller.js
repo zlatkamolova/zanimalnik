@@ -25,9 +25,9 @@ export default class extends Controller {
         }
         try {
             await navigator.clipboard.writeText(this.urlValue);
-            this.say('Връзката е копирана.');
+            this.say(this.statusTarget.dataset.copied);
         } catch {
-            this.say('Не успях да копирам връзката. Вземи я от адресната лента.');
+            this.say(this.statusTarget.dataset.failed);
         }
     }
 

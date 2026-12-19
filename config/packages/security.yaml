@@ -40,7 +40,7 @@ security:
     access_control:
         - { path: ^/admin/login$, roles: PUBLIC_ACCESS }
         - { path: ^/admin, roles: ROLE_ADMIN }
-        - { path: ^/(dnevnik|profil)(/|$), roles: ROLE_USER }
+        - { path: ^/(dnevnik|profil|en/journal|en/profile)(/|$), roles: ROLE_USER }
 
 when@test:
     security:

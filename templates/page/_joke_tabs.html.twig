@@ -1,6 +1,6 @@
-<nav class="account-tabs" aria-label="Шеги" data-turbo-prefetch="false">
+<nav class="account-tabs" aria-label="{{ 'Шеги'|trans }}" data-turbo-prefetch="false">
     <ul>
-        {% for route, label in {app_joke: 'Шега на деня', app_jokes: 'Всички шеги'} %}
+        {% for route, label in {app_joke: ('Шега на деня'|trans), app_jokes: ('Всички шеги'|trans)} %}
             <li><a href="{{ path(route) }}"{% if app.request.attributes.get('_route') == route %} aria-current="page"{% endif %}>{{ label }}</a></li>
         {% endfor %}
     </ul>

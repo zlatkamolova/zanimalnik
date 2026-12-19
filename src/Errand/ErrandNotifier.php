@@ -37,6 +37,7 @@ final class ErrandNotifier
         }
 
         $message = (new TemplatedEmail())
+            ->locale('bg')
             ->from(new Address($this->from, 'Занималник'))
             ->to(...$admins)
             ->subject('Заръка: бележка чака одобрение')

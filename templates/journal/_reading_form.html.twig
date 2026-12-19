@@ -6,26 +6,26 @@
     <input type="hidden" name="stranitsa" value="{{ page }}">
     {% if rating %}
         <fieldset>
-            <legend>Позна ли врачката?</legend>
-            <p class="field-help">Оценяваш само веднъж. Бележката можеш да редактираш и по-късно.</p>
+            <legend>{{ 'Позна ли врачката?'|trans }}</legend>
+            <p class="field-help">{{ 'Оценяваш само веднъж. Бележката можеш да редактираш и по-късно.'|trans }}</p>
             <div class="reading-ratings">
                 {% for value, label in ratings %}
-                    <label><input type="radio" name="rating" value="{{ value }}" required {% if value == 'meta' %}aria-describedby="meta-{{ day }}"{% endif %}> {{ label }}</label>
+                    <label><input type="radio" name="rating" value="{{ value }}" required {% if value == 'meta' %}aria-describedby="meta-{{ day }}"{% endif %}> {{ label|trans }}</label>
                 {% endfor %}
             </div>
-            <p id="meta-{{ day }}" class="reading-meta"><strong>🌀 Мета шок.</strong> Нищо не позна. Всичко се случи. Изпаднах в мета шок и преосмислих нишките, от които е изтъкана реалността.</p>
+            <p id="meta-{{ day }}" class="reading-meta"><strong>{{ '🌀 Мета шок.'|trans }}</strong> {{ 'Нищо не позна. Всичко се случи. Изпаднах в мета шок и преосмислих нишките, от които е изтъкана реалността.'|trans }}</p>
         </fieldset>
     {% endif %}
     {% if not rating or not hasNote %}
         <div class="reading-field" data-controller="counter">
-            <label for="note-{{ day }}">Лична бележка{% if rating %} <span>по желание</span>{% endif %}</label>
+            <label for="note-{{ day }}">{{ 'Лична бележка'|trans }}{% if rating %} <span>{{ 'по желание'|trans }}</span>{% endif %}</label>
             <textarea id="note-{{ day }}" class="field-input" name="note" rows="3" maxlength="2000"
-                      aria-describedby="note-count-{{ day }}" placeholder="Какво се случи после?">{{ entry.personal_note }}</textarea>
+                      aria-describedby="note-count-{{ day }}" placeholder="{{ 'Какво се случи после?'|trans }}">{{ entry.personal_note }}</textarea>
             {{ f.counter('note-count-' ~ day, 2000) }}
         </div>
     {% endif %}
     <div class="reading-actions">
-        <button class="btn">{{ rating ? (hasNote ? 'Запази оценката' : 'Запази') : 'Запази бележката' }}</button>
-        {% if not rating %}<a href="{{ path('app_journal_questions', params) }}">Отказ</a>{% endif %}
+        <button class="btn">{{ rating ? (hasNote ? ('Запази оценката'|trans) : ('Запази'|trans)) : ('Запази бележката'|trans) }}</button>
+        {% if not rating %}<a href="{{ path('app_journal_questions', params) }}">{{ 'Отказ'|trans }}</a>{% endif %}
     </div>
 </form>

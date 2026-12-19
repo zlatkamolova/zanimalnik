@@ -23,7 +23,7 @@
         {{ form_start(form, {attr: {class: 'form-card post-sheet post-write'}}) }}
             <div class="errand-task">
                 <img class="post-stamp" src="{{ asset('images/errand-stamp.svg') }}" width="174" height="145" alt="">
-                <p class="post-label">{{ is_today ? today|format_date(pattern: 'd MMMM y', locale: 'bg', timezone: 'Europe/Sofia') : 'other_day'|trans }}</p>
+                <p class="post-label">{{ is_today ? today|format_date(pattern: 'd MMMM y', locale: app.request.locale, timezone: 'Europe/Sofia') : 'other_day'|trans }}</p>
                 {% set text = ('task.' ~ task)|trans %}
                 {% set stop = text matches '/^[^.?]+[?] /' ? '?' : '.' %}
                 {% set parts = text|split(stop ~ ' ', 2) %}

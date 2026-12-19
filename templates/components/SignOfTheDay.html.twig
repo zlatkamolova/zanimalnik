@@ -2,10 +2,10 @@
     <div class="sign-inner">
         {% set sign = this.sign %}
         <header class="sign-intro">
-            <h2 id="sign-title" class="sign-title">Знак на деня</h2>
+            <h2 id="sign-title" class="sign-title">{{ 'Знак на деня'|trans }}</h2>
             <img class="sign-eye" src="{{ asset('images/sign-eye.svg') }}" width="208" height="132" alt="">
-            <p class="sign-question">Къде ще ги забележиш днес?</p>
-            <p class="sign-lead">Твоят знак е <strong>цвят и число</strong>. Потърси ги около себе си — заедно или поотделно.</p>
+            <p class="sign-question">{{ 'Къде ще ги забележиш днес?'|trans }}</p>
+            <p class="sign-lead">{{ 'Твоят знак е'|trans }} <strong>{{ 'цвят и число'|trans }}</strong>{{ '. Потърси ги около себе си — заедно или поотделно.'|trans }}</p>
         </header>
 
         {% if sign %}
@@ -18,20 +18,20 @@
                  data-daily-sign-number-value="{{ sign.number }}"
                  data-daily-sign-animate-value="{{ justRevealed ? 'true' : 'false' }}"
                  style="--sign-color: {{ sign.hex }}; --sign-text: {{ sign.textColor }}">
-                <div class="sign-orb" role="img" aria-label="Цвят „{{ sign.colorName }}“, число {{ sign.number }}">
+                <div class="sign-orb" role="img" aria-label="{{ 'Цвят „'|trans }}{{ sign.colorName|trans }}{{ '“, число'|trans }} {{ sign.number }}">
                     <span class="sign-orb-ring" aria-hidden="true"></span>
                     <span class="sign-number" data-daily-sign-target="number" aria-hidden="true">{{ sign.number }}</span>
                 </div>
                 <div class="sign-text">
                     <p class="sign-for">
-                        За <strong>{{ this.chosenLabel }}</strong> ·
-                        {{ this.today|format_date(pattern: 'd MMMM', locale: 'bg') }}
+                        {{ 'За'|trans }} <strong>{{ basis == 'name' ? this.chosenLabel : (basis == 'role' ? this.chosenLabel|localize : this.chosenLabel|trans) }}</strong> ·
+                        {{ this.today|format_date(pattern: 'd MMMM', locale: app.request.locale) }}
                     </p>
-                    <p class="sign-color-name">{{ sign.colorName }}</p>
-                    <p class="sign-hint">Когато забележиш някъде този цвят или числото <strong class="sign-number-inline">{{ sign.number }}</strong>, помисли какво ти подсказват.</p>
+                    <p class="sign-color-name">{{ sign.colorName|trans }}</p>
+                    <p class="sign-hint">{{ 'Когато забележиш някъде този цвят или числото'|trans }} <strong class="sign-number-inline">{{ sign.number }}</strong>{{ ', помисли какво ти подсказват.'|trans }}</p>
                     <button type="button" class="sign-btn sign-btn-ghost"
                             data-action="live#action" data-live-action-param="change">
-                        Смени
+                        {{ 'Смени'|trans }}
                     </button>
                 </div>
             </div>
@@ -42,53 +42,53 @@
                   data-daily-sign-cookie-value-value=""
                   data-action="live#action:prevent" data-live-action-param="reveal">
                 <fieldset class="sign-tabs">
-                    <legend class="sr-only">Основа на знака</legend>
+                    <legend class="sr-only">{{ 'Основа на знака'|trans }}</legend>
                     {% for b in this.bases %}
                         <input type="radio" class="sr-only" name="basis" id="basis-{{ b.value }}" value="{{ b.value }}"
                                data-model="norender|basis" {{ basis == b.value ? 'checked' }}>
-                        <label for="basis-{{ b.value }}">{{ b.label }}</label>
+                        <label for="basis-{{ b.value }}">{{ b.label|trans }}</label>
                     {% endfor %}
                 </fieldset>
 
                 <fieldset class="sign-panel sign-panel-zodiac">
-                    <legend class="sr-only">Зодия</legend>
+                    <legend class="sr-only">{{ 'Зодия'|trans }}</legend>
                     <div class="zodiac-grid">
                         {% for slug, z in this.zodiacSigns %}
                             <input type="radio" class="sr-only" name="zodiac" id="z-{{ slug }}" value="{{ slug }}"
                                    data-model="norender|zodiac" {{ zodiac == slug ? 'checked' }}>
-                            <label for="z-{{ slug }}"><span class="zodiac-symbol" aria-hidden="true">{{ z[1] }}&#xFE0E;</span>{{ z[0] }}</label>
+                            <label for="z-{{ slug }}"><span class="zodiac-symbol" aria-hidden="true">{{ z[1] }}&#xFE0E;</span>{{ z[0]|trans }}</label>
                         {% endfor %}
                     </div>
                 </fieldset>
 
                 <div class="sign-panel sign-panel-name">
-                    <label for="sign-name" class="sign-label">Име</label>
+                    <label for="sign-name" class="sign-label">{{ 'Име'|trans }}</label>
                     <input type="text" id="sign-name" class="sign-input" name="name" maxlength="{{ this.nameMaxLength }}"
-                           autocomplete="given-name" placeholder="напр. Мария" value="{{ name }}"
+                           autocomplete="given-name" placeholder="{{ 'напр. Мария'|trans }}" value="{{ name }}"
                            data-model="norender|name">
-                    <p class="sign-note">Името остава само в твоя браузър. Не го записваме.</p>
+                    <p class="sign-note">{{ 'Името остава само в твоя браузър. Не го записваме.'|trans }}</p>
                 </div>
 
                 <fieldset class="sign-panel sign-panel-role">
-                    <legend class="sr-only">Роля</legend>
+                    <legend class="sr-only">{{ 'Роля'|trans }}</legend>
                     <div class="role-list">
                         {% for r in this.roleOptions %}
                             <input type="radio" class="sr-only" name="role" id="r-{{ r.slug }}" value="{{ r.slug }}"
                                    data-model="norender|role" {{ role == r.slug ? 'checked' }}>
-                            <label for="r-{{ r.slug }}">{{ r.name }}</label>
+                            <label for="r-{{ r.slug }}">{{ r.name|localize }}</label>
                         {% endfor %}
                     </div>
                 </fieldset>
 
                 {% if errors is not empty %}
-                    <p class="sign-error" role="alert">{{ errors|join(' ') }}</p>
+                    <p class="sign-error" role="alert">{{ errors|map(e => e|trans)|join(' ') }}</p>
                 {% endif %}
 
                 <button type="submit" class="sign-btn" data-loading="addAttribute(disabled)">
-                    <span data-loading="hide">Покажи знака</span>
-                    <span data-loading="show" hidden>Гадаем…</span>
+                    <span data-loading="hide">{{ 'Покажи знака'|trans }}</span>
+                    <span data-loading="show" hidden>{{ 'Гадаем…'|trans }}</span>
                 </button>
-                <noscript><p class="sign-note">Знакът на деня има нужда от JavaScript.</p></noscript>
+                <noscript><p class="sign-note">{{ 'Знакът на деня има нужда от JavaScript.'|trans }}</p></noscript>
             </form>
         {% endif %}
     </div>

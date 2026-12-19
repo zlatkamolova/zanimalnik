@@ -1,19 +1,19 @@
 {% extends 'base.html.twig' %}
 {% import '_form.html.twig' as f %}
-{% block title %}Таро въпроси{% endblock %}
+{% block title %}{{ 'Таро въпроси'|trans }}{% endblock %}
 {% block robots %}<meta name="robots" content="noindex"><meta name="turbo-cache-control" content="no-cache">{% endblock %}
 {% block body %}
     <section class="mx-auto max-w-3xl px-4 py-10">
         {{ include('account/_header.html.twig', {
-            current: 'questions', title: 'Таро въпроси',
-            lead: 'Само ти виждаш разговорите си с врачката и личните си бележки.'
+            current: 'questions', title: ('Таро въпроси'|trans),
+            lead: ('Само ти виждаш разговорите си с врачката и личните си бележки.'|trans)
         }) }}
         {{ f.flashes() }}
         {% if score %}{{ include('journal/_score.html.twig') }}{% endif %}
         {% if entries is empty %}
-            <p class="empty-note">Още нямаш лични въпроси. След първия разговор тук ще намериш въпроса, картата и тълкуването.</p>
+            <p class="empty-note">{{ 'Още нямаш лични въпроси. След първия разговор тук ще намериш въпроса, картата и тълкуването.'|trans }}</p>
         {% endif %}
-        <p class="my-6 text-center"><a class="btn" href="{{ path('app_tarot_question') }}">Към виртуалната врачка</a></p>
+        <p class="my-6 text-center"><a class="btn" href="{{ path('app_tarot_question') }}">{{ 'Към виртуалната врачка'|trans }}</a></p>
 
         {% for entry in entries %}
             {% set day = entry.draw_date %}
@@ -25,27 +25,27 @@
             <details class="reading-entry" id="question-{{ day }}" {{ (expanded ? expanded == day : loop.first) ? 'open' }}>
                 <summary>
                     <span class="reading-head">
-                        <time datetime="{{ day }}" class="journal-date">{{ day|format_date(pattern: 'd MMMM y', locale: 'bg') }}</time>
-                        <span class="reading-card">{{ entry.card.name }} · {{ entry.reversed ? 'обърната' : 'права' }}</span>
+                        <time datetime="{{ day }}" class="journal-date">{{ day|format_date(pattern: 'd MMMM y', locale: app.request.locale) }}</time>
+                        <span class="reading-card">{{ entry.card.name|localize }} · {{ entry.reversed ? ('обърната'|trans) : ('права'|trans) }}</span>
                         <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m4 7 6 6 6-6"/></svg>
                     </span>
                     <strong>{{ entry.question }}</strong>
                     {% if entry.rating or hasNote %}
                         <span class="reading-preview">
-                            {% if entry.rating %}<b>{{ labels[entry.rating] }}</b>{% endif %}
+                            {% if entry.rating %}<b>{{ labels[entry.rating]|trans }}</b>{% endif %}
                             {% if hasNote %}<span>{{ entry.personal_note|u.truncate(100, '…') }}</span>{% endif %}
                         </span>
                     {% endif %}
                 </summary>
 
                 {% if entry.rating or hasNote %}
-                    <section class="reading-reflection" aria-label="Моята оценка и бележка">
+                    <section class="reading-reflection" aria-label="{{ 'Моята оценка и бележка'|trans }}">
                         <div class="reading-byline">
-                            <strong>{{ entry.rating and not game ? labels[entry.rating] : 'Лична бележка' }}</strong>
+                            <strong>{{ entry.rating and not game ? labels[entry.rating]|trans : ('Лична бележка'|trans) }}</strong>
                             {% if not editing %}
                                 <a class="reading-edit" href="{{ path('app_journal_questions', params|merge({belezhka: 1})) }}">
                                     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4M4 16l4 4"/></svg>
-                                    {{ hasNote ? 'Редактирай' : 'Добави бележка' }}
+                                    {{ hasNote ? ('Редактирай'|trans) : ('Добави бележка'|trans) }}
                                 </a>
                             {% endif %}
                         </div>
@@ -57,7 +57,7 @@
                     </section>
                 {% endif %}
                 {% if entry.answer is null %}
-                    <p class="mt-4">Няма лично тълкуване. Ето значението на изтеглената карта.</p>
+                    <p class="mt-4">{{ 'Няма лично тълкуване. Ето значението на изтеглената карта.'|trans }}</p>
                 {% endif %}
                 {{ include('tarot/_spread.html.twig', {card: entry.card, answer: entry.answer, playing: game is not null}, with_context = false) }}
                 {% if game %}
@@ -66,22 +66,22 @@
                     {{ include('journal/_reading_form.html.twig', {action: 'save'}) }}
                 {% endif %}
                 <details class="mt-5">
-                    <summary class="cursor-pointer">Изтрий въпроса</summary>
+                    <summary class="cursor-pointer">{{ 'Изтрий въпроса'|trans }}</summary>
                     <form method="post" class="mt-3 space-y-3" data-turbo="false"
                           action="{{ path('app_journal_questions_change', {day: day, action: 'delete'}) }}">
                         <input type="hidden" name="_token" value="{{ csrf_token(token ~ 'delete') }}">
                         <input type="hidden" name="stranitsa" value="{{ page }}">
-                        <p>Въпросът, тълкуването, бележката и оценката ще бъдат изтрити завинаги.{% if game %} Играта и резултатът ѝ също ще бъдат изтрити.{% endif %} Дневният лимит остава същият.</p>
-                        <button class="btn btn-danger">Да, изтрий завинаги</button>
+                        <p>{{ 'Въпросът, тълкуването, бележката и оценката ще бъдат изтрити завинаги.'|trans }}{% if game %} {{ 'Играта и резултатът ѝ също ще бъдат изтрити.'|trans }}{% endif %} {{ 'Дневният лимит остава същият.'|trans }}</p>
+                        <button class="btn btn-danger">{{ 'Да, изтрий завинаги'|trans }}</button>
                     </form>
                 </details>
             </details>
         {% endfor %}
         {% if pages > 1 %}
-            <nav class="journal-pages" aria-label="Страници с лични въпроси">
-                {% if page > 1 %}<a class="btn btn-outline" href="{{ path('app_journal_questions', {stranitsa: page - 1}) }}">← По-нови</a>{% endif %}
-                <span>Страница {{ page }} от {{ pages }}</span>
-                {% if page < pages %}<a class="btn btn-outline" href="{{ path('app_journal_questions', {stranitsa: page + 1}) }}">По-стари →</a>{% endif %}
+            <nav class="journal-pages" aria-label="{{ 'Страници с лични въпроси'|trans }}">
+                {% if page > 1 %}<a class="btn btn-outline" href="{{ path('app_journal_questions', {stranitsa: page - 1}) }}">{{ '← По-нови'|trans }}</a>{% endif %}
+                <span>{{ 'Страница'|trans }} {{ page }} {{ 'от'|trans }} {{ pages }}</span>
+                {% if page < pages %}<a class="btn btn-outline" href="{{ path('app_journal_questions', {stranitsa: page + 1}) }}">{{ 'По-стари →'|trans }}</a>{% endif %}
             </nav>
         {% endif %}
     </section>

@@ -4,13 +4,13 @@
   Blocks: title (also the hidden preview line), content, button_url + button_label, note.
 #}
 <!DOCTYPE html>
-<html lang="bg">
+<html lang="{{ app.locale }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
     <meta name="supported-color-schemes" content="light">
-    <title>{% block title %}Занималник{% endblock %}</title>
+    <title>{% block title %}{{ 'Занималник'|trans }}{% endblock %}</title>
 </head>
 <body style="margin:0; padding:0; background-color:#f3e9d2;">
 <div style="display:none; max-height:0; overflow:hidden; opacity:0; color:#f3e9d2;">{% block preview %}{{ block('title') }}{% endblock %}</div>
@@ -20,7 +20,7 @@
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
                 <tr>
                     <td align="center" style="padding:0 0 20px; font-family:Georgia, 'Times New Roman', serif; font-size:26px; font-weight:bold; letter-spacing:.5px;">
-                        <a href="{{ url('app_home') }}" style="color:#2b2118; text-decoration:none;">Занималник</a>
+                        <a href="{{ url('app_home') }}" style="color:#2b2118; text-decoration:none;">{{ 'Занималник'|trans }}</a>
                     </td>
                 </tr>
                 <tr>
@@ -37,7 +37,7 @@
                                     </td>
                                 </tr>
                             </table>
-                            <p style="margin:0 0 6px; font-size:14px; color:#5a4a3a;">Ако бутонът не работи, копирай този адрес в браузъра:</p>
+                            <p style="margin:0 0 6px; font-size:14px; color:#5a4a3a;">{{ 'Ако бутонът не работи, копирай този адрес в браузъра:'|trans }}</p>
                             <p style="margin:0; font-size:14px; word-break:break-all;"><a href="{{ block('button_url') }}" style="color:#8a3b12;">{{ block('button_url') }}</a></p>
                         {% endif %}
 
@@ -48,7 +48,7 @@
                 </tr>
                 <tr>
                     <td align="center" style="padding:20px 8px 0; font-family:Arial, Helvetica, sans-serif; font-size:13px; line-height:1.5; color:#5a4a3a;">
-                        Това писмо е изпратено автоматично — моля, не отговаряй на него.<br>
+                        {{ 'Това писмо е изпратено автоматично — моля, не отговаряй на него.'|trans }}<br>
                         <a href="{{ url('app_home') }}" style="color:#5a4a3a;">zanimalnik.com</a>
                     </td>
                 </tr>

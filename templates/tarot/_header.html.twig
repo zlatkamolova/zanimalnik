@@ -1,9 +1,9 @@
-{% set pages = {app_tarot: 'Карта на деня', app_tarot_question: 'Виртуална врачка'} %}
+{% set pages = {app_tarot: ('Карта на деня'|trans), app_tarot_question: ('Виртуална врачка'|trans)} %}
 {% set current = app.request.attributes.get('_route') %}
 <header class="text-center">
-    <p class="eyebrow">Таро · {{ day|format_date(pattern: 'd MMMM y', locale: 'bg') }}</p>
+    <p class="eyebrow">{{ 'Таро ·'|trans }} {{ day|format_date(pattern: 'd MMMM y', locale: app.request.locale) }}</p>
     <h1 class="page-title">{{ pages[current] }}</h1>
-    <nav class="account-tabs" aria-label="Таро" data-turbo-prefetch="false">
+    <nav class="account-tabs" aria-label="{{ 'Таро'|trans }}" data-turbo-prefetch="false">
         <ul>
             {% for route, label in pages %}
                 <li><a href="{{ path(route) }}"{% if route == current %} aria-current="page"{% endif %}>{{ label }}</a></li>

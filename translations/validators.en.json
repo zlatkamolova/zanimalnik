@@ -1,0 +1,14 @@
+{
+  "Паролата е задължителна.": "A password is required.",
+  "Паролата трябва да е поне {{ limit }} знака.": "Use at least {{ limit }} characters for your password.",
+  "За да създадеш профил, трябва да приемеш правилата за поверителност.": "You need to accept the privacy policy to create an account.",
+  "Имейлът е задължителен.": "Email is required.",
+  "Невалиден имейл адрес.": "Invalid email address.",
+  "Напиши текущата си парола.": "Enter your current password.",
+  "Текущата парола не е вярна.": "The current password is incorrect.",
+  "Вече има потребител с този имейл.": "An account with this email already exists.",
+  "Името е твърде дълго (най-много {{ limit }} знака).": "That name is too long (up to {{ limit }} characters).",
+  "Изберете дата.": "Choose a date.",
+  "Датата не може да е в бъдещето.": "The date cannot be in the future.",
+  "Бележката е твърде дълга (най-много {{ limit }} знака).": "Your note is too long (up to {{ limit }} characters)."
+}

@@ -11,7 +11,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class HomeController extends AbstractController
 {
-    #[Route('/', name: 'app_home', methods: ['GET'])]
+    #[Route(['bg' => '/', 'en' => '/en'], name: 'app_home', methods: ['GET'])]
     public function index(
         QuestCatalog $catalog,
         DailyPickService $daily,

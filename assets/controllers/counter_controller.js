@@ -26,7 +26,8 @@ export default class extends Controller {
         const max = this.input.maxLength;
         const left = Math.max(0, max - this.input.value.length);
         this.progressTarget.value = max - left;
-        this.outputTarget.textContent = 0 === left ? 'Няма повече място.' : (1 === left ? 'Остава 1 знак.' : `Остават ${left} знака.`);
+        const {empty, one, many} = this.outputTarget.dataset;
+        this.outputTarget.textContent = left === 0 ? empty : (left === 1 ? one : many.replace('%left%', left));
         this.outputTarget.classList.toggle('is-low', left <= Math.max(5, Math.round(max / 10)));
     }
 }

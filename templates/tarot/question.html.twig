@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 {% import '_form.html.twig' as f %}
-{% block title %}Личен въпрос към врачката{% endblock %}
-{% block description %}Задай личен въпрос и изтегли карта с тълкуване.{% endblock %}
+{% block title %}{{ 'Личен въпрос към врачката'|trans }}{% endblock %}
+{% block description %}{{ 'Задай личен въпрос и изтегли карта с тълкуване.'|trans }}{% endblock %}
 {% block robots %}<meta name="turbo-cache-control" content="no-cache"><meta name="robots" content="noindex">{% endblock %}
 {% block body %}
     <article class="mx-auto max-w-3xl space-y-6 px-4 py-10">
@@ -10,91 +10,91 @@
             {% set tokenId = (guest ? 'tarot-guest-' : 'tarot-') ~ day %}
             {% if not reading %}
                 <p class="oracle-examples">
-                    <a href="{{ path('app_tarot_guide', {_fragment: 'talkuvane'}) }}" target="_blank" rel="noopener">Примерно тълкуване<span class="sr-only"> (отваря се в нов раздел)</span></a>
-                    <a href="{{ path('app_tarot_guide', {_fragment: 'ti-ili-vrachkata'}) }}" target="_blank" rel="noopener">Примерна игра<span class="sr-only"> (отваря се в нов раздел)</span></a>
+                    <a href="{{ path('app_tarot_guide', {_fragment: 'talkuvane'}) }}" target="_blank" rel="noopener">{{ 'Примерно тълкуване'|trans }}<span class="sr-only"> {{ '(отваря се в нов раздел)'|trans }}</span></a>
+                    <a href="{{ path('app_tarot_guide', {_fragment: 'ti-ili-vrachkata'}) }}" target="_blank" rel="noopener">{{ 'Примерна игра'|trans }}<span class="sr-only"> {{ '(отваря се в нов раздел)'|trans }}</span></a>
                 </p>
             {% endif %}
             {% if pending %}
                 <aside class="duel-reminder">
-                    <div><strong>Имаме неуредени сметки.</strong>
-                        <p>Още не знам кой позна на {{ pending|format_date(pattern: 'd MMMM', locale: 'bg') }}.</p>
+                    <div><strong>{{ 'Имаме неуредени сметки.'|trans }}</strong>
+                        <p>{{ 'Още не знам кой позна на'|trans }} {{ pending|format_date(pattern: 'd MMMM', locale: app.request.locale) }}.</p>
                     </div>
-                    <a href="{{ path('app_journal_questions', {otvori: pending, _fragment: 'question-' ~ pending}) }}">Да видим кой позна →</a>
+                    <a href="{{ path('app_journal_questions', {otvori: pending, _fragment: 'question-' ~ pending}) }}">{{ 'Да видим кой позна →'|trans }}</a>
                 </aside>
             {% endif %}
             {% if loginRequired %}
-                <p>Влез в профила си, за да зададеш личен въпрос.</p>
-                <a class="btn" href="{{ path('app_user_login', {kam: path('app_tarot_question')}) }}">Вход</a>
-                <a class="btn btn-outline" href="{{ path('app_register', {kam: path('app_tarot_question')}) }}">Регистрация</a>
+                <p>{{ 'Влез в профила си, за да зададеш личен въпрос.'|trans }}</p>
+                <a class="btn" href="{{ path('app_user_login', {kam: path('app_tarot_question')}) }}">{{ 'Вход'|trans }}</a>
+                <a class="btn btn-outline" href="{{ path('app_register', {kam: path('app_tarot_question')}) }}">{{ 'Регистрация'|trans }}</a>
             {% elseif reading %}
                 <p class="break-words">„{{ reading.question }}“</p>
                 {% if reading.answer is null %}
-                    <p role="status">{{ reading.busy ? 'Врачката още мисли. Презареди след малко.' : 'Врачката си изгуби думите. Ето какво означава картата сама по себе си.' }}</p>
+                    <p role="status">{{ reading.busy ? ('Врачката още мисли. Презареди след малко.'|trans) : ('Врачката си изгуби думите. Ето какво означава картата сама по себе си.'|trans) }}</p>
                 {% endif %}
                 {{ include('tarot/_spread.html.twig', {card: second, answer: reading.answer, playing: game is not null}, with_context = false) }}
                 {% if game %}
                     {{ include('tarot/_predictions.html.twig', {game: game}, with_context = false) }}
                     {% if game.prediction %}
-                        <p class="text-center"><a class="btn btn-outline" href="{{ path('app_journal_questions', {otvori: day, _fragment: 'game-' ~ day}) }}">{{ game.decided_at ? 'Виж резултата' : 'Вече знаеш кой позна?' }}</a></p>
+                        <p class="text-center"><a class="btn btn-outline" href="{{ path('app_journal_questions', {otvori: day, _fragment: 'game-' ~ day}) }}">{{ game.decided_at ? ('Виж резултата'|trans) : ('Вече знаеш кой позна?'|trans) }}</a></p>
                     {% endif %}
                 {% endif %}
                 {% if reading.answer is null and not reading.busy and available and reading.attempts < maxAttempts %}
                     <form method="post" action="{{ path('app_tarot_ask') }}" data-turbo="false">
                         <input type="hidden" name="_token" value="{{ csrf_token(tokenId) }}">
                         <input type="hidden" name="retry" value="1">
-                        <button class="btn">Опитай пак</button> Същата карта, същият въпрос.
+                        <button class="btn">{{ 'Опитай пак'|trans }}</button> {{ 'Същата карта, същият въпрос.'|trans }}
                     </form>
                 {% elseif not game or not game.prediction %}
-                    <p>Нов въпрос можеш да зададеш утре.</p>
+                    <p>{{ 'Нов въпрос можеш да зададеш утре.'|trans }}</p>
                 {% endif %}
                 {% if guest and not reading.busy %}
                     <aside class="oracle-form space-y-3 text-center">
-                        <h2 class="section-title">Искаш ли да запазиш този разговор с врачката?</h2>
-                        <p>Създай безплатен профил до полунощ. После можеш да препрочетеш тълкуването, да добавиш бележка и да кажеш дали врачката е познала.</p>
-                        <a class="btn" href="{{ path('app_tarot_register') }}" data-turbo-prefetch="false">Запази в дневника</a>
+                        <h2 class="section-title">{{ 'Искаш ли да запазиш този разговор с врачката?'|trans }}</h2>
+                        <p>{{ 'Създай безплатен профил до полунощ. После можеш да препрочетеш тълкуването, да добавиш бележка и да кажеш дали врачката е познала.'|trans }}</p>
+                        <a class="btn" href="{{ path('app_tarot_register') }}" data-turbo-prefetch="false">{{ 'Запази в дневника'|trans }}</a>
                     </aside>
                 {% endif %}
             {% elseif spent %}
-                <p>Вече зададе въпроса си за днес. Утре можеш да зададеш нов.</p>
+                <p>{{ 'Вече зададе въпроса си за днес. Утре можеш да зададеш нов.'|trans }}</p>
             {% elseif networkUsed %}
-                <p>Днес гост от тази мрежа вече зададе въпрос. Влез в профила си за свой въпрос или опитай утре.</p>
-                <a class="btn" href="{{ path('app_user_login', {kam: path('app_tarot_question')}) }}">Вход</a>
+                <p>{{ 'Днес гост от тази мрежа вече зададе въпрос. Влез в профила си за свой въпрос или опитай утре.'|trans }}</p>
+                <a class="btn" href="{{ path('app_user_login', {kam: path('app_tarot_question')}) }}">{{ 'Вход'|trans }}</a>
             {% elseif available %}
                 <form method="post" action="{{ path('app_tarot_ask') }}" class="oracle-form space-y-4" data-turbo="false">
                     <input type="hidden" name="_token" value="{{ csrf_token(tokenId) }}">
                     {% set questionLimit = 200 %}
                     <div class="oracle-question" data-controller="counter">
-                        <label class="block text-xl font-bold" for="question">Твоят въпрос</label>
-                        <textarea class="field-input" id="question" name="question" required maxlength="{{ questionLimit }}" rows="4" placeholder="На какво да обърна внимание днес в…" aria-describedby="question_counter"></textarea>
+                        <label class="block text-xl font-bold" for="question">{{ 'Твоят въпрос'|trans }}</label>
+                        <textarea class="field-input" id="question" name="question" required maxlength="{{ questionLimit }}" rows="4" placeholder="{{ 'На какво да обърна внимание днес в…'|trans }}" aria-describedby="question_counter"></textarea>
                         {{ f.counter('question_counter', questionLimit) }}
                     </div>
                     {% if games %}
                         <details class="duel-invite"{% if app.request.query.get('igra') == '1' %} open{% endif %} data-controller="challenge" data-action="toggle->challenge#sync">
                             <summary>
-                                <span><strong>Ти или врачката?</strong>Мислиш, че ще познаеш по-добре от мен?</span>
-                                <span class="duel-accept">Приемам предизвикателството</span>
-                                <span class="duel-cancel">Само въпрос</span>
+                                <span><strong>{{ 'Ти или врачката?'|trans }}</strong>{{ 'Мислиш, че ще познаеш по-добре от мен?'|trans }}</span>
+                                <span class="duel-accept">{{ 'Приемам предизвикателството'|trans }}</span>
+                                <span class="duel-cancel">{{ 'Само въпрос'|trans }}</span>
                             </summary>
                             <div class="oracle-question" data-controller="counter">
-                                <label for="guess">Какво ти подсказва интуицията?</label>
-                                <textarea class="field-input" id="guess" name="guess" rows="2" maxlength="200" aria-describedby="guess_counter guess-help" placeholder="Мисля, че…"></textarea>
+                                <label for="guess">{{ 'Какво ти подсказва интуицията?'|trans }}</label>
+                                <textarea class="field-input" id="guess" name="guess" rows="2" maxlength="200" aria-describedby="guess_counter guess-help" placeholder="{{ 'Мисля, че…'|trans }}"></textarea>
                                 {{ f.counter('guess_counter', 200) }}
-                                <p id="guess-help" class="field-help">Какво очакваш да се случи до седмица? Ще ти кажа какво виждам в картата. Обещавам да не надничам.</p>
-                                <p class="field-help">При тегленето заключваме двете прогнози. Ще видя твоята чак когато кажеш кой позна.</p>
+                                <p id="guess-help" class="field-help">{{ 'Какво очакваш да се случи до седмица? Ще ти кажа какво виждам в картата. Обещавам да не надничам.'|trans }}</p>
+                                <p class="field-help">{{ 'При тегленето заключваме двете прогнози. Ще видя твоята чак когато кажеш кой позна.'|trans }}</p>
                             </div>
                         </details>
                     {% endif %}
-                    <p class="oracle-hint">Когато натиснеш бутона, ще изтеглиш отделна карта. Врачката ще я разтълкува според въпроса ти.</p>
-                    <button class="btn">Изтегли карта</button>
+                    <p class="oracle-hint">{{ 'Когато натиснеш бутона, ще изтеглиш отделна карта. Врачката ще я разтълкува според въпроса ти.'|trans }}</p>
+                    <button class="btn">{{ 'Изтегли карта'|trans }}</button>
                     {% if guest %}
-                        <p class="oracle-guest-note">Можеш да зададеш един въпрос на ден. Тълкуването остава достъпно в този браузър до полунощ.</p>
+                        <p class="oracle-guest-note">{{ 'Можеш да зададеш един въпрос на ден. Тълкуването остава достъпно в този браузър до полунощ.'|trans }}</p>
                     {% endif %}
                 </form>
             {% else %}
-                <p>Врачката си почива. Картата на деня е на твое разположение.</p>
+                <p>{{ 'Врачката си почива. Картата на деня е на твое разположение.'|trans }}</p>
             {% endif %}
             {% if not guest and not (game and game.prediction) %}
-                <p class="text-center"><a href="{{ path('app_journal_questions') }}">Таро въпроси</a></p>
+                <p class="text-center"><a href="{{ path('app_journal_questions') }}">{{ 'Таро въпроси'|trans }}</a></p>
             {% endif %}
         </section>
     </article>

@@ -17,6 +17,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * The visitor's journal. Everything under /dnevnik needs a login (see security.yaml).
@@ -26,7 +27,7 @@ final class JournalController extends AbstractController
 {
     private const PER_PAGE = 20;
 
-    #[Route('/dnevnik', name: 'app_journal', methods: ['GET'])]
+    #[Route(['bg' => '/dnevnik', 'en' => '/en/journal'], name: 'app_journal', methods: ['GET'])]
     public function index(Request $request, #[CurrentUser] User $user, Timeline $timeline): Response
     {
         $data = $timeline->page($user, $request->query->getInt('stranitsa', 1), self::PER_PAGE);
@@ -35,7 +36,7 @@ final class JournalController extends AbstractController
             new Response(headers: ['Cache-Control' => 'private, no-store', 'Referrer-Policy' => 'no-referrer', 'X-Robots-Tag' => 'noindex']));
     }
 
-    #[Route('/dnevnik/kuesti', name: 'app_journal_quests', methods: ['GET'])]
+    #[Route(['bg' => '/dnevnik/kuesti', 'en' => '/en/journal/quests'], name: 'app_journal_quests', methods: ['GET'])]
     public function quests(Request $request, #[CurrentUser] User $user, JournalEntryRepository $entries): Response
     {
         $total = $entries->countFor($user);
@@ -52,7 +53,7 @@ final class JournalController extends AbstractController
     }
 
     /** "Удостоверения": the certificates of the Bureau that this visitor issued while logged in. */
-    #[Route('/dnevnik/udostoverenia', name: 'app_journal_certificates', methods: ['GET'])]
+    #[Route(['bg' => '/dnevnik/udostoverenia', 'en' => '/en/journal/certificates'], name: 'app_journal_certificates', methods: ['GET'])]
     public function certificates(Request $request, #[CurrentUser] User $user, CertificateRepository $certificates): Response
     {
         $total = $certificates->count(['user' => $user]);
@@ -67,8 +68,8 @@ final class JournalController extends AbstractController
         ]);
     }
 
-    #[Route('/dnevnik/zapis/{slug}', name: 'app_journal_add', requirements: ['slug' => '[a-z0-9-]+'], methods: ['POST'])]
-    public function add(string $slug, Request $request, #[CurrentUser] User $user, QuestCatalog $catalog, EntityManagerInterface $em): Response
+    #[Route(['bg' => '/dnevnik/zapis/{slug}', 'en' => '/en/journal/entry/{slug}'], name: 'app_journal_add', requirements: ['slug' => '[a-z0-9-]+'], methods: ['POST'])]
+    public function add(string $slug, Request $request, #[CurrentUser] User $user, QuestCatalog $catalog, EntityManagerInterface $em, TranslatorInterface $translator): Response
     {
         $quest = $catalog->findBySlug($slug) ?? throw $this->createNotFoundException('Няма такъв куест.');
 
@@ -79,7 +80,9 @@ final class JournalController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->persist($entry);
             $em->flush();
-            $this->addFlash('success', \sprintf('„%s“ е записан в дневника.', $quest->getTitle()));
+            $this->addFlash('success', $translator->trans('„%quest%“ е записан в дневника.', [
+                '%quest%' => $translator->trans($quest->getTitle(), [], 'content'),
+            ]));
 
             return $this->redirectToRoute('app_journal');
         }
@@ -87,7 +90,7 @@ final class JournalController extends AbstractController
         return $this->render('journal/edit.html.twig', ['entry' => $entry, 'form' => $form, 'delete_form' => null]);
     }
 
-    #[Route('/dnevnik/{id}/redaktsiya', name: 'app_journal_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    #[Route(['bg' => '/dnevnik/{id}/redaktsiya', 'en' => '/en/journal/{id}/edit'], name: 'app_journal_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function edit(int $id, Request $request, #[CurrentUser] User $user, JournalEntryRepository $entries, EntityManagerInterface $em): Response
     {
         $entry = $this->own($entries, $id, $user);
@@ -108,7 +111,7 @@ final class JournalController extends AbstractController
         ]);
     }
 
-    #[Route('/dnevnik/{id}/iztrivane', name: 'app_journal_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[Route(['bg' => '/dnevnik/{id}/iztrivane', 'en' => '/en/journal/{id}/delete'], name: 'app_journal_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function delete(int $id, Request $request, #[CurrentUser] User $user, JournalEntryRepository $entries, EntityManagerInterface $em): Response
     {
         $entry = $this->own($entries, $id, $user);

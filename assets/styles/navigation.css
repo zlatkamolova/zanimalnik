@@ -5,6 +5,14 @@
         max-width: 72rem; margin-inline: auto; padding: .65rem 1rem; gap: 1.25rem;
         justify-content: space-between;
     }
+    .translation-pending {
+        display: block; color: var(--ink-soft); font-size: .85rem; margin-block: .4rem;
+    }
+    .site-tools { display: flex; align-items: center; gap: .3rem; }
+    .language-switch { display: grid; place-items: center; min-width: 44px; min-height: 44px;
+        font-size: .82rem; font-weight: 700; color: var(--ink-soft); text-decoration: underline; text-underline-offset: .23em; }
+    .language-switch:hover { color: var(--accent); }
+    @media (max-width: 380px) { .site-account span { display: none; } }
     .site-nav ul { gap: .18rem; }
     .site-nav a, .site-account {
         gap: .45rem; color: var(--ink-soft); font-weight: 700; justify-content: center;
@@ -20,7 +28,7 @@
     .site-account[aria-current], .site-nav a[aria-current] { outline: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
     .site-nav a:hover, .site-account:hover { color: var(--accent); background-color: var(--parchment-deep); }
     .site-bar a:focus-visible { outline: 3px solid var(--focus); }
-    @media (min-width: 768px) and (max-width: 970px) {
+    @media (min-width: 768px) and (max-width: 1050px) {
         .site-bar { gap: .5rem; padding-inline: .65rem; }
         .site-nav a { flex-direction: column; font-size: .78rem; padding: .2rem .6rem; gap: .12rem; }
         .site-bar .site-logo { font-size: 1.48rem; }
