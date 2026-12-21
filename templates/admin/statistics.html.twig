@@ -165,6 +165,24 @@
         </details>
     </section>
 
+    {% if indexNow is not null %}
+        <section class="stats-panel">
+            <h2>IndexNow · Bing</h2>
+            {% if indexNow.unavailable is defined %}
+                <p>Неуспешно зареждане на отчета. Провери дневника на хостинга.</p>
+            {% elseif indexNow.accepted is defined and indexNow.accepted %}
+                {% set batch = indexNow.accepted %}
+                <p>Последно прието известие на <b>{{ batch.time|date('d.m.Y H:i') }}</b> · Брой адреси <b>{{ batch.count }}</b> · HTTP {{ batch.code }}</p>
+                <p>{% if batch.code == 202 %}Проверката на ключа предстои. {% endif %}В Bing Webmaster Tools можеш да провериш кои страници са индексирани.</p>
+            {% elseif indexNow.failed is not defined %}
+                <p>Предстои първото изпращане.</p>
+            {% endif %}
+            {% if indexNow.failed is defined %}
+                <p>Последният опит е неуспешен ({{ indexNow.failed.code ? 'HTTP ' ~ indexNow.failed.code : 'няма връзка' }}). Следващ опит след {{ indexNow.retry|date('d.m.Y H:i') }}.</p>
+            {% endif %}
+        </section>
+    {% endif %}
+
     <details class="stats-panel">
         <summary>Какво броим</summary>
         <p>Активен профил има поне един записан въпрос, куест, заръка или удостоверение. Върнал се е профил с действия в поне два различни дни от периода. Регистрациите изключват администраторите.</p>

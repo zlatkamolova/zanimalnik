@@ -3,6 +3,7 @@
 namespace App\Command;
 
 use App\Errand\ErrandService;
+use App\Search\IndexNow;
 use App\Tarot\Readings;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -26,13 +27,13 @@ use Symfony\Component\Process\Process;
  *   3. cache:clear         (rebuilds the production cache for the new code)
  *   4. the cache folders of earlier deploys are removed (each deploy has its own, see Kernel::getCacheDir())
  *   → result appended to var/log/post-deploy.log, flag deleted.
- * Without the flag it does nothing (apart from the admin check below).
+ * Without the flag only the admin check and scheduled housekeeping run.
  *
  * Also on every run (after the steps above when there is a flag): if ADMIN_EMAIL and ADMIN_PASSWORD
  * are set in .env.local, app:create-admin (does nothing when that admin already exists) —
  * the cPanel way to create the first admin.
  *
- * And on every run, deploy or not: the housekeeping that has to happen on a schedule. For now one thing,
+ * The production cron also submits changed public pages to IndexNow. On every run,
  * the hash of the sender's address is deleted from the notes of "Заръка" older than 30 days
  * (ErrandService::forgetOldSenders()), as the privacy text promises.
  *
@@ -52,6 +53,7 @@ final class PostDeployCommand extends Command
         private readonly Filesystem $filesystem = new Filesystem(),
         private readonly ?ErrandService $errands = null,
         private readonly ?Readings $tarot = null,
+        private readonly ?IndexNow $indexNow = null,
     ) {
         parent::__construct();
     }
@@ -128,6 +130,14 @@ final class PostDeployCommand extends Command
             $this->errands?->forgetOldSenders();
         } catch (\Throwable $e) {
             $this->logger->error('Housekeeping failed: {message}', ['message' => $e->getMessage()]);
+        }
+
+        if ('prod' === $this->environment && is_file($this->projectDir.'/var/build.id')) {
+            try {
+                $this->indexNow?->sync();
+            } catch (\Throwable $e) {
+                $this->log('IndexNow: '.$e->getMessage());
+            }
         }
     }
 
