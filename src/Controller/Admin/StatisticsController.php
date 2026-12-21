@@ -2,6 +2,7 @@
 
 namespace App\Controller\Admin;
 
+use App\Search\IndexNow;
 use App\Statistics\ActivityReport;
 use App\Tarot\Challenge;
 use App\Tarot\Oracle;
@@ -18,7 +19,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class StatisticsController extends AbstractController
 {
     #[AdminRoute('/', name: 'index', options: ['methods' => ['GET']])]
-    public function index(Request $request, ActivityReport $report, Oracle $oracle,
+    public function index(Request $request, ActivityReport $report, Oracle $oracle, IndexNow $indexNow,
         #[Autowire('%env(int:TAROT_DAILY_LIMIT)%')] int $limit,
     ): Response {
         $data = $report->build($request->query->getInt('days', 7));
@@ -34,6 +35,7 @@ final class StatisticsController extends AbstractController
         }
 
         return $this->render('admin/statistics.html.twig', $data + [
+            'indexNow' => $indexNow->status(),
             'metric' => $metric, 'metrics' => ActivityReport::METRICS,
             'maximum' => max(array_column($data['series'], $metric)),
             'ratings' => Readings::RATINGS,

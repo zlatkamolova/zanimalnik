@@ -3,6 +3,7 @@
 namespace App\Tests\Functional;
 
 use App\Entity\Quest;
+use App\Entity\User;
 use App\Entity\Wall;
 use App\Tests\Support\WebDatabaseTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -65,6 +66,46 @@ final class SearchTest extends WebDatabaseTestCase
                 self::assertContains($crumb['item'], $urls);
             }
         }
+    }
+
+    public function testQuestSearchTitlesAreLocalisedAndSeparateFromTheHeading(): void
+    {
+        foreach ([
+            '/kuest/mnogolikata-duma' => ['Многоликата дума', 'Игра с многозначни думи – Многоликата дума · Занималник'],
+            '/en/quest/mnogolikata-duma' => ['A word of many faces', 'A Word of Many Faces – Play with Double Meanings · Zanimalnik'],
+        ] as $url => [$heading, $title]) {
+            $page = $this->client->request('GET', $url);
+            self::assertSelectorTextSame('h1', $heading);
+            self::assertSelectorTextSame('title', $title);
+            self::assertSame($title, $page->filter('meta[property="og:title"]')->attr('content'));
+            self::assertSame($title, $this->graph($page)[0]['name']);
+        }
+    }
+
+    public function testEnglishSearchTitleCanBeEditedWithoutChangingTheQuestName(): void
+    {
+        $this->client->loginUser($this->createUser('admin@example.com', [User::ROLE_ADMIN]));
+        $page = $this->client->request('GET', '/admin/translations?group=quest_titles&q='.urlencode('Игра с многозначни думи'));
+        $this->client->submit($page->filter('form[id^="t-"] button')->form(), ['english' => 'A Game of Words & Meanings']);
+        self::assertResponseStatusCodeSame(303);
+        $this->client->request('GET', '/en/quest/mnogolikata-duma');
+        self::assertSelectorTextSame('h1', 'A word of many faces');
+        self::assertSelectorTextSame('title', 'A Game of Words & Meanings · Zanimalnik');
+        $this->client->request('GET', '/kuest/mnogolikata-duma');
+        self::assertSelectorTextSame('title', 'Игра с многозначни думи – Многоликата дума · Занималник');
+    }
+
+    public function testUnlistedQuestUsesItsTranslatedNameForSearch(): void
+    {
+        $quest = $this->em->getRepository(Quest::class)->findOneBy(['slug' => 'mnogolikata-duma']);
+        $quest->setTitle('Нов куест');
+        $this->em->flush();
+        $this->em->getConnection()->insert('english_translations', [
+            'id' => hash('sha256', "content\0Нов куест"), 'domain' => 'content',
+            'source' => 'Нов куест', 'translation' => 'New quest',
+        ]);
+        $this->client->request('GET', '/en/quest/mnogolikata-duma');
+        self::assertSelectorTextSame('title', 'New quest · Zanimalnik');
     }
 
     public function testOracleIntroIsPublicAndDoesNotUseTheQuestionAllowance(): void

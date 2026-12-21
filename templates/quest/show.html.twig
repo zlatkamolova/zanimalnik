@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ quest.title|localize }}{% endblock %}
+{% block title %}{{ quest.title|quest_search_title }}{% endblock %}
 {% block description %}{{ quest.summary|localize }}{% endblock %}
 {% block og_type %}article{% endblock %}
 {% block og_image %}

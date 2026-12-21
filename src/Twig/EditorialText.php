@@ -23,6 +23,17 @@ final class EditorialText
         return $this->catalogues->getCatalogue('en')->get($source, 'content');
     }
 
+    #[AsTwigFilter('quest_search_title')]
+    public function questSearchTitle(string $title): string
+    {
+        $catalogue = $this->catalogues->getCatalogue($this->translator->getLocale());
+
+        // Don't let a Bulgarian SEO title override a translated heading on an English page.
+        return $catalogue->defines($title, 'quest_titles')
+            ? $catalogue->get($title, 'quest_titles')
+            : $this->translate($title);
+    }
+
     #[AsTwigFunction('translation_pending')]
     public function pending(array $sources): bool
     {

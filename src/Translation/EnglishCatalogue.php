@@ -11,7 +11,8 @@ final class EnglishCatalogue
 {
     public const GROUPS = [
         'messages' => 'Интерфейс', 'validators' => 'Съобщения за грешки', 'security' => 'Вход',
-        'quests' => 'Куестове и пътеки', 'jokes' => 'Шеги', 'tarot' => 'Карти таро',
+        'quests' => 'Куестове и пътеки', 'quest_titles' => 'Заглавия на куестове за търсачки',
+        'jokes' => 'Шеги', 'tarot' => 'Карти таро',
         'zaraka' => 'Заръки', 'buro' => 'Бюро', 'walls' => 'Блог', 'settings' => 'За сайта и поверителност',
     ];
 
@@ -49,6 +50,8 @@ final class EnglishCatalogue
                         }
                     }
                 }
+            } elseif ('quest_titles' === $group) {
+                $sources = $bg->all($group);
             } elseif ('security' === $group) {
                 foreach (array_keys($en->all('security')) as $key) {
                     if ($bg->defines($key, 'security') && (str_contains($key, 'login attempts') || 'Invalid credentials.' === $key)) {
