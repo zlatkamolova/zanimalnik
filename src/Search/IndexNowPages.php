@@ -2,6 +2,7 @@
 
 namespace App\Search;
 
+use App\Catalog\QuestSheets;
 use App\Repository\JokeRepository;
 use App\Repository\QuestRepository;
 use App\Repository\WallRepository;
@@ -15,6 +16,7 @@ final readonly class IndexNowPages
     public function __construct(
         private UrlGeneratorInterface $urls,
         private QuestRepository $quests,
+        private QuestSheets $sheets,
         private JokeRepository $jokes,
         private WallRepository $walls,
         private TranslatorBagInterface $translations,
@@ -55,7 +57,7 @@ final readonly class IndexNowPages
                     array_map(fn ($t) => $translate($t->getName()), $quest->getTags()->toArray()),
                 ];
                 $list[$url] = $card;
-                $pages[$url] = self::digest([$card, $seo, $translate($quest->getBody()), $translate($quest->getMaterials()), $quest->getPdfPath()]);
+                $pages[$url] = self::digest([$card, $seo, $translate($quest->getBody()), $translate($quest->getMaterials()), $this->sheets->find($quest, $locale)['pdf'] ?? null]);
             }
             $pages[$path('app_quests')] = self::digest($list);
 

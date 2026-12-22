@@ -372,6 +372,7 @@
     .pdf-preview summary::-webkit-details-marker { display: none; }
     .pdf-preview summary::before { content: "▸"; transition: rotate .15s ease; }
     .pdf-preview[open] summary::before { rotate: 90deg; }
+    .pdf-preview img { display: block; width: 100%; height: auto; margin-top: .5rem; border: 1px solid var(--rule); border-radius: .5rem; cursor: zoom-in; }
     .pdf-preview object { display: block; border: 1px solid var(--rule); border-radius: .5rem; background: #fff; max-height: 80vh; margin-top: .5rem; }
     /* fallback text sits on the white PDF frame in both colour schemes */
     .pdf-preview object > p { color: #2b2118; padding: 1rem; }

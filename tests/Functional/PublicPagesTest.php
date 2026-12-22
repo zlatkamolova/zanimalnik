@@ -3,6 +3,7 @@
 namespace App\Tests\Functional;
 
 use App\Entity\Joke;
+use App\Entity\Quest;
 use App\Tests\Support\WebDatabaseTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\DomCrawler\Crawler;
@@ -117,10 +118,40 @@ final class PublicPagesTest extends WebDatabaseTestCase
     {
         $this->client->request('GET', '/kuest/mnogolikata-duma');
         self::assertSelectorTextContains('a[download]', 'Изтегли листа на куеста');
-        self::assertSelectorExists('details.pdf-preview object');
+        self::assertSelectorExists('details.pdf-preview img[src="/worksheets/bg/mnogolikata-duma.png"]');
 
         $this->client->request('GET', '/kuest/nekazanoto');
         self::assertSelectorNotExists('a[download]');
+    }
+
+    public function testWorksheetMatchesLanguageAndKeepsUploadedAlternatives(): void
+    {
+        // The customs game is on the site but not in the small example database.
+        $customs = (new Quest())->setTitle('Митница за предмети')->setSlug('mitnitsa-za-predmeti')
+            ->setPath($this->em->getRepository(Quest::class)->findOneBy(['slug' => 'nov-pat-kam-vkashti'])->getPath())
+            ->setIsPublished(true);
+        $this->em->persist($customs);
+        $this->em->flush();
+        foreach (['/kuest/' => 'bg', '/en/quest/' => 'en'] as $prefix => $locale) {
+            foreach (['kartata-po-pamet', 'mnogolikata-duma', 'tri-prognozi-za-denya', 'sedem-zhalti-neshta', 'kolko-minuti-do', 'mitnitsa-za-predmeti'] as $slug) {
+                $this->client->request('GET', $prefix.$slug);
+                self::assertSelectorExists('a[download][hreflang="'.$locale.'"][href="/worksheets/'.$locale.'/'.$slug.'.pdf"]');
+                self::assertSelectorExists('details.pdf-preview img[src="/worksheets/'.$locale.'/'.$slug.'.png"]');
+                self::assertSelectorNotExists('.quest-sheet .translation-pending');
+            }
+        }
+        $em = static::getContainer()->get(\Doctrine\ORM\EntityManagerInterface::class);
+        $em->getRepository(Quest::class)->findOneBy(['slug' => 'mnogolikata-duma'])->setPdfPath('my copy.pdf');
+        $em->getRepository(Quest::class)->findOneBy(['slug' => 'nekazanoto'])->setPdfPath('original.pdf');
+        $em->flush();
+        $this->client->request('GET', '/kuest/mnogolikata-duma');
+        self::assertSelectorExists('a[download][href="/uploads/quests/pdf/my%20copy.pdf"]');
+        self::assertSelectorExists('details.pdf-preview object');
+        $this->client->request('GET', '/en/quest/mnogolikata-duma');
+        self::assertSelectorExists('a[download][hreflang="en"][href="/worksheets/en/mnogolikata-duma.pdf"]');
+        $this->client->request('GET', '/en/quest/nekazanoto');
+        self::assertSelectorExists('a[download][hreflang="bg"][href="/uploads/quests/pdf/original.pdf"]');
+        self::assertSelectorTextContains('.quest-sheet .translation-pending', 'In Bulgarian');
     }
 
     public function testQuestPageLeadsOnToRelatedQuests(): void

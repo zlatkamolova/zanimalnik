@@ -9,7 +9,7 @@
 {% endblock %}
 
 {% block body %}
-    {% set pdf = quest_pdf_url(quest) %}
+    {% set sheet = quest_sheet(quest, app.request.locale) %}
     <article class="quest" style="--path: {{ quest.path.color }}">
         <header class="quest-header mx-auto max-w-3xl px-4 pt-10 pb-6">
             <nav aria-label="{{ 'Пътеки на куеста'|trans }}" class="quest-paths">
@@ -46,21 +46,31 @@
                 </div>
             </div>
 
-            {% if pdf %}
+            {% if sheet %}
                 <section class="quest-sheet" aria-labelledby="sheet-title">
                     <h2 id="sheet-title" class="sheet-title">{{ 'Листът на куеста'|trans }}</h2>
                     <p>{{ 'Разпечатай го и попълвай в движение. Свободен е — без регистрация.'|trans }}</p>
+                    {% if sheet.locale != app.request.locale %}
+                        <small class="translation-pending" lang="en">{{ 'На български · Очаквай превод'|trans }}</small>
+                    {% endif %}
                     <p>
-                        <a href="{{ pdf }}" class="btn" download data-turbo="false">
+                        <a href="{{ sheet.pdf }}" hreflang="{{ sheet.locale }}" class="btn" download data-turbo="false">
                             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>
                             {{ 'Изтегли листа на куеста'|trans }}
                         </a>
                     </p>
                     <details class="pdf-preview">
                         <summary>{{ 'Преглед на листа'|trans }}</summary>
-                        <object data="{{ pdf }}#view=FitH" type="application/pdf" width="100%" height="720" aria-label="{{ 'Листът на куеста „'|trans }}{{ quest.title|localize }}“ (PDF)">
-                            <p>{{ 'Браузърът не показва PDF тук.'|trans }} <a href="{{ pdf }}" data-turbo="false">{{ 'Отвори листа'|trans }}</a>.</p>
-                        </object>
+                        {% if sheet.preview %}
+                            <a href="{{ sheet.preview }}" target="_blank" rel="noopener" data-turbo="false">
+                                <img src="{{ sheet.preview }}" width="1167" height="1650" loading="lazy"
+                                     alt="{{ 'Листът на куеста „'|trans }}{{ quest.title|localize }}“">
+                            </a>
+                        {% else %}
+                            <object data="{{ sheet.pdf }}#view=FitH" type="application/pdf" width="100%" height="720" aria-label="{{ 'Листът на куеста „'|trans }}{{ quest.title|localize }}“ (PDF)">
+                                <p>{{ 'Браузърът не показва PDF тук.'|trans }} <a href="{{ sheet.pdf }}" data-turbo="false">{{ 'Отвори листа'|trans }}</a>.</p>
+                            </object>
+                        {% endif %}
                     </details>
                 </section>
             {% endif %}
