@@ -131,6 +131,8 @@ final class PublicPagesTest extends WebDatabaseTestCase
             'mnogolikata-duma', 'sedem-zhalti-neshta', 'kolko-minuti-do',
             'akustichna-kartografia', 'chuzhdo-zanimanie', 'razkaz-v-chuzhdi-asotsiatsii',
             'predi-praga', 'den-na-lyavata-raka', 'gradat-igrae-vav-film-ti-si-rezhisyora',
+            'tipologia-na-chakaneto', 'pozhelanie-bez-klisheta', 'kadar-pod-prikritie',
+            'chuzhd-izbor', 'nevidimiyat-poluchatel',
         ];
         // Only some of the published quests are in the example database.
         $quests = $this->em->getRepository(Quest::class);
