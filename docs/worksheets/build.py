@@ -1308,6 +1308,727 @@ def film_page():
     )
 
 
+def bus_art():
+    # The number on the bus is also the number on this sheet.
+    oval(0, 39, 58, 5, light, 0, light)
+    line(-59, 36, 53, 36)
+    line(-43, -32, -43, 36, accent, 2)
+    box(-48, -8, 11, 21, accent, 1, white, 1)
+    for i in range(5):
+        line(-45, -4 + i * 3, -40, -4 + i * 3, gold, 0.6)
+    circ(-43, -29, 12, accent, 1.3, white)
+    circ(-43, -29, 9, accent, 0.65, light)
+    line(-43, -35, -43, -29)
+    line(-43, -29, -38, -27)
+    for x in [-12, 31]:
+        box(x - 6, 21, 12, 15, accent, 1, accent, 3)
+    for x in [-29, 48]:
+        line(x, -19, x + (-6 if x < 0 else 6), -19)
+        box(x + (-8 if x < 0 else 4), -19, 4, 11, accent, 0.9, light, 2)
+    box(-25, -36, 69, 65, accent, 1.4, white, 9)
+    box(-19, -32, 57, 11, accent, 0.8, accent, 2)
+    t(9.5, -23, "13", 9, "b", white, "c", 1)
+    box(-20, -17, 59, 28, accent, 1, light, 3)
+    line(9.5, -17, 9.5, 11)
+    for x in [-15, 15]:
+        line(x, 9, x + 13, 1, accent, 1.4)
+        line(x + 6, 3, x + 15, 0, accent, 0.85)
+        line(x + 2, -7, x + 8, -13, white, 1.6)
+        line(x + 8, -8, x + 11, -11, white, 1)
+    for x in [-15, 34]:
+        circ(x, 19, 4, gold, 1, white)
+        circ(x, 19, 2, gold, 0.7, light)
+    for i in range(3):
+        line(-3, 16 + 3 * i, 22, 16 + 3 * i)
+    box(-22, 26, 63, 4, accent, 0.9, light, 2)
+    sparkle(50, -28)
+    star(-57, 7, 4, gold)
+
+
+def stamp_art():
+    box(-14, -17, 28, 34, accent, 1, light)
+    for i in (-1, 1):
+        for j in range(5):
+            circ(14 * i, 6 * j - 12, 1.65, white, 0, white)
+        for j in range(4):
+            circ(6 * j - 9, 17 * i, 1.65, white, 0, white)
+    box(-10, -13, 20, 26, gold, 0.65, white)
+    # A paper plane and its trail.
+    poly([(-8, 0), (8, -8), (3, 7), (-1, 3), (-4, 6), (-4, 2)], accent, 0.8, light)
+    line(-4, 2, 8, -8)
+    line(-1, 3, 8, -8)
+    for j in range(3):
+        curve(-4, 5 + j * 3, -18, 0 + j * 3, -21, 14 + j * 3, -37, 6 + j * 3, accent, 0.8)
+
+
+def wish_art():
+    oval(0, 34, 52, 6, light, 0, light)
+    at(-5, 5, 8)
+    poly([(-46, -14), (0, -51), (46, -14), (46, 27), (-46, 27)], accent, 1.1, light)
+    box(-36, -37, 72, 48, accent, 0.9, white, 2)
+    for i in range(4):
+        line(-27, -27 + i * 6, -7 + (i % 2) * 8, -27 + i * 6, accent, 0.75)
+    at(23, -22, 0, 0.68)
+    stamp_art()
+    done()
+    poly([(-46, -14), (0, 10), (46, -14), (46, 27), (-46, 27)], accent, 1.1, white)
+    poly([(-46, 27), (-4, 1), (4, 1), (46, 27)], accent, 1, light)
+    circ(0, 4, 8, gold, 1, white)
+    star(0, 4, 5, gold)
+    done()
+    sparkle(44, -24)
+    star(-53, -23, 5)
+    star(48, 21, 4, gold)
+
+
+def camera_art():
+    oval(0, 35, 54, 6, light, 0, light)
+    at(0, 2, -7)
+    box(-42, -30, 18, 8, accent, 1, light, 2)
+    for j in range(5):
+        line(-39 + 3 * j, -29, -39 + 3 * j, -24, accent, 0.65)
+    poly([(-19, -21), (-12, -37), (13, -37), (21, -21)], accent, 1.2, light)
+    box(-8, -33, 17, 7, accent, 1, white, 1)
+    box(-49, -24, 98, 51, accent, 1.35, white, 5)
+    box(-49, -12, 98, 32, accent, 0.9, light)
+    for i in range(8):
+        line(-45 + i * 2, -8, -45 + i * 2, 16, accent, 0.55)
+    for r, col in ((27, white), (24, light), (21, white), (17, accent), (12, light)):
+        circ(1, 3, r, accent, 1, col)
+    for j in range(6):
+        at(1, 3, j * 60)
+        poly([(0, -12), (6, -3), (3, 5)], accent, 0.65, None, False)
+        done()
+    circ(1, 3, 6, accent, 0.5, accent)
+    circ(-3, -2, 2.1, white, 0, white)
+    circ(37, 3, 5, gold, 0.9, white)
+    dot(37, 3, 2, gold)
+    box(28, -21, 14, 6, accent, 0.8, light, 1)
+    done()
+    sparkle(-49, -32)
+    star(47, -24, 7, gold)
+    star(55, -12, 3)
+
+
+def crossroads_art():
+    oval(0, 39, 51, 5, light, 0, light)
+    box(-4, -39, 8, 78, accent, 1.1, light, 2)
+    circ(0, -39, 5, accent, 1, white)
+    for x, y, a in [(-14, -22, 5), (14, 3, -7)]:
+        at(x, y, a)
+        points = [(-35, 0), (-24, -10), (34, -10), (34, 10), (-24, 10)]
+        poly([(u if x < 0 else -u, v) for u, v in points], accent, 1.1, white)
+        dot(-x, 0, 1.7, gold)
+        if x < 0:
+            for i in [-2, 1, 4]:
+                line(i, -6, i, 0)
+            curve(-2, 0, -2, 3, 4, 3, 4, 0)
+            line(1, 2, 1, 7)
+            curve(-9, -7, -13, 2, -10, 2, -9, 2)
+            line(-9, -7, -9, 7)
+        else:
+            for i in [3, 14]:
+                oval(i, 4, 3, 2, accent, 1, accent)
+                line(i + 2, 4, i + 2, -5)
+            line(5, -4, 16, -6, accent, 1.8)
+        done()
+    for x in [-22, 22]:
+        for a in [-36, 0, 36]:
+            at(x, 38, a)
+            curve(0, 0, -6, -5, -3, -9, 0, -13)
+            curve(0, 0, 6, -5, 3, -9, 0, -13)
+            done()
+    sparkle(38, -26)
+    star(-44, 7, 5, gold)
+
+
+def gift_art():
+    oval(0, 38, 53, 5, light, 0, light)
+    at(-4, 0, 5)
+    for side in (-1, 1):
+        for k in (0, 5):
+            curve(0, -17, side * 27, -61 + k, side * 50, -17 - k, 0, -17, accent, 1.1)
+    box(-37, -10, 74, 45, accent, 1.3, white, 1)
+    for j in range(3):
+        for i in range(5):
+            star(-29 + i * 14.5, 3 + j * 12, 2.8, gold)
+    box(-41, -18, 82, 13, accent, 1.2, light, 1.5)
+    box(-6, -18, 12, 53, accent, 0.9, light)
+    line(2, -17, 2, 34, accent, 0.55)
+    box(-6, -26, 12, 8, accent, 1.1, white, 3)
+    done()
+    curve(0, -20, 32, -31, 47, -15, 38, 0, gold, 1)
+    at(38, -3, -22)
+    poly([(-12, 10), (-5, 0), (5, 0), (12, 10), (12, 34), (-12, 34)], accent, 1.1, white)
+    circ(0, 6, 2, gold, 0.85, light)
+    t(0, 28, "?", 21, "t", accent, "c")
+    done()
+    sparkle(40, -29)
+    star(-53, 7, 5, gold)
+
+
+def waiting_page():
+    line(L, 225, R, 225)
+    field(L, 245, 194, tx("Място", "Place"))
+    t(
+        R,
+        245,
+        tx(
+            "По три реда за всеки. Откъде идва? Какво носи?", "Three lines each. Where from? What’s in the bag?"
+        ),
+        10,
+        "r",
+        gray,
+        "r",
+    )
+    for j in range(3):
+        y = 257 + 105 * j
+        box(L, y, R - L, 19, light, 0, light)
+        field(L + 9, y + 13, R - L - 18, tx("Тип", "Type") + f"  0{j + 1}")
+        ruled(L, y + 38, R - L, 3, 19)
+        field(L, y + 94, R - L, tx("Тази година чака", "This year they’re waiting for"))
+    t(L, 598, tx("Сцена  /  Автобусът не идва", "Scene  /  The bus never comes"), 18, "t")
+    t(
+        L,
+        617,
+        tx(
+            "Кой тръгва пеша, кой заговаря другите, кой звъни и кой остава докрай?",
+            "Who walks off, who starts a conversation, who makes a call and who stays to the end?",
+        ),
+        10.4,
+        "b",
+        accent,
+    )
+    ruled(L, 640, R - L, 4, 20)
+    field(
+        L,
+        724,
+        R - L,
+        tx("Според човек, който ме е виждал да чакам, аз съм", "Someone who’s seen me wait says I’m the"),
+    )
+
+
+def wish_page():
+    line(L, 225, R, 225)
+    label(L, 248, tx("Днес тези шест думи почиват", "These six words have the day off"))
+    t(R, 248, tx("Във всичките си форми.", "All forms, even “happy”."), 10, "r", gray, "r")
+    words = tx(
+        ["здраве", "щастие", "късмет", "любов", "успех", "мечти"],
+        ["health", "happiness", "luck", "love", "success", "dreams"],
+    )
+    for j, s in enumerate(words):
+        x = L + (j + 0.5) * (R - L) / 6
+        w = t(x, 276, s, 15.2, "t", gray, "c")
+        line(x - w / 2 - 3, 273, x + w / 2 + 3, 270, gold, 1)
+    field(L, 309, R - L, tx("Нещо, което важи само за този човек", "One detail that could only be about them"))
+    field(L, 343, 186, tx("Липсваше ми", "I missed"))
+    field(L + 210, 343, R - L - 210, tx("Вместо това написах", "I wrote instead"))
+    t(
+        L,
+        376,
+        tx(
+            "Кажи го като на маса. Опитай без „желая ти“ и „нека“.",
+            "Say it as you would over dinner. Try leaving out “I wish you” and “May you”.",
+        ),
+        10.7,
+        "b",
+        accent,
+    )
+    field(L, 409, R - L, tx("Как реагира човекът", "How they reacted"))
+    label(M, 447, tx("Изрежи по пунктира", "Cut along the dotted line"), "c", gray, 8)
+    x = L + 14
+    w = R - L - 28
+    c.saveState()
+    c.setDash([3, 3])
+    box(x, 459, w, 262, hair, 0.75)
+    c.restoreState()
+    box(x + 9, 468, w - 18, 244, accent, 1.05)
+    box(x + 13, 472, w - 26, 236, accent, 0.45)
+    at(x + w - 56, 505, 7, 1.2)
+    stamp_art()
+    done()
+    field(x + 34, 515, w - 162, tx("За", "To"))
+    ruled(x + 34, 552, w - 68, 5, 24)
+    field(x + w - 192, 685, 158, tx("От", "From"))
+    for j in range(3):
+        star(x + 41 + j * 14, 680, 5 if j == 1 else 3, gold if j == 1 else accent)
+
+
+def closeup_page():
+    line(L, 225, R, 225)
+    t(
+        L,
+        249,
+        tx(
+            "Подскажи само веднъж с посока, например „по-ниско“. После сменете ролите.",
+            "One hint per turn, just a direction from the seeker’s point of view. Then swap roles.",
+        ),
+        10.7,
+        "b",
+        accent,
+    )
+    t(
+        L,
+        271,
+        tx(
+            "По точка за верен детайл и за същия наклон на ръбовете. Скицирайте двата кадъра.",
+            "One point for the detail, one for matching the angle of the edges. Sketch both shots.",
+        ),
+        10.4,
+        "r",
+        gray,
+    )
+    for i in range(2):
+        y = 302 + i * 188
+        field(L, y, 268, f"0{i + 1}  /  " + tx("Кой търси", "Seeker"))
+        field(L + 292, y, R - L - 292, tx("Подсказка", "Hint"))
+        for j, title in enumerate(tx(["Образец", "Втори кадър"], ["Original", "Second shot"])):
+            x = L + j * (M - L + 9)
+            w = M - L - 9
+            box(x, y + 15, w, 105, hair, 0.6)
+            for dx, sx in [(6, 1), (w - 6, -1)]:
+                for dy, sy in [(21, 1), (114, -1)]:
+                    line(x + dx, y + dy, x + dx + sx * 12, y + dy, accent, 1.2)
+                    line(x + dx, y + dy, x + dx, y + dy + sy * 12, accent, 1.2)
+            label(x + w / 2, y + 138, title, "c")
+        check(L, y + 161, tx("Детайл  +1", "Detail  +1"))
+        check(L + 133, y + 161, tx("Ъгъл  +1", "Angle  +1"))
+        field(R - 112, y + 161, 78, tx("Точки", "Score"))
+        t(R, y + 161, tx("от 2", "of 2"), 10, "b", accent, "r")
+    prompt(tx("Коя дребна следа издаде мястото?", "Which tiny clue gave the spot away?"), 678)
+
+
+def choice_page():
+    line(L, 225, R, 225)
+    label(L, 249, tx("Какво оставих на друг", "Decisions I handed over"))
+    t(R, 249, tx("Храна, посока, песен…", "A meal, a turn, a song…"), 10, "r", gray, "r")
+    box(L, 263, R - L, 25, light, 0, light)
+    for x, s in zip(
+        [L + 9, L + 155, L + 354],
+        tx(["Въпросът", "Чуждият избор", "Моят избор"], ["My question", "Their choice", "I’d have picked"]),
+    ):
+        label(x, 279, s)
+    for x in [L + 145, L + 344]:
+        line(x, 263, x, 468, hair, 0.55)
+    ruled(L, 318, R - L, 6, 30)
+    label(L, 503, tx("Вечерна равносметка", "Looking back tonight"))
+    t(L, 533, tx("Кое никога не би избрал сам?", "What would you never have picked yourself?"), 17.4, "t")
+    ruled(L, 560, R - L, 2, 24)
+    t(L, 617, tx("Как се оказа?", "How did it turn out?"), 11, "b", accent)
+    for j, s in enumerate(
+        tx(["По-добре", "По-интересно", "Веднъж ми стига"], ["Better", "More interesting", "Once was enough"])
+    ):
+        check(L + 148 + j * 123, 616, s)
+    prompt(tx("Кое решение най-трудно остави на друг?", "Which decision was hardest to hand over?"), 666)
+
+
+def recipient_page():
+    line(L, 225, R, 225)
+    field(L, 249, 307, tx("Подаръкът", "The gift"))
+    field(L + 329, 249, R - L - 329, tx("Брой хора без покупка", "Left empty-handed"))
+    label(L, 281, tx("01   Портрет в три изречения", "01   A portrait in three sentences"))
+    t(
+        L,
+        302,
+        tx(
+            "На колко години е? Какъв е на купувача? Какво обича?",
+            "How old are they? How do they know the shopper? What do they love?",
+        ),
+        10.5,
+        "r",
+        gray,
+    )
+    ruled(L, 328, R - L, 3, 23)
+    label(L, 405, tx("02   Момент на колебание", "02   A moment’s hesitation"))
+    field(L, 434, R - L, tx("Какво се върна на рафта", "Back on the shelf"))
+    field(L, 462, R - L, tx("Защо не му подхожда", "Why it wasn’t quite right"))
+    label(L, 493, tx("03   Първите думи при отварянето", "03   The first words as the wrapping comes off"))
+    poly([(L, 507), (R - 29, 507), (R, 540), (R - 29, 573), (L, 573)], accent, 0.9, white)
+    circ(R - 25, 540, 5, gold, 1, light)
+    ruled(L + 14, 535, R - L - 65, 2, 23)
+    t(L, 606, tx("Кое го издаде?", "What gave them away?"), 10.6, "b", accent)
+    for j, s in enumerate(
+        tx(["Подаръкът", "Цената", "Колебанието"], ["The gift", "The price", "The hesitation"])
+    ):
+        check(L + 154 + j * 128, 605, s)
+    field(L, 638, R - L, tx("Кой да избере подарък за мен", "Who I’d like to pick my present"))
+    prompt(
+        tx(
+            "Какво би отгатнал непознат по подаръка, който избираш ти?",
+            "What could a stranger tell about someone from your gift to them?",
+        ),
+        673,
+    )
+
+
+def anchor_art():
+    # A paper boat drifts away from a heavy anchor.
+    for j in range(2):
+        for i in range(5 - j):
+            x = -54 + i * 22 + j * 11
+            y = 34 + j * 7
+            curve(x, y, x + 8, y + 7, x + 15, y - 7, x + 22, y, accent, 0.8)
+    at(-23, -5, 9)
+    circ(0, -29, 9, accent, 1.4, white)
+    circ(0, -29, 5, gold, 1)
+    box(-3, -20, 6, 47, accent, 1.1, light, 2)
+    box(-19, -14, 38, 5, accent, 1.1, white, 2)
+    for side in (-1, 1):
+        curve(0, 29, side * 12, 22, side * 19, 29, side * 27, 6, accent, 2)
+        curve(0, 23, side * 9, 19, side * 18, 23, side * 24, 5, accent, 1)
+        poly([(side * 32, 12), (side * 27, -1), (side * 16, 9), (side * 25, 7)], accent, 1, light)
+    done()
+    at(33, 16, -7, 0.89)
+    poly([(-30, -9), (-14, 12), (14, 12), (30, -9), (0, -2)], accent, 1.25, white)
+    poly([(-14, 12), (0, -25), (14, 12)], accent, 1, light)
+    line(0, -24, 0, 11)
+    line(0, -24, 0, -36, accent, 1.1)
+    poly([(0, -36), (14, -32), (0, -28)], gold, 0.7, gold)
+    done()
+    sparkle(9, -31)
+    star(52, -24, 4)
+    star(-53, -10, 3, gold)
+
+
+def phonograph_art():
+    oval(0, 39, 49, 5, light, 0, light)
+    curve(15, 9, 37, 8, 47, 5, 37, -13, accent, 5)
+    curve(15, 9, 37, 8, 47, 5, 37, -13, white, 2.4)
+    for x in [-30, 18]:
+        box(x, 31, 9, 7, accent, 1, light, 2)
+    box(-38, 11, 72, 22, accent, 1.2, white, 1)
+    box(-41, 9, 78, 5, accent, 1, light, 1)
+    box(-33, 17, 62, 13, accent, 0.7, light, 1)
+    box(-13, 19, 22, 9, gold, 0.75, white, 1)
+    for x in [-26, 21]:
+        dot(x, 23, 1.8, gold)
+    oval(-7, 8, 28, 4, accent, 1, white)
+    oval(-7, 7, 21, 2.6, accent, 0.8, light)
+    dot(-7, 6, 2, gold)
+    line(34, 22, 46, 22)
+    line(46, 22, 46, 30)
+    box(42, 29, 12, 4, accent, 1, light, 2)
+    # Flared horn
+    curve(40, -8, 32, -35, 7, -24, -10, -47, accent, 1.5)
+    curve(34, -5, 21, -18, -9, 6, -27, -4, accent, 1.5)
+    for j in range(3):
+        curve(36, -9, 21, -25 + j * 5, 7, -14 + j * 3, -16, -35 + j * 13, accent, 0.7)
+    at(-18, -25, 24)
+    oval(0, 0, 19, 24, accent, 1.3, light)
+    oval(0, 0, 15, 20, accent, 0.8, white)
+    for i in range(8):
+        a = i * pi / 4
+        line(6, -1, 15 * cos(a), 20 * sin(a), accent, 0.55)
+    oval(6, -1, 5, 8, accent, 1, light)
+    done()
+    for i in range(3):
+        x = -41 - 6 * i
+        curve(x, -21 - i * 4, x - 5 - i, -15, x - 3 - i, -10, x + 3, -6 + i * 3, gold, 1)
+    sparkle(34, -32)
+    star(51, -11, 4)
+
+
+def conversation_art():
+    oval(0, 36, 55, 6, light, 0, light)
+    for x, side in [(-23, -1), (23, 1)]:
+        at(x, 15, 0, 1 if side < 0 else 0.86)
+        oval(0, 15, 23, 4, accent, 1, white)
+        curve(16 * side, -8, 33 * side, -15, 29 * side, 7, 11 * side, 7, accent, 1.6)
+        poly([(-17, -10), (17, -10), (11, 12), (-11, 12)], accent, 1.15, white)
+        oval(0, -10, 17, 3.8, accent, 1, light)
+        oval(0, -9, 13, 2, gold, 0.7, white)
+        for k in range(3):
+            star(-7 + k * 7, 2, 2.5, gold)
+        done()
+    for x, y, side in [(-20, -31, -1), (21, -24, 1)]:
+        box(x - 20, y - 14, 40, 28, accent, 1.15, white, 9)
+        poly(
+            [(x + side * 3, y + 14), (x + side * 13, y + 23), (x + side * 11, y + 14)],
+            accent,
+            1.15,
+            white,
+            False,
+        )
+        line(x + side * 4, y + 14, x + side * 10, y + 14, white, 1.5)
+        if side < 0:
+            t(x, y + 8, "?", 24, "t", accent, "c")
+        else:
+            for i in [-1, 0, 1]:
+                dot(x + i * 7, y, 1.8, gold)
+    sparkle(44, -35)
+    star(-49, -12, 5, gold)
+
+
+def diary_art():
+    oval(0, 40, 49, 5, light, 0, light)
+    at(-5, 0, -10)
+    box(-33, -39, 65, 75, accent, 1.2, light, 5)
+    box(-32, -37, 63, 70, accent, 0.85, white, 4)
+    line(-20, 30, 30, 30, accent, 0.6)
+    box(-33, -42, 65, 69, accent, 1.35, white, 4)
+    box(-33, -42, 10, 69, accent, 1, light, 4)
+    for y in range(-35, 25, 6):
+        line(-30, y, -26, y, gold, 0.8)
+    box(-13, -30, 35, 19, accent, 0.8, light, 2)
+    for x in [-3, 4, 11]:
+        dot(x, -20, 1.35)
+    poly([(-16, 31), (-16, 47), (-12, 43), (-8, 47), (-8, 31)], gold, 0.9, white)
+    box(12, 1, 22, 9, accent, 1, light, 2)
+    at(14, 6, 9)
+    curve(-7, -3, -9, -24, 9, -24, 7, -3, gold, 2.6)
+    box(-11, -5, 22, 19, accent, 1.15, white, 3)
+    dot(0, 2, 2.2)
+    line(0, 2, 0, 8, accent, 2)
+    done()
+    done()
+    sparkle(-51, -17)
+    star(45, -25, 5.5, gold)
+    star(52, -14, 3)
+
+
+def homeward_art():
+    # A winding street, a pharmacy and the last house on the walk.
+    curve(-52, 39, -50, 20, 47, 23, 0, 3, accent, 1.25)
+    curve(-15, 39, -10, 27, 60, 21, 8, 3, accent, 1.25)
+    for j in range(6):
+        x = -31 + 8 * j
+        line(x, 36 - 11 * sin(j * 0.26), x + 4, 36 - 11 * sin((j + 0.5) * 0.26), gold, 1.2)
+    house(-10, 4, 32, 28)
+    box(9, -37, 6, 9, accent, 0.9, white)
+    curve(12, -40, 20, -42, 18, -48, 29, -46, accent, 0.8)
+    for x, y in [(31, 2), (47, 15), (-20, 6)]:
+        line(x, y, x, y - 13, accent, 1.2)
+        oval(x, y - 17, 5, 10, accent, 0.85, light)
+        line(x, y - 8, x, y - 18, accent, 0.7)
+        line(x - 5, y, x + 5, y)
+    box(-56, -6, 26, 24, accent, 1, white)
+    box(-58, -10, 30, 5, accent, 1, light, 1)
+    box(-49, 1, 12, 17, accent, 0.9, light)
+    line(-43, 2, -43, 18)
+    line(-43, -10, -43, -19)
+    circ(-43, -25, 10, accent, 1, white)
+    line(-43, -30, -43, -20, accent, 3.6)
+    line(-48, -25, -38, -25, accent, 3.6)
+    sparkle(41, -27)
+    star(-23, -36, 4, gold)
+    line(-57, 39, -9, 39)
+    for j in range(3):
+        line(29 + 6 * j, 35, 32 + 6 * j, 30 - j, accent, 0.9)
+
+
+def anchor_page():
+    line(L, 225, R, 225)
+    for j, title in enumerate(tx(["Котвата", "Скитникът"], ["The anchor", "The wanderer"])):
+        x = L if not j else M + 14
+        w = M - L - 14
+        t(x, 259, title, 21, "t", accent)
+        t(
+            x,
+            281,
+            tx(
+                ["Една дума, пак и пак.", "Няколко имена за едно и също."],
+                ["One word, over and over.", "Several names for the same thing."],
+            )[j],
+            10.6,
+            "r",
+            gray,
+        )
+        if not j:
+            box(x, 302, w, 40, accent, 0.8, light, 4)
+            field(x, 374, w, tx("Колко пъти я чух", "Times I heard it"))
+        else:
+            for n in range(3):
+                y = 313 + n * 31
+                circ(x + 9, y - 2, 9, light, 0, light)
+                t(x + 9, y + 1, str(n + 1), 9, "b", accent, "c")
+                ruled(x + 26, y + 1, w - 26)
+        label(x, 414, tx("Какво значи според мен", "My guess at the meaning"))
+        ruled(x, 441, w, 3, 24)
+        label(x, 527, tx("Ако ти се отвори случай", "If you get the chance"))
+        t(
+            x,
+            550,
+            tx(
+                ["Върни думата в свой въпрос.", "Попитай „Какво имаш предвид?“"],
+                ["Use their word in a question.", "Ask “What do you mean by that?”"],
+            )[j],
+            11,
+            "b",
+            accent,
+            limit=w,
+        )
+        label(x, 583, tx("Какво разбрах след това", "What I learnt afterwards"))
+        ruled(x, 610, w, 2, 24)
+    line(M, 242, M, 643, hair, 0.6, [2, 3])
+    prompt(
+        tx(
+            "Кое ти каза повече за човека – котвата или скитникът?",
+            "Which told you more about them, the anchor or the wanderer?",
+        ),
+        674,
+    )
+
+
+def sound_hunt_page():
+    line(L, 225, R, 225)
+    field(L, 254, 296, tx("Място", "Place"))
+    field(M + 61, 254, R - M - 61, tx("Брой звуци", "Sound count"))
+    label(L, 291, tx("01   Със затворени очи", "01   Eyes closed"))
+    t(L, 318, tx("Как би го имитирал?", "What does your mystery sound like?"), 18, "t")
+    t(
+        L,
+        339,
+        tx(
+            "Запомни ритъма му. Щом отвориш очи, запиши звука със срички или го нарисувай.",
+            "Hold it in your head. Once you open your eyes, spell it out or draw it here.",
+        ),
+        10.6,
+        "r",
+        gray,
+    )
+    box(L, 354, R - L, 114, accent, 0.8, None, 5)
+    for j in range(1, 4):
+        line(L + 12, 354 + j * 28, R - 12, 354 + j * 28, hair, 0.5, [1, 3])
+    for i, desc in enumerate(
+        tx(
+            ["Постоянен", "Повтаря се", "Само веднъж", "Друг ритъм"],
+            ["Continuous", "Repeating", "Just once", "Another rhythm"],
+        )
+    ):
+        check(L + i * 131, 492, desc)
+    label(L, 532, tx("02   С отворени очи", "02   Eyes open"))
+    field(L, 567, R - L, tx("Къде потърсих първо", "Where I looked first"))
+    field(L, 603, R - L, tx("Какво открих", "What I found"))
+    check(L, 635, tx("Открих източника", "Found the source"))
+    check(M, 635, tx("Звукът си остана загадка", "Still a mystery"))
+    prompt(tx("От колко време този звук е тук?", "How long has that sound been here?"), 675)
+
+
+def questions_page():
+    line(L, 225, R, 225)
+    for j, (title, rule) in enumerate(
+        tx(
+            [
+                ("Пет минути", "Задавай само въпроси. Запази разказите и съветите за после."),
+                ("Нишката", "Във всеки въпрос включи дума от последното изречение на другия."),
+                ("Без „защо“", "Задавай въпроси, на които „да“ или „не“ не стига за отговор."),
+            ],
+            [
+                ("Five minutes", "Just ask questions. Save your stories and advice for later."),
+                ("The thread", "Borrow a word from their last sentence for each new question."),
+                ("No “why”", "Ask questions that need more than a yes or a no."),
+            ],
+        )
+    ):
+        y = 248 + j * 29
+        label(L, y, f"0{j + 1}   " + title)
+        t(L + 135, y, rule, 10.4, "r", ink, limit=R - L - 135)
+    box(L, 325, R - L, 37, light, 0, light, 3)
+    field(L + 12, 348, 280, tx("Брой въпроси преди „А ти?“", "Questions before “What about you?”"))
+    check(L + 322, 348, tx("Не чух „А ти?“", "They never asked"))
+    label(L, 395, tx("Кой въпрос отвори разговора", "The question that opened things up"))
+    field(L, 427, 131, tx("Думата", "Word"))
+    line(L + 145, 425, L + 166, 425)
+    poly([(L + 161, 421), (L + 166, 425), (L + 161, 429)], close=False)
+    field(L + 182, 427, R - L - 182, tx("Въпросът", "Question"))
+    ruled(L, 455, R - L)
+    t(
+        L,
+        491,
+        tx(
+            "Накрая обобщи чутото с едно изречение. Попитай дали си разбрал правилно.",
+            "Sum up what you heard in one sentence, then ask if you got it right.",
+        ),
+        10.9,
+        "b",
+        accent,
+    )
+    ruled(L, 518, R - L, 2, 24)
+    t(L, 583, tx("Какво научи за човека насреща?", "What did you learn about them?"), 17.4, "t")
+    ruled(L, 611, R - L, 2, 24)
+    prompt(
+        tx("Кога най-много ти се прииска да кажеш „И аз!“?", "When were you most tempted to say “Me too!”?"),
+        675,
+    )
+
+
+def unsaid_page():
+    line(L, 225, R, 225)
+    for j, y in enumerate([256, 461, 561]):
+        for n in range(3):
+            dot(L + 4 + n * 10, y - 4, 2.4, accent if j == n else hair)
+        label(L + 40, y, tx("Момент", "Moment") + f"  0{j + 1}")
+        field(M - 22, y, R - M + 22, tx("Моята догадка в една дума", "My one-word guess"))
+        ruled(L, y + 29, R - L, 2, 25)
+        if not j:
+            t(
+                L,
+                347,
+                tx(
+                    "Пауза, смяна на темата, неочаквана усмивка…",
+                    "A pause, a change of subject, a smile out of place…",
+                ),
+                16,
+                "t",
+                gray,
+            )
+            t(
+                L,
+                372,
+                tx(
+                    "Опиши какво забеляза. Запази тези бележки за себе си.",
+                    "Write down what you noticed. Keep these notes to yourself.",
+                ),
+                10.7,
+                "r",
+                gray,
+            )
+    mid = H / 2
+    for a, b in [(L, M - 100), (M + 100, R)]:
+        line(a, mid, b, mid, hair, 0.65, [3, 3])
+    label(M, mid + 3, tx("Сгъни с текста навътре", "Fold with the writing inside"), "c", gray, 8)
+    prompt(tx("А ти остави ли нещо неизречено днес?", "Was there something you left unsaid today?"), 665)
+
+
+def homeward_page():
+    line(L, 225, R, 225)
+    field(L, 253, R - L, tx("Непознатата улица", "The unfamiliar street"))
+    label(
+        L,
+        289,
+        tx("Три неща, които бих пропуснал по стария път", "Three things I’d have missed on my usual route"),
+    )
+    # Three stops on a winding route, each with a small sketch and a caption.
+    for i in range(2):
+        y = 354 + 103 * i
+        dx = 27 if i == 0 else -27
+        curve(L + 24, y + 12, L + 24 + dx, y + 38, L + 24 + dx, y + 65, L + 24, y + 91, accent, 1)
+    for j in range(3):
+        y = 354 + 103 * j
+        circ(L + 24, y, 12, accent, 0.8, light)
+        t(L + 24, y + 4, str(j + 1), 11, "b", accent, "c")
+        box(L + 62, y - 40, 114, 80, hair, 0.75, None, 4)
+        field(L + 196, y - 23, R - L - 196, tx("Къде", "Where"))
+        ruled(L + 196, y + 7, R - L - 196, 2, 25)
+    label(L, 638, tx("Как намерих пътя", "What helped me find my way"))
+    for j, word in enumerate(
+        tx(
+            ["Слънцето", "Сграда", "Попитах някого", "Друго"],
+            ["The sun", "A building", "I asked someone", "Something else"],
+        )
+    ):
+        check(L + j * 132, 663, word)
+    field(
+        L,
+        711,
+        R - L,
+        tx(
+            "Колко пъти ми се прииска да се върна на стария път?",
+            "How many times did I want to go back to my usual route?",
+        ),
+    )
+
+
 # Each entry keeps both languages, the path and the two drawing functions together.
 # The list order also sets the printed sheet number.
 more = [
@@ -1448,6 +2169,231 @@ more = [
         ["В надписите спомени и човека, който премести кофата.", "Remember to credit whoever moved the bin."],
         cinema_art,
         film_page,
+    ),
+    (
+        "tipologia-na-chakaneto",
+        0,
+        ["Типология на чакането", "A Field Guide to Waiting"],
+        ["20–30 минути", "20–30 minutes"],
+        [
+            [
+                "За десет минути на спирка, на опашка или в чакалня",
+                "открий три типа чакащи. Дай им имена, измисли им",
+                "истории и реши какво чака всеки от тях тази година.",
+            ],
+            [
+                "Spend ten minutes at a bus stop, in a queue or in a waiting",
+                "room. Spot three types of people waiting. Name them, invent",
+                "their stories and imagine what each is waiting for this year.",
+            ],
+        ],
+        ["Автобусът дойде навреме и провали сцената.", "The bus turned up just as the plot was going places."],
+        bus_art,
+        waiting_page,
+    ),
+    (
+        "pozhelanie-bez-klisheta",
+        3,
+        ["Пожелание без клишета", "A Wish Without the Clichés"],
+        ["15–20 минути", "15–20 minutes"],
+        [
+            [
+                "Избери един човек. Напиши му празнично пожелание",
+                "в две-три изречения без шестте думи по-долу. Кажи му",
+                "го още днес или му подари картичката.",
+            ],
+            [
+                "Write someone a greeting in two or three sentences.",
+                "Skip the six words below. Include something only they’d",
+                "recognise. Say it today or give them the card.",
+            ],
+        ],
+        ["„И всичко останало“ се води контрабанда.", "“And all the rest” counts as smuggling."],
+        wish_art,
+        wish_page,
+    ),
+    (
+        "kadar-pod-prikritie",
+        0,
+        ["Кадър под прикритие", "Undercover Close-Up"],
+        ["10–15 минути • двама", "10–15 minutes • two players"],
+        [
+            [
+                "Докато другият не гледа, снимай отблизо детайл в стаята.",
+                "Остави следа в кадъра. Не мести нищо. Покажи снимката.",
+                "Другият има три минути да я повтори от същия ъгъл.",
+            ],
+            [
+                "While your partner looks away, take a close-up of something",
+                "in the room. Include a clue. Leave everything in place. Show",
+                "the photo. They have three minutes to recreate the shot.",
+            ],
+        ],
+        ["„По-наляво“ е подсказка. „Другото ляво“ е втора.", "“Left” is one hint. “Your other left” is two."],
+        camera_art,
+        closeup_page,
+    ),
+    (
+        "chuzhd-izbor",
+        2,
+        ["Чужд избор", "You Choose for Me"],
+        ["един ден", "one day"],
+        [
+            [
+                "За всяко дребно решение днес попитай човека до теб.",
+                "Ако предложението е разумно, опитай го. Без обяснения",
+                "и пазарлъци. Вечерта сравни изборите ви.",
+            ],
+            [
+                "Let the person beside you make today’s little decisions.",
+                "If their suggestion is reasonable, go with it. No explanations,",
+                "no bargaining. Compare your choices tonight.",
+            ],
+        ],
+        [
+            "При отговор „Все ми е едно“ решението се връща на подателя.",
+            "“I don’t mind” sends the decision straight back to you.",
+        ],
+        crossroads_art,
+        choice_page,
+    ),
+    (
+        "nevidimiyat-poluchatel",
+        0,
+        ["Невидимият получател", "The Invisible Recipient"],
+        ["20–30 минути", "20–30 minutes"],
+        [
+            [
+                "Прекарай десет минути там, където се избират подаръци.",
+                "Избери един купувач. По това, което държи в ръце,",
+                "си представи човека, който ще го разопакова.",
+            ],
+            [
+                "Spend ten minutes somewhere people are choosing presents.",
+                "Pick one shopper. Look at what they’re holding and imagine",
+                "the person who’ll unwrap it.",
+            ],
+        ],
+        [
+            "Ако догадката е грешна, пазиш ли касовата бележка?",
+            "Keep the receipt for your theory, just in case.",
+        ],
+        gift_art,
+        recipient_page,
+    ),
+    (
+        "kotva-i-skitnik",
+        3,
+        ["Котва и скитник", "The Anchor and the Wanderer"],
+        ["един разговор", "one conversation"],
+        [
+            [
+                "Коя дума събеседникът ти повтаря най-често? Тя е",
+                "котвата. А кое нещо нарича с две или три различни",
+                "имена? Това е скитникът. Потърси и двете в един разговор.",
+            ],
+            [
+                "In one conversation today, listen for the word the other",
+                "person uses most. That’s the anchor. For the wanderer, find",
+                "one thing they call by two or three different names.",
+            ],
+        ],
+        [
+            "Ако котвата е „такова“, очаква те дълго плаване.",
+            "If the anchor is “you know”, you may be at sea for a while.",
+        ],
+        anchor_art,
+        anchor_page,
+    ),
+    (
+        "zvuk-bez-ime",
+        0,
+        ["Звук без име", "A Sound Without a Name"],
+        ["10 минути", "10 minutes"],
+        [
+            [
+                "Седни на познато място. Затвори очи за десет минути",
+                "и брой различните звуци. Избери един, за който не знаеш",
+                "откъде идва. Отвори очи и го потърси.",
+            ],
+            [
+                "Sit somewhere familiar. Close your eyes for ten minutes",
+                "and count the different sounds you hear. Pick one you can’t",
+                "place. Open your eyes and track it down.",
+            ],
+        ],
+        [
+            "Ако скърцането те следва от стая в стая, провери чехлите.",
+            "If the squeak follows you from room to room, check your slippers.",
+        ],
+        phonograph_art,
+        sound_hunt_page,
+    ),
+    (
+        "razgovor-bez-chernova",
+        3,
+        ["Разговор без чернова", "An Unscripted Conversation"],
+        ["15–20 минути", "15–20 minutes"],
+        [
+            [
+                "В един разговор днес остави другия да разказва.",
+                "Всеки следващ въпрос се ражда от чутото. Прочети",
+                "трите правила сега, а листа попълни след разговора.",
+            ],
+            [
+                "Let someone else do the storytelling today. Build each",
+                "question from what you hear. Read the three rules now",
+                "and fill in the sheet after the conversation.",
+            ],
+        ],
+        ["„И аз, ама при мен беше друго“ също се брои.", "“Me too, only mine was different” still counts."],
+        conversation_art,
+        questions_page,
+    ),
+    (
+        "nekazanoto",
+        1,
+        ["Неказаното", "Left Unsaid"],
+        ["един ден", "one day"],
+        [
+            [
+                "Днес слушай внимателно, без да разпитваш. Запиши три",
+                "момента, в които усети, че нещо остана неизречено.",
+                "За всеки от тях предположи с една дума какво беше то.",
+            ],
+            [
+                "Listen closely today without asking anyone to explain.",
+                "Note three moments when you sensed something went",
+                "unsaid. For each one, guess what it was in a single word.",
+            ],
+        ],
+        ["И празният ред понякога казва достатъчно.", "Sometimes a blank line says enough."],
+        diary_art,
+        unsaid_page,
+    ),
+    (
+        "nov-pat-kam-vkashti",
+        2,
+        ["Нов път към вкъщи", "A New Way Home"],
+        ["един час", "one hour"],
+        [
+            [
+                "Прибери се по улица, по която никога не си минавал.",
+                "Не отваряй картата на телефона. Ориентирай се по",
+                "слънцето, по сградите или попитай някого за посоката.",
+            ],
+            [
+                "Head home along a street you’ve never taken before.",
+                "Leave your map app closed. Use the sun, look",
+                "for familiar buildings or ask someone for directions.",
+            ],
+        ],
+        [
+            "На третото минаване покрай аптеката вече можеш да поздравиш.",
+            "The third time you pass the pharmacy, feel free to wave.",
+        ],
+        homeward_art,
+        homeward_page,
     ),
 ]
 

@@ -116,12 +116,26 @@ final class PublicPagesTest extends WebDatabaseTestCase
 
     public function testQuestPageShowsPdfBlockOnlyWhenThereIsAPdf(): void
     {
+        // All the existing quests have sheets now. Simulate a newly published quest.
+        $path = $this->em->getRepository(Quest::class)->findOneBy(['slug' => 'nov-pat-kam-vkashti'])->getPath();
+        $quest = (new Quest())->setTitle('Нов куест')->setSlug('nov-kuest')->setPath($path)->setIsPublished(true);
+        $this->em->persist($quest);
+        $this->em->flush();
+
         $this->client->request('GET', '/kuest/mnogolikata-duma');
         self::assertSelectorTextContains('a[download]', 'Изтегли листа на куеста');
         self::assertSelectorExists('details.pdf-preview img[src="/worksheets/bg/mnogolikata-duma.png"]');
 
-        $this->client->request('GET', '/kuest/nekazanoto');
+        $this->client->request('GET', '/kuest/nov-kuest');
+        self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('a[download]');
+
+        $em = static::getContainer()->get(\Doctrine\ORM\EntityManagerInterface::class);
+        $em->getRepository(Quest::class)->findOneBy(['slug' => 'nov-kuest'])->setPdfPath('original.pdf');
+        $em->flush();
+        $this->client->request('GET', '/en/quest/nov-kuest');
+        self::assertSelectorExists('a[download][hreflang="bg"][href="/uploads/quests/pdf/original.pdf"]');
+        self::assertSelectorTextContains('.quest-sheet .translation-pending', 'In Bulgarian');
     }
 
     public function testWorksheetMatchesLanguageAndKeepsUploadedAlternatives(): void
@@ -131,6 +145,10 @@ final class PublicPagesTest extends WebDatabaseTestCase
             'mnogolikata-duma', 'sedem-zhalti-neshta', 'kolko-minuti-do',
             'akustichna-kartografia', 'chuzhdo-zanimanie', 'razkaz-v-chuzhdi-asotsiatsii',
             'predi-praga', 'den-na-lyavata-raka', 'gradat-igrae-vav-film-ti-si-rezhisyora',
+            'tipologia-na-chakaneto', 'pozhelanie-bez-klisheta', 'kadar-pod-prikritie',
+            'chuzhd-izbor', 'nevidimiyat-poluchatel',
+            'kotva-i-skitnik', 'zvuk-bez-ime', 'razgovor-bez-chernova',
+            'nekazanoto', 'nov-pat-kam-vkashti',
         ];
         // Only some of the published quests are in the example database.
         $quests = $this->em->getRepository(Quest::class);
@@ -151,16 +169,12 @@ final class PublicPagesTest extends WebDatabaseTestCase
         }
         $em = static::getContainer()->get(\Doctrine\ORM\EntityManagerInterface::class);
         $em->getRepository(Quest::class)->findOneBy(['slug' => 'mnogolikata-duma'])->setPdfPath('my copy.pdf');
-        $em->getRepository(Quest::class)->findOneBy(['slug' => 'nekazanoto'])->setPdfPath('original.pdf');
         $em->flush();
         $this->client->request('GET', '/kuest/mnogolikata-duma');
         self::assertSelectorExists('a[download][href="/uploads/quests/pdf/my%20copy.pdf"]');
         self::assertSelectorExists('details.pdf-preview object');
         $this->client->request('GET', '/en/quest/mnogolikata-duma');
         self::assertSelectorExists('a[download][hreflang="en"][href="/worksheets/en/mnogolikata-duma.pdf"]');
-        $this->client->request('GET', '/en/quest/nekazanoto');
-        self::assertSelectorExists('a[download][hreflang="bg"][href="/uploads/quests/pdf/original.pdf"]');
-        self::assertSelectorTextContains('.quest-sheet .translation-pending', 'In Bulgarian');
     }
 
     public function testQuestPageLeadsOnToRelatedQuests(): void
