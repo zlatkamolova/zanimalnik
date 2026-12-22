@@ -126,14 +126,23 @@ final class PublicPagesTest extends WebDatabaseTestCase
 
     public function testWorksheetMatchesLanguageAndKeepsUploadedAlternatives(): void
     {
-        // The customs game is on the site but not in the small example database.
-        $customs = (new Quest())->setTitle('Митница за предмети')->setSlug('mitnitsa-za-predmeti')
-            ->setPath($this->em->getRepository(Quest::class)->findOneBy(['slug' => 'nov-pat-kam-vkashti'])->getPath())
-            ->setIsPublished(true);
-        $this->em->persist($customs);
+        $slugs = [
+            'kartata-po-pamet', 'tri-prognozi-za-denya', 'mitnitsa-za-predmeti',
+            'mnogolikata-duma', 'sedem-zhalti-neshta', 'kolko-minuti-do',
+            'akustichna-kartografia', 'chuzhdo-zanimanie', 'razkaz-v-chuzhdi-asotsiatsii',
+            'predi-praga', 'den-na-lyavata-raka', 'gradat-igrae-vav-film-ti-si-rezhisyora',
+        ];
+        // Only some of the published quests are in the example database.
+        $quests = $this->em->getRepository(Quest::class);
+        $path = $quests->findOneBy(['slug' => 'nov-pat-kam-vkashti'])->getPath();
+        foreach ($slugs as $slug) {
+            if (!$quests->findOneBy(['slug' => $slug])) {
+                $this->em->persist((new Quest())->setTitle($slug)->setSlug($slug)->setPath($path)->setIsPublished(true));
+            }
+        }
         $this->em->flush();
         foreach (['/kuest/' => 'bg', '/en/quest/' => 'en'] as $prefix => $locale) {
-            foreach (['kartata-po-pamet', 'mnogolikata-duma', 'tri-prognozi-za-denya', 'sedem-zhalti-neshta', 'kolko-minuti-do', 'mitnitsa-za-predmeti'] as $slug) {
+            foreach ($slugs as $slug) {
                 $this->client->request('GET', $prefix.$slug);
                 self::assertSelectorExists('a[download][hreflang="'.$locale.'"][href="/worksheets/'.$locale.'/'.$slug.'.pdf"]');
                 self::assertSelectorExists('details.pdf-preview img[src="/worksheets/'.$locale.'/'.$slug.'.png"]');

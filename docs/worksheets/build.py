@@ -359,7 +359,7 @@ names.extend(
         ["Колко минути до…", "How many minutes until…"],
     ]
 )
-paths.extend([["Слово", "Words"], paths[0], paths[1]])
+paths.append(["Слово", "Words"])
 times.extend([times[1]] * 3)
 instructions.extend(
     [
@@ -628,35 +628,34 @@ def watch_page():
 
 def head(i):
     global accent, light
-    accent, light = [
-        ("#246769", "#E6F1EE"),
-        ("#574283", "#F0ECF8"),
-        ("#52632C", "#F0F2E6"),
-        ("#8A3B12", "#FBEEE3"),
-        ("#246769", "#E6F1EE"),
-        ("#574283", "#F0ECF8"),
-    ][i]
+    path_index = path_indices[i]
+    accent, light = palettes[path_index]
     c.setLineCap(1)
     c.setLineJoin(1)
     # Header
     t(L, 48, tx("Занималник", "Zanimalnik"), 21, "t")
-    label(M, 47, tx("Полеви бележки", "Field notes") + "   /   0" + str(i + 1), "c", accent, 9.1, 1.35)
+    label(M, 47, tx("Полеви бележки", "Field notes") + f"   /   {i + 1:02d}", "c", accent, 9.1, 1.35)
     label(R - 132, 47, tx("Дата", "Date"), k=gray)
     line(R - 95, 49, R, 49, gray, 0.6, [1, 2.1])
     line(L, 62, R, 62, ink, 0.92)
-    seal(L + 13, 94, [0, 1, 2, 3, 0, 1][i])
-    if i == 3:
+    seal(L + 13, 94, path_index)
+    if path_index == 3:
         quill(L + 13, 94)
-    n = label(L + 35, 97, paths[i][english])
+    n = label(L + 35, 97, paths[path_index][english])
     dot(L + 45 + n, 94, 1.5, gold)
     t(L + 55 + n, 97, times[i][english], 9.5, "b", gray)
     title = names[i][english]
-    ts = min(37.8, (355 if i == 5 else 380) / fm.stringWidth(title, "t", 1))
-    t(L - 1, 143, title, ts, "t", limit=381)
+    if i == 11:
+        first, second = title.split(". ", 1)
+        t(L - 1, 127, first + ".", 27, "t", limit=367)
+        t(L - 1, 151, second, 27, "t", limit=367)
+    else:
+        ts = min(37.8, (355 if i == 5 else 380) / fm.stringWidth(title, "t", 1))
+        t(L - 1, 143, title, ts, "t", limit=381)
     for j, s in enumerate(instructions[i][english]):
         t(L, 170 + 16 * j, s, 10.9, "r", ink, limit=367)
     at(486, 136, 0, 1.02)
-    [map_art, orb_art, customs_art, words_art, flower_art, watch_art][i]()
+    illustrations[i]()
     done()
 
 
@@ -666,24 +665,7 @@ def foot(i):
     t(
         L,
         794,
-        tx(
-            [
-                "Пейката може да се е преместила. Разпитай свидетели.",
-                "При три точни прогнози запази плика като доказателство.",
-                "Митницата не носи отговорност за задържаните лъжици.",
-                "При липса на смисъл си измисли един.",
-                "Бананът в чантата ти се брои само ако и той те е изненадал.",
-                "„Идвам след пет минути“ вече подлежи на проверка.",
-            ][i],
-            [
-                "The bench may have moved. Ask around.",
-                "Three correct predictions? Keep the envelope as evidence.",
-                "Customs accepts no liability for detained spoons.",
-                "If you can’t find a meaning, make one up.",
-                "The banana in your bag only counts if it surprised you too.",
-                "“I’ll be there in five” is now a testable claim.",
-            ][i],
-        ),
+        asides[i][english],
         10.1,
         "r",
         gray,
@@ -875,6 +857,635 @@ def customs():
     done()
 
 
+def sound_art():
+    # A portable radio and its travelling signal.
+    oval(0, 43, 53, 4, light, 0, light)
+    at(-3, 4, 6)
+    line(-31, -22, 27, -48, accent, 1.35)
+    line(-31, -22, 5, -38, accent, 3)
+    circ(27, -48, 2, gold, 1, white)
+    for x in [-35, 24]:
+        box(x, 32, 12, 5, accent, 0.9, white, 1)
+    box(-44, -22, 88, 55, accent, 1.5, light, 6)
+    box(-40, -18, 80, 47, accent, 0.8, white, 4)
+    circ(-16, 5.5, 19, accent, 1.1, light)
+    circ(-16, 5.5, 16, accent, 0.7, white)
+    for j in range(-4, 5):
+        for i in range(-4, 5):
+            if i * i + j * j <= 18:
+                dot(-16 + 3.3 * i, 5.5 + 3.3 * j, 0.7)
+    box(9, -12, 25, 11, accent, 0.8, light, 1.5)
+    for i in range(7):
+        line(12 + i * 3, -11, 12 + i * 3, -8 + i % 2, accent, 0.58)
+    line(24, -11, 24, -2, gold, 1.5)
+    for x in [15, 29]:
+        circ(x, 10, 5.2, accent, 0.9, light)
+        line(x, 10, x + 1.4, 6.6, accent, 1)
+    for j in range(2):
+        line(10, 20 + j * 3, 34, 20 + j * 3, accent, 0.65)
+    done()
+    for x in [49, 55, 61]:
+        curve(x, -16, x + 4, -13, x + 4, -7, x, -4, accent, 0.9)
+    sparkle(-48, -34)
+    star(44, 23, 4, gold)
+    at(25, -25, 8)
+    for x in [0, 11]:
+        line(x, -10, x, 2, gold, 1.15)
+        oval(x - 2, 2, 2.4, 1.7, gold, 1, gold)
+    line(0, -10, 11, -10, gold, 2)
+    done()
+
+
+def bench_art():
+    # Municipal seating inspection.
+    oval(-3, 40, 59, 3.8, light, 0, light)
+    for x in [-40, 8]:
+        box(x, -7, 4, 40, accent, 1, light, 1.5)
+        line(x - 1, 24, x - 5, 39, accent, 2)
+        line(x - 8, 39, x - 3, 39, accent, 1.45)
+    for y in [-7, 3]:
+        box(-47, y, 67, 8, accent, 0.95, white, 1.4)
+        for x in [-38, 10]:
+            dot(x, y + 4, 1)
+    poly([(-48, 15), (19, 15), (25, 23), (-54, 23)], accent, 1, light)
+    line(-50, 19, 21, 19)
+    box(-54, 23, 79, 4, accent, 0.95, white)
+    at(33, 3, -12)
+    box(-18, -31, 39, 57, accent, 1.25, light, 3)
+    box(-15, -27, 33, 49, accent, 0.75, white, 1)
+    box(-7, -34, 17, 9, accent, 1, white, 2)
+    circ(1.5, -32, 1.7, gold, 0.8)
+    for j in range(4):
+        y = -18 + j * 10
+        box(-11, y, 5, 5, accent, 0.7)
+        if j < 3:
+            poly([(-10, y + 2), (-8, y + 4), (-4, y - 2)], gold, 1.05, close=False)
+        line(-1, y + 3, 14, y + 3, accent, 0.7)
+    done()
+    at(-21, -10)
+    oval(2, -6, 9, 6, accent, 1, light)
+    poly([(-4, -6), (-16, -9), (-9, -4)], accent, 0.9, white)
+    circ(9, -12, 5, accent, 1, white)
+    dot(10, -13, 0.8)
+    poly([(14, -13), (19, -11), (14, -10)], gold, 0.8, gold)
+    curve(4, -8, 3, -4, -1, -5, -5, -7)
+    for j in [1, 5]:
+        line(j, -1, j + 1, 3)
+    done()
+    sparkle(-43, -30)
+    star(2, -42, 4)
+    star(51, 32, 3.5, gold)
+
+
+def story_art():
+    # Manual typewriter.
+    oval(0, 43, 51, 3.6, light, 0, light)
+    box(-40, -19, 80, 12, accent, 1.3, light, 4)
+    box(-29, -47, 58, 39, accent, 1, white)
+    for j in range(4):
+        line(-21, -39 + 6 * j, 21 if j < 3 else 4, -39 + 6 * j, accent, 0.7)
+    for sign in (-1, 1):
+        box(sign * 45 - 3, -18, 6, 10, accent, 1, white, 1)
+        line(sign * 39, -13, sign * 42, -13, accent, 2)
+    poly([(-35, -12), (35, -12), (45, 32), (-45, 32)], accent, 1.3, light)
+    for x in [-20, 20]:
+        circ(x, -3, 8, accent, 1, white)
+        circ(x, -3, 5, accent, 0.8, light)
+        dot(x, -3, 1.2)
+    poly([(-8, 2), (0, -9), (8, 2)], accent, 0.95, white)
+    line(-39, 6, 39, 6)
+    for j in range(3):
+        for i in range(9 + j):
+            circ((i - 4 - j * 0.5) * 7.2, 11 + 6.6 * j, 2.4, accent, 0.72, white)
+    box(-21, 28, 42, 4, accent, 0.9, white, 1)
+    box(-45, 33, 90, 7, accent, 1.2, white, 2)
+    line(-40, -11, -55, -19, accent, 1.4)
+    line(-56, -22, -57, -16, accent, 3.0)
+    sparkle(42, -30)
+    star(-43, -36, 5, gold)
+    star(-55, 9, 4)
+
+
+def door_art():
+    # A door opens into the night sky.
+    poly([(-42, 37), (34, 37), (58, 48), (-16, 48)], light, 0, light)
+    box(-30, -44, 58, 82, accent, 1.2, white)
+    box(-26, -40, 50, 78, accent, 1, light)
+    moon(10, -22, 9)
+    star(14, -27, 2.3, gold)
+    star(15, 1, 4.2, gold)
+    for x, y in [(15, -7), (4, -4), (18, -34), (5, -33), (9, 17)]:
+        dot(x, y, 0.9)
+    poly([(-26, -40), (-1, -30), (-1, 46), (-26, 38)], accent, 1.4, white)
+    for y in [-31, 6]:
+        poly([(-22, y), (-5, y + 6), (-5, y + 31), (-22, y + 26)], accent, 0.75, light)
+    circ(-6, 4, 2, gold, 0.9, gold)
+    line(-36, 38, 38, 38, accent, 1.2)
+    at(44, 35)
+    poly([(-8, -12), (8, -12), (5, 3), (-5, 3)], accent, 0.9, white)
+    for i in [-1, 0, 1]:
+        at(0, -12, i * 30)
+        curve(0, 0, -6, -5, -4, -12, 0, -18)
+        curve(0, -18, 4, -12, 6, -5, 0, 0)
+        line(0, 0, 0, -10, accent, 0.6)
+        done()
+    box(-9, -14, 18, 4, accent, 0.8, light, 1)
+    done()
+    sparkle(-50, -13)
+    star(47, -24, 5.6)
+    star(40, -13, 2.6, gold)
+    for i in range(3):
+        line(-43, 6 + 6 * i, -36, 6 + 5 * i, accent, 0.8)
+
+
+def tea_art():
+    # Teacup, pencil and a rather uncertain signature.
+    oval(-10, 36, 49, 6, light, 0, light)
+    oval(-10, 30, 44, 7, accent, 1, white)
+    oval(-10, 29, 30, 3, accent, 0.7, light)
+    curve(16, 0, 41, -14, 42, 18, 12, 20, accent, 1.5)
+    curve(17, 4, 36, -7, 35, 13, 13, 16, accent, 0.78)
+    p = c.beginPath()
+    p.moveTo(-40, H + 7)
+    p.curveTo(-40, H - 39, 15, H - 43, 19, H + 7)
+    p.close()
+    pen(accent, 1.35, white)
+    c.drawPath(p, fill=1)
+    oval(-10.5, -7, 29.5, 6.5, accent, 1.15, light)
+    oval(-10.5, -6, 24, 3.8, gold, 0.75, white)
+    for x in [-23, -11, 1]:
+        star(x, 10, 3.8, gold)
+    for j in range(2):
+        x = -18 + j * 14
+        curve(x, -18, x + 15, -28, x - 11, -33, x + 3, -44, accent, 1)
+    line(-32, -6, -32, 9, accent, 0.64)
+    box(-36, 9, 8, 10, accent, 0.68, light, 1)
+    at(38, -6, -22)
+    box(-4, -38, 8, 65, accent, 1, light, 1)
+    box(-4, -39, 8, 7, gold, 0.85, white, 1)
+    line(-4, -29, 4, -29)
+    line(-1, -28, -1, 26, accent, 0.65)
+    poly([(-4, 27), (4, 27), (0, 39)], accent, 0.82, white)
+    poly([(-1, 35), (1, 35), (0, 39)], accent, 0.8, accent)
+    done()
+    curve(24, 30, 28, 42, 41, 23, 43, 35)
+    curve(43, 35, 46, 43, 53, 29, 59, 34)
+    sparkle(-49, -24)
+    star(13, -26, 5, gold)
+
+
+def cinema_art():
+    # A clapperboard with its own cityscape.
+    at(0, 0, 5)
+    box(-45, -9, 90, 52, accent, 1.3, white, 3)
+    for y, angle in [(-15, 0), (-18, 16)]:
+        at(-45, y, angle)
+        box(0, -5, 90, 10, accent, 1, white, 0.7)
+        for j in range(5):
+            x = 4 + j * 17
+            poly([(x, -5), (x + 8, -5), (x + 14, 5), (x + 6, 5)], accent, 0.8, accent)
+        done()
+    poly([(-45, -24), (-45, -8), (-34, -8)], accent, 1, light)
+    dot(-41, -13, 1.7)
+    house(-31, 32, 16, 15)
+    house(-11, 32, 15, 24)
+    house(8, 32, 20, 13)
+    line(-39, 32, 38, 32, accent, 0.88)
+    circ(23, 5, 5, gold, 1, white)
+    for j in range(3):
+        line(-35 + j * 25, 37, -17 + j * 25, 37, accent, 0.62)
+    done()
+    sparkle(-32, -39)
+    star(57, -8, 5.7, gold)
+    star(-55, 14, 4.5)
+
+
+def field(x, y, w, title):
+    length = label(x, y, title)
+    ruled(x + length + 10, y + 2, w - length - 10)
+
+
+def sound_page():
+    line(L, 225, R, 225, accent, 0.85)
+    for i, x in enumerate((L, M + 14)):
+        width = M - L - 14
+        label(
+            x,
+            249,
+            tx(["01   Обичайното място", "02   Новото място"], ["01   My usual spot", "02   My new spot"])[i],
+        )
+        field(x, 278, width, tx("Къде съм", "Where I am"))
+        cx = x + width / 2
+        for radius in [28, 54, 80]:
+            circ(cx, 384, radius, hair, 0.5)
+        for a in range(8):
+            dx, dy = cos(a * pi / 4), sin(a * pi / 4)
+            line(cx + 13 * dx, 384 + 13 * dy, cx + 83 * dx, 384 + 83 * dy, hair, 0.65, [1, 3])
+        circ(cx, 384, 13, light, 0, light)
+        t(cx, 387, tx("АЗ", "ME"), 8.5, "b", accent, "c")
+        for a in range(4):
+            at(cx, 384, a * 90)
+            poly([(-2, -83), (0, -87), (2, -83)], accent, 0.7, accent)
+            done()
+        for j, s in enumerate(
+            tx(
+                [["Звук 1", "Звук 2", "Усещане"], ["Какво чувам сега", "Какво се промени", "Усещане"]],
+                [["Sound 1", "Sound 2", "Feeling"], ["What I hear now", "What changed", "Feeling"]],
+            )[i]
+        ):
+            field(x, 497 + 32 * j, width, s)
+    line(M, 237, M, 574, hair, 0.65, [1, 3])
+    t(
+        L,
+        601,
+        tx(
+            "Върни се на първото място. Още ли чуваш разликата?",
+            "Go back to your first spot. Can you still hear the difference?",
+        ),
+        11,
+        "b",
+        accent,
+    )
+    ruled(L, 628, R - L)
+    prompt(
+        tx(
+            "Кое се промени повече, звукът или усещането ти за стаята?",
+            "What changed more, the sound or your sense of the room?",
+        ),
+        669,
+    )
+
+
+def job_page():
+    line(L, 225, R, 225, accent, 0.9)
+    field(L, 249, R - L, tx("Улица", "Street"))
+    for i in range(3):
+        y = 264 + 111 * i
+        box(L, y, R - L, 23, light, 0, light)
+        label(L + 9, y + 15, tx("Доклад", "Report") + f"  0{i + 1}")
+        field(L + 114, y + 15, R - L - 124, tx("Длъжност", "Job title"))
+        ruled(L, y + 47, R - L, 3, 25)
+    t(
+        L,
+        619,
+        tx("В кой от трите доклада позна улицата си?", "Which version sounds most like your street?"),
+        16.6,
+        "t",
+        limit=430,
+    )
+    ruled(L, 648, R - L - 102)
+    label(L, 682, tx("Дума от занаята", "A trade term"))
+    t(
+        L,
+        701,
+        tx(
+            "Коя обикновена дума тук значи нещо друго?",
+            "Which everyday word means something different on this job?",
+        ),
+        10.3,
+    )
+    ruled(L, 725, R - L - 102)
+    at(R - 44, 668, -9)
+    box(-39, -28, 78, 56, accent, 1.3, white, 3)
+    box(-36, -25, 72, 50, accent, 0.5, white, 2)
+    star(0, -14, 5, gold)
+    t(0, 4, tx("ПРОВЕРЕНО", "INSPECTED"), 8.7, "b", accent, "c", 0.48)
+    t(0, 17, tx("НА МЯСТО", "ON SITE"), 7.8, "b", accent, "c", 1)
+    done()
+
+
+def story_page():
+    label(L, 232, tx("Моите думи", "My prompts"))
+    label(M + 20, 232, tx("Отговори от партньора", "My partner’s replies"))
+    for i in range(4):
+        y = 257 + i * 24
+        dot(L + 9, y - 3, 8.5, light)
+        t(L + 9, y, str(i + 1), 8.8, "b", accent, "c")
+        ruled(L + 27, y + 1, M - L - 49)
+        line(M - 9, y - 3, M + 8, y - 3, gold, 1)
+        poly([(M + 4, y - 7), (M + 8, y - 3), (M + 4, y + 1)], gold, 1, close=False)
+        ruled(M + 20, y + 1, R - M - 20)
+    field(L, 364, M - L + 48, tx("Заглавие", "Title"))
+    field(M + 70, 364, R - M - 70, tx("Жанр", "Genre"))
+    ruled(L, 392, R - L, 13, 20)
+    t(
+        L,
+        673,
+        tx(
+            "Прочетете си разказите на глас. Няма победител.",
+            "Read your stories to each other. There’s no winner.",
+        ),
+        10.7,
+        "b",
+        accent,
+    )
+    t(
+        L,
+        698,
+        tx(
+            "Коя дума отведе историята ти в неочаквана посока?",
+            "Which word took your story somewhere unexpected?",
+        ),
+        16.6,
+        "t",
+    )
+    ruled(L, 723, R - L)
+
+
+def door_page():
+    for i in range(3):
+        y = 238 + i * 130
+        field(L, y, R - L, tx("Място", "Place") + f"  0{i + 1}")
+        box(L, y + 10, R - L, 22, light, 0, light)
+        col = [L, L + 110, L + 285, R - 60]
+        for x, s in zip(
+            col,
+            tx(
+                ["Проверка", "Преди да вляза", "Какво открих", "Точно"],
+                ["Clue", "Before I go in", "What I found", "Right"],
+            ),
+        ):
+            label(x + 8, y + 25, s, sz=8.2, sp=0.7)
+        for j, s in enumerate(
+            tx(["Брой хора", "Основен цвят", "Миризма"], ["People inside", "Main colour", "Smell"])
+        ):
+            y2 = y + 32 + 25 * j
+            t(L + 8, y2 + 16, s, 10.1, "b", gray)
+            box(R - 36, y2 + 7, 10, 10, accent, 0.76, None, 1)
+            line(L, y2 + 25, R, y2 + 25, hair, 0.54)
+        for x in col[1:]:
+            line(x, y + 10, x, y + 107, hair, 0.5)
+    label(L, 642, tx("Верни предположения", "Correct guesses"))
+    ruled(L + 167, 644, 40)
+    t(L + 215, 642, tx("от 9", "out of 9"), 11, "b", accent)
+    prompt(
+        tx("Какво ти подсказа отговора още пред вратата?", "What gave it away before you opened the door?"), 676
+    )
+
+
+def hand_page():
+    label(L, 235, tx("Днес пиша с", "Today I’m using"))
+    check(L + 141, 235, tx("лявата ръка", "my left hand"))
+    check(L + 287, 235, tx("дясната ръка", "my right hand"))
+    for i in range(2):
+        y = 258 + i * 144
+        box(L, y, R - L, 129, accent, 0.75, white, 4)
+        label(
+            L + 13,
+            y + 20,
+            tx(
+                ["Сутрин  /  Първи опит", "Вечер  /  Същото изречение"],
+                ["Morning  /  First try", "Evening  /  The same sentence"],
+            )[i],
+        )
+        for j in range(3):
+            y1 = y + 51 + 31 * j
+            line(L + 12, y1 - 12, R - 12, y1 - 12, hair, 0.5, [1, 2.4])
+            ruled(L + 12, y1, R - L - 24)
+    label(L, 561, tx("Какво още опитах?", "What else did I try?"))
+    for i, s in enumerate(
+        tx(
+            ["Зъби", "Ключ", "Чай", "Врата"],
+            ["Brushing my teeth", "Turning a key", "Stirring tea", "Opening a door"],
+        )
+    ):
+        check(L + i * 131, 588, s)
+    field(L, 619, R - L, tx("Друго", "Other"))
+    for i, s in enumerate(tx(["Най-трудното", "Изненадващо лесното"], ["Hardest of all", "Surprisingly easy"])):
+        x = L + i * (M - L + 11)
+        t(x, 658, s, 17.4, "t")
+        ruled(x, 687, M - L - 11, 2, 27)
+
+
+def film_page():
+    field(L, 236, R - L, tx("Филмът, който избрах", "My chosen film"))
+    label(L, 266, tx("По какво ще го позная?", "What makes it recognisable?"))
+    for i in range(2):
+        x = L + i * (M - L + 10)
+        dot(x + 10, 290, 10, light)
+        t(x + 10, 294, str(i + 1), 11, "b", accent, "c")
+        ruled(x + 28, 294, M - L - 38)
+    t(
+        L,
+        326,
+        tx(
+            "Вечерта подреди точно три снимки. Скицирай ги или опиши какво се вижда.",
+            "Tonight, put exactly three photos in order. Sketch or describe each shot.",
+        ),
+        10.8,
+        limit=R - L,
+    )
+    for y in [344, 477]:
+        box(L, y, R - L, 15, accent, 0, accent)
+        for j in range(30):
+            box(L + 4 + j * (R - L - 1) / 30, y + 4, 10, 7, white, 0, white, 1)
+    for j in range(4):
+        x = L + j * (R - L) / 3
+        line(x, 359, x, 477, accent, 1.1)
+        if j == 3:
+            break
+        label(x + 9, 376, tx("Кадър", "Shot") + f"  0{j + 1}", sz=8.1)
+        t(x + 9, 515, tx("Място", "Place"), 9.6, "b", accent)
+        ruled(x + 46, 517, (R - L) / 3 - 56)
+    t(
+        L,
+        554,
+        tx(
+            "Кое познато място снима за първи път?",
+            "Which familiar place did you photograph for the first time?",
+        ),
+        16,
+        "t",
+    )
+    ruled(L, 581, R - L)
+    field(L, 622, R - L, tx("Заглавие на моята версия", "My film title"))
+    prompt(
+        tx(
+            "Кой кадър би пропуснал с друг филм наум?",
+            "Which shot would you have missed with a different film in mind?",
+        ),
+        662,
+    )
+
+
+# Each entry keeps both languages, the path and the two drawing functions together.
+# The list order also sets the printed sheet number.
+more = [
+    (
+        "akustichna-kartografia",
+        0,
+        ["Акустична картография", "A Map Made of Sound"],
+        ["10 минути", "10 minutes"],
+        [
+            [
+                "Седни на обичайното си място. Затвори очи за две минути.",
+                "Отбележи в кръга откъде идват два звука. Смени мястото",
+                "и още две минути се вслушвай в единия от тях.",
+            ],
+            [
+                "Sit in your usual spot. Close your eyes for two minutes. Mark",
+                "where two sounds come from on the first diagram. Move",
+                "to a new spot and listen for one of them for two more minutes.",
+            ],
+        ],
+        ["Хладилникът си тананика, когато си мисли, че е сам.", "The fridge hums when it thinks it’s alone."],
+        sound_art,
+        sound_page,
+    ),
+    (
+        "chuzhdo-zanimanie",
+        2,
+        ["Чуждо занимание", "Somebody Else’s Job"],
+        ["20-30 минути", "20-30 minutes"],
+        [
+            [
+                "За 15 минути стани пощальон, брокер или инспектор по",
+                "пейките. Огледай улицата си. Напиши доклад от 3 до 5",
+                "изречения на езика на занаята. Повтори с още два занаята.",
+            ],
+            [
+                "Spend 15 minutes as a postie, estate agent or park bench",
+                "inspector. Walk down your street. Write a report in three to",
+                "five sentences using the lingo of the job. Try two more jobs.",
+            ],
+        ],
+        [
+            "Пейката отказа коментар. Гълъбът поиска да остане анонимен.",
+            "The bench declined to comment. The pigeon asked to remain anonymous.",
+        ],
+        bench_art,
+        job_page,
+    ),
+    (
+        "razkaz-v-chuzhdi-asotsiatsii",
+        3,
+        ["Разказ в чужди асоциации", "A Story in Borrowed Words"],
+        ["15 минути • по двойки", "15 minutes • in pairs"],
+        [
+            [
+                "Играйте четири рунда. Всеки казва дума и получава от",
+                "другия една дума като асоциация. За пет минути напиши",
+                "разказ от 150 до 200 думи с четирите получени отговора.",
+            ],
+            [
+                "Play four rounds. Each of you says a word and gets a one-word",
+                "association in reply. Take five minutes to write a story of",
+                "150 to 200 words using all four replies you received.",
+            ],
+        ],
+        [
+            "Ако героите откажат да си тръгнат, обърни листа.",
+            "If your characters refuse to leave, turn the page over.",
+        ],
+        story_art,
+        story_page,
+    ),
+    (
+        "predi-praga",
+        1,
+        ["Преди прага", "On the Threshold"],
+        ["половин ден", "half a day"],
+        [
+            [
+                "Спри пред вратата на непознато място. Колко души има",
+                "вътре? Кой цвят преобладава? На какво мирише? Запиши",
+                "догадките си и влез да провериш. Опитай на три места.",
+            ],
+            [
+                "Stop at a door you’ve never walked through. How many people",
+                "are inside? Which colour stands out? What does it smell like?",
+                "Write down your guesses, then go in and check. Try three places.",
+            ],
+        ],
+        [
+            "Ако пише „Пекарна“, поне се постарай с цвета.",
+            "If the sign says “Bakery”, at least make an effort with the colour.",
+        ],
+        door_art,
+        door_page,
+    ),
+    (
+        "den-na-lyavata-raka",
+        2,
+        ["Ден на лявата ръка", "Left-Hand Day"],
+        ["един ден", "one day"],
+        [
+            [
+                "Днес върши дребните неща с другата ръка. Напиши с нея",
+                "едно изречение сутринта и същото вечерта. Сравни ги.",
+                "При ножове, горещ котлон и колело действай както винаги.",
+            ],
+            [
+                "Use your other hand for little things today. Write a sentence",
+                "with it this morning and copy it tonight. Compare the two.",
+                "Skip the experiment when cooking, cutting or cycling.",
+            ],
+        ],
+        [
+            "Ако не разчиташ сутрешния си почерк, прерисувай го.",
+            "If you can’t read your morning handwriting, trace it.",
+        ],
+        tea_art,
+        hand_page,
+    ),
+    (
+        "gradat-igrae-vav-film-ti-si-rezhisyora",
+        0,
+        ["Градът играе във филм. Ти си режисьорът.", "Your City Stars in a Film. You Direct."],
+        ["един ден • с камера", "one day • with a camera"],
+        [
+            [
+                "Избери филм и запиши две негови отличителни черти.",
+                "Потърси по пътя си нови сцени в същия дух. Снимай и",
+                "поне едно място, което досега само си подминавал.",
+            ],
+            [
+                "Pick a film and write down two things that give it its look.",
+                "Find new scenes on your route that could belong in that film.",
+                "Photograph at least one spot you usually walk straight past.",
+            ],
+        ],
+        ["В надписите спомени и човека, който премести кофата.", "Remember to credit whoever moved the bin."],
+        cinema_art,
+        film_page,
+    ),
+]
+
+palettes = [("#246769", "#E6F1EE"), ("#574283", "#F0ECF8"), ("#52632C", "#F0F2E6"), ("#8A3B12", "#FBEEE3")]
+path_indices = [0, 1, 2, 3, 0, 1]
+illustrations = [map_art, orb_art, customs_art, words_art, flower_art, watch_art]
+layouts = [map_page, predictions, customs, words_page, yellow_page, watch_page]
+asides = list(
+    zip(
+        [
+            "Пейката може да се е преместила. Разпитай свидетели.",
+            "При три точни прогнози запази плика като доказателство.",
+            "Митницата не носи отговорност за задържаните лъжици.",
+            "При липса на смисъл си измисли един.",
+            "Бананът в чантата ти се брои само ако и той те е изненадал.",
+            "„Идвам след пет минути“ вече подлежи на проверка.",
+        ],
+        [
+            "The bench may have moved. Ask around.",
+            "Three correct predictions? Keep the envelope as evidence.",
+            "Customs accepts no liability for detained spoons.",
+            "If you can’t find a meaning, make one up.",
+            "The banana in your bag only counts if it surprised you too.",
+            "“I’ll be there in five” is now a testable claim.",
+        ],
+    )
+)
+for slug, path_index, title, duration, rules, aside, illustration, layout in more:
+    slugs.append(slug)
+    path_indices.append(path_index)
+    names.append(title)
+    times.append(duration)
+    instructions.append(rules)
+    asides.append(aside)
+    illustrations.append(illustration)
+    layouts.append(layout)
+
+
 def generate(lang, pages, dest):
     global c, english
     english = int(lang == "en")
@@ -885,7 +1496,7 @@ def generate(lang, pages, dest):
         c.bookmarkPage(slugs[i])
         c.addOutlineEntry(names[i][english], slugs[i])
         head(i)
-        [map_page, predictions, customs, words_page, yellow_page, watch_page][i]()
+        layouts[i]()
         foot(i)
         c.showPage()
     c.save()
