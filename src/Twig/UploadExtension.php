@@ -12,18 +12,11 @@ use Twig\Attribute\AsTwigFunction;
 final class UploadExtension
 {
     public const COVER_PREFIX = '/uploads/quests/covers/';
-    public const PDF_PREFIX = '/uploads/quests/pdf/';
     public const JOKE_PREFIX = '/uploads/jokes/';
 
     public function __construct(
         #[Autowire('%app.quest_cover_dir%')] private readonly string $coverDir,
     ) {
-    }
-
-    #[AsTwigFunction('quest_pdf_url')]
-    public function pdfUrl(Quest $quest): ?string
-    {
-        return $quest->getPdfPath() ? self::PDF_PREFIX.rawurlencode($quest->getPdfPath()) : null;
     }
 
     #[AsTwigFunction('joke_image_url')]

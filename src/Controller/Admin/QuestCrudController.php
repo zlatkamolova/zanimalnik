@@ -151,7 +151,7 @@ final class QuestCrudController extends AbstractCrudController
             ->maxSize('10M', 'PDF файлът е твърде голям (най-много {{ limit }} {{ suffix }}).')
             ->deleteReplacedFile()
             ->setRequired(false)
-            ->setHelp('Само PDF, до 10 MB. Посетителите го изтеглят свободно.');
+            ->setHelp('PDF на български, до 10 MB. Заменя стандартния български лист. Ако няма английско издание, файлът се предлага и на английската страница с уточнение за езика.');
 
         yield FormField::addTab('Публикуване', 'fa fa-eye');
         yield BooleanField::new('isPublished', 'Публикуван')
