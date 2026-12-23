@@ -36,7 +36,7 @@ final readonly class IndexNowPages
         $posts = $this->walls->findNewestFirst();
         // The web translation listener does not run in cron.
         $overrides = [];
-        foreach ($this->db->iterateAssociative("SELECT domain, source, translation FROM english_translations WHERE domain IN ('content', 'quest_titles', 'buro')") as $row) {
+        foreach ($this->db->iterateAssociative("SELECT domain, source, translation FROM english_translations WHERE domain IN ('content', 'quest_titles', 'buro', 'messages')") as $row) {
             $overrides[$row['domain']][$row['source']] = $row['translation'];
         }
 
@@ -61,7 +61,16 @@ final readonly class IndexNowPages
                 $pages[$url] = self::digest([$card, $seo, $translate($quest->getBody()), $translate($quest->getMaterials()), $this->sheets->find($quest, $locale)['pdf'] ?? null]);
             }
             $pages[$path('app_quests')] = self::digest($list);
-            $pages[$path('app_printables')] = self::digest($this->sheets->edition($locale, $published));
+            $edition = $this->sheets->edition($locale, $published);
+            $pages[$path('app_printables')] = self::digest($edition);
+            $pairs = [];
+            foreach (QuestSheets::FOR_TWO as $slug => $game) {
+                $pairs[$slug] = [$edition[$slug], array_map(
+                    static fn (string $text) => $edits['messages'][$text] ?? $catalogue->get($text, 'messages'),
+                    $game,
+                )];
+            }
+            $pages[$path('app_games_for_two')] = self::digest($pairs);
 
             // Track editorial changes to the Bureau only. Never submit individual certificates.
             foreach (['app_certificates' => '', 'app_certificate_register' => 'register.'] as $route => $prefix) {

@@ -33,6 +33,12 @@ class QuestRepository extends ServiceEntityRepository
             ->setParameter('path', $path);
     }
 
+    /** @return list<string> */
+    public function publishedSlugs(): array
+    {
+        return $this->publishedQueryBuilder()->select('q.slug')->getQuery()->getSingleColumnResult();
+    }
+
     public function findOnePublishedBySlug(string $slug): ?Quest
     {
         return $this->publishedQueryBuilder()

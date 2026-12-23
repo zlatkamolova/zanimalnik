@@ -21,6 +21,7 @@ final class PublicPagesTest extends WebDatabaseTestCase
         yield 'пътека Взор' => ['/pateki/vzor'];
         yield 'пътека Кривите пътеки' => ['/pateki/krivite-pateki'];
         yield 'игри за разпечатване' => ['/igri-za-razpechatvane'];
+        yield 'игри за двама' => ['/igri-za-dvama'];
         yield 'куест с PDF' => ['/kuest/mnogolikata-duma'];
         yield 'куест на кръстопът' => ['/kuest/nov-pat-kam-vkashti'];
         yield 'шега на деня' => ['/shega-na-denya'];
@@ -158,6 +159,40 @@ final class PublicPagesTest extends WebDatabaseTestCase
             self::assertSelectorExists('main a[href="'.$url.'"]');
             $this->client->request('GET', $prefix.'kartata-po-pamet');
             self::assertSelectorExists('.quest-sheet a[href="'.$url.'"]');
+        }
+    }
+
+    public function testGamesForTwoOfferFiveLocalSheetsAndOnlyPublishedRules(): void
+    {
+        $path = $this->em->getRepository(Quest::class)->findOneBy(['slug' => 'nov-pat-kam-vkashti'])->getPath();
+        $quest = (new Quest())->setTitle('Митница за предмети')->setSlug('mitnitsa-za-predmeti')->setPath($path)->setIsPublished(true);
+        $this->em->persist($quest);
+        $this->em->flush();
+
+        foreach (['bg' => '/igri-za-dvama', 'en' => '/en/games-for-two'] as $lang => $url) {
+            $english = 'en' === $lang;
+            $prefix = $english ? '/en/quest/' : '/kuest/';
+            $page = $this->client->request('GET', $url);
+            self::assertResponseIsSuccessful();
+            self::assertSelectorTextSame('h1', $english ? 'Games for two' : 'Игри за двама');
+            self::assertSelectorExists('link[rel="canonical"][href="http://localhost'.$url.'"]');
+            self::assertCount(5, $page->filter('.duo-game'));
+            self::assertSelectorExists('#mitnitsa-za-predmeti[open] .duo-secret:not([open])');
+            self::assertSelectorExists('.duo-actions a[href="'.$prefix.'mitnitsa-za-predmeti"]');
+            self::assertSelectorNotExists('.duo-actions a[href="'.$prefix.'chuzhd-izbor"]');
+            $files = $page->filter('.duo-actions a[download]')->extract(['href']);
+            self::assertCount(5, array_unique($files));
+            foreach ($files as $file) {
+                self::assertStringStartsWith('/worksheets/'.$lang.'/', $file);
+                self::assertFileExists(__DIR__.'/../../public_html'.$file);
+            }
+            if ($english) {
+                self::assertDoesNotMatchRegularExpression('/\p{Cyrillic}/u', $page->filter('main')->text());
+            }
+            foreach ([$prefix.'mitnitsa-za-predmeti', $english ? '/en/quests' : '/kuesti', $english ? '/en/printable-games' : '/igri-za-razpechatvane'] as $from) {
+                $this->client->request('GET', $from);
+                self::assertSelectorExists('main a[href="'.$url.'"]');
+            }
         }
     }
 
@@ -359,7 +394,7 @@ final class PublicPagesTest extends WebDatabaseTestCase
         self::assertContains('http://localhost/virtualna-vrachka', $locs);
         self::assertContains('http://localhost/blog', $locs);
         self::assertNotContains('http://localhost/karta-na-denya/vapros', $locs);
-        self::assertCount(2 * (9 + 4 + 8 + 1 + 2 + 1), $locs, 'home, quests, printables, about, tarot, guide, blog, joke, archive + 4 paths + 8 published quests + the wall of comments + the bureau of certificates and its register + the errand');
+        self::assertCount(2 * (10 + 4 + 8 + 1 + 2 + 1), $locs, 'home, quests, printables, games for two, about, tarot, guide, blog, joke, archive + 4 paths + 8 published quests + the wall of comments + the bureau of certificates and its register + the errand');
         self::assertContains('http://localhost/kuest/mnogolikata-duma', $locs);
 
         $this->client->request('GET', '/robots.txt');

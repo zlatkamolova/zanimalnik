@@ -102,3 +102,49 @@
         .print-spec { font-size: .77rem; }
     }
 }
+
+@layer components {
+    .duo header { padding-block: 2rem; }
+    .duo-pieces { width: 15rem; max-width: 90%; margin: 0 auto .8rem; color: var(--accent); }
+    .duo .page-lead { max-width: 27rem; text-wrap: balance; }
+    .duo .section-title { margin-top: 1.4rem; }
+    .duo .section-lead { margin-bottom: 1.6rem; }
+    .duo-game {
+        margin-top: .9rem; border: 1px solid var(--rule); border-radius: .8rem;
+        background: var(--paper) var(--grain); box-shadow: var(--shadow);
+    }
+    .duo-game > summary {
+        display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.2rem;
+        padding: 1.15rem 1.5rem; cursor: pointer; list-style: none;
+    }
+    .duo-game > summary::-webkit-details-marker { display: none; }
+    .duo-number {
+        display: grid; place-items: center; width: 2.8rem; height: 2.8rem; border-radius: 50%;
+        font: 700 1.35rem var(--font-serif); color: var(--accent); border: 3px double var(--accent);
+    }
+    .duo-game[open] .duo-number { background: var(--accent); color: var(--paper); border-color: var(--paper); }
+    .duo-mood { display: block; font: 700 1.8rem/1.1 var(--font-serif); }
+    .duo-game > summary:hover .duo-mood { color: var(--accent); }
+    .duo-meta { display: block; margin-top: .3rem; font-size: .9rem; color: var(--ink-soft); }
+    .duo-game[open] > summary svg { transform: rotate(180deg); }
+    .duo-body { margin: 0 3rem 1rem 5.5rem; line-height: 1.65; }
+    .duo-tip, .duo-secret { margin-top: .85rem; color: var(--ink-soft); }
+    .duo-tip { border-left: 2px solid var(--rule); padding-left: 1rem; }
+    .duo-secret summary { cursor: pointer; padding: .55rem 0; color: var(--accent); font-weight: 700; }
+    .duo-actions, .duo-actions .btn-link { display: flex; align-items: center; }
+    .duo-actions { margin-top: 1rem; gap: .4rem 1.4rem; flex-wrap: wrap; }
+    .duo-actions .btn-link { gap: .4rem; }
+    .duo-actions svg { width: 1.2rem; height: 1.2rem; }
+    @media (max-width: 36rem) {
+        .duo header { padding-block: 1.4rem; }
+        .duo-pieces { width: 10.5rem; }
+        .duo-game > summary { padding: 1rem .75rem; gap: .6rem; }
+        .duo-game > summary svg { width: 1.35rem; }
+        .duo-mood { font-size: 1.42rem; }
+        .duo-number { width: 2.15rem; height: 2.15rem; font-size: 1.1rem; }
+        .duo-meta { font-size: .8rem; }
+        .duo-body { margin: 0 1rem 1rem; font-size: .94rem; }
+        .duo-actions { justify-content: center; gap: .3rem .85rem; }
+        .duo-actions .btn { padding: .5rem .65rem; }
+    }
+}

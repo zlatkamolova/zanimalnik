@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+{% import '_icons.html.twig' as icons %}
+
+{% block title %}{{ '5 игри за двама вкъщи – с думи, снимки и предмети'|trans }}{% endblock %}
+{% block description %}{{ 'Играйте на митница, пресъздайте таен кадър или си разменете четири думи за разказ. Пет безплатни игри за двама с кратки правила и листове за печат.'|trans }}{% endblock %}
+
+{% block body %}
+    <article class="duo mx-auto max-w-3xl px-4">
+        <header class="text-center">
+            <svg class="duo-pieces" viewBox="0 0 280 108" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round">
+                <path d="M6 80c9-22 39-35 45-18s-23 27-25 7 39-48 83-14m82-7c32-21 77-11 68 9s-36 4-24-9 31-4 40 4" stroke-dasharray="4 5" stroke-width="1.6"/>
+                <ellipse cx="145" cy="94" rx="72" ry="7" fill="currentColor" opacity=".14" stroke="none"/>
+                {% for piece in [[105,10,'#24736e','#81b6a1'],[177,-10,'#a34521','#e89150']] %}
+                    <g transform="translate({{ piece[0] }} 88) rotate({{ piece[1] }})" stroke="#482d20" stroke-width="1.6">
+                        <path d="M-25 0q1-8 9-14c5-5 8-16 8-30a18 18 0 1 1 16 0c0 14 3 25 8 30q8 6 9 14c0 8-50 8-50 0Z" fill="{{ piece[2] }}"/>
+                        <path d="M-9-47a15 15 0 0 1 14-27q-17 9-14 27M-6-38l5 1-7 25-11 6q12-12 13-32" stroke="none" fill="{{ piece[3] }}"/>
+                        <path d="M-12-43q12 4 24 0v5q-12 4-24 0ZM-26-3q26 7 52 0v6q-26 8-52 0Z" fill="{{ piece[3] }}"/>
+                        <path d="M-11-63q1-5 6-7" stroke="#fff9dc" stroke-width="2.6"/>
+                    </g>
+                {% endfor %}
+                <path d="M140 5v12m-13-7 4 8m22-8-4 8" stroke-width="2"/>
+            </svg>
+            <h1 class="page-title">{{ 'Игри за двама'|trans }}</h1>
+            <p class="page-lead">{{ 'Имате десет минути и лъжица? Чудесно. Можете да отворите митница.'|trans }}</p>
+        </header>
+        <twig:Ornament/>
+        <h2 class="section-title">{{ 'Какво ви се прави?'|trans }}</h2>
+        <p class="section-lead">{{ 'Листовете са по желание. Можете да започнете и без принтер.'|trans }}</p>
+        {% for slug, game in games %}
+            {% set sheet = edition[slug] %}
+            <details class="duo-game" id="{{ slug }}" {{ loop.first ? 'open' }}>
+                <summary>
+                    <span class="duo-number" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
+                    <span>
+                        <span class="duo-mood">{{ game.mood|trans }}</span>
+                        <span class="duo-meta">{{ sheet.title }} · {{ sheet.duration|split(' • ')|first }}</span>
+                    </span>
+                    {{ icons.draw('down') }}
+                </summary>
+                <div class="duo-body">
+                    <p>{{ game.how|trans }}</p>
+                    {% if slug == 'mitnitsa-za-predmeti' %}
+                        <details class="duo-secret">
+                            <summary>{{ 'Само за митничаря'|trans }}</summary>
+                            <p>{{ game.tip|trans }}</p>
+                        </details>
+                    {% else %}
+                        <p class="duo-tip">{{ game.tip|trans }}</p>
+                    {% endif %}
+                    <div class="duo-actions">
+                        {% if sheet.rules %}
+                            <a class="btn" href="{{ path('app_quest', {slug: slug}) }}">{{ 'Пълни правила'|trans }}</a>
+                        {% endif %}
+                        <a class="btn-link" href="/worksheets/{{ app.request.locale }}/{{ slug }}.pdf" download data-turbo="false"
+                           aria-label="{{ 'Изтегли PDF'|trans }} · {{ sheet.title }}">
+                            {{ icons.draw('download') }} {{ 'Лист за игра'|trans }} (PDF)
+                        </a>
+                    </div>
+                </div>
+            </details>
+        {% endfor %}
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-x-6">
+            <a class="printables-link" href="{{ path('app_printables') }}">{{ icons.draw('printer') }} {{ 'Игри за разпечатване'|trans }}</a>
+            <a class="printables-link" href="{{ path('app_quests') }}">{{ icons.draw('quest') }} {{ 'Виж всички куестове'|trans }}</a>
+        </div>
+    </article>
+{% endblock %}

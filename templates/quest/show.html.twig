@@ -141,10 +141,11 @@
                   data-failed="{{ 'Не успях да копирам връзката. Вземи я от адресната лента.'|trans }}"></span>
             </p>
 
-            {% if related is not empty %}
+            {% if for_two or related is not empty %}
                 <nav class="quest-next" aria-labelledby="next-title">
                     <h2 id="next-title" class="sheet-title">{{ 'Накъде след това'|trans }}</h2>
                     <ul role="list">
+                        {% if for_two %}<li><a href="{{ path('app_games_for_two') }}" class="btn">{{ 'Игри за двама'|trans }}</a></li>{% endif %}
                         {% for other in related %}
                             <li><a href="{{ path('app_quest', {slug: other.slug}) }}" class="btn btn-outline">{{ other.title|localize }}</a></li>
                         {% endfor %}
