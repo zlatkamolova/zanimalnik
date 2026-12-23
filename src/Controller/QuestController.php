@@ -3,12 +3,14 @@
 namespace App\Controller;
 
 use App\Catalog\QuestCatalog;
+use App\Catalog\QuestFilter;
 use App\Catalog\QuestSheets;
 use App\Entity\JournalEntry;
 use App\Entity\User;
 use App\Form\JournalEntryType;
 use App\Repository\JournalEntryRepository;
 use App\Repository\QuestRepository;
+use App\Twig\EditorialText;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,10 +27,15 @@ final class QuestController extends AbstractController
     }
 
     #[Route(['bg' => '/igri-za-razpechatvane', 'en' => '/en/printable-games'], name: 'app_printables', methods: ['GET'])]
-    public function printables(Request $request, QuestSheets $sheets, QuestRepository $quests, QuestCatalog $catalog): Response
+    public function printables(Request $request, QuestSheets $sheets, QuestCatalog $catalog, EditorialText $text): Response
     {
+        $locale = $request->getLocale();
+        $quests = $catalog->find(new QuestFilter());
+        $edition = $sheets->edition($locale, array_map(static fn ($quest) => $quest->getSlug(), $quests));
+
         return $this->render('quest/printables.html.twig', [
-            'games' => $sheets->edition($request->getLocale(), $quests->publishedSlugs()),
+            'games' => $sheets->catalogue($locale, $edition, $quests, $text->translate(...)),
+            'bookCount' => count($edition),
             'paths' => $catalog->paths(),
         ]);
     }

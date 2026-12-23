@@ -1,5 +1,5 @@
 {% set pages = {app_tarot: ('Карта на деня'|trans), app_tarot_question: ('Виртуална врачка'|trans)} %}
-{% set current = app.request.attributes.get('_route') %}
+{% set current = app.request.attributes.get('_route') == 'app_tarot' ? 'app_tarot' : 'app_tarot_question' %}
 <header class="text-center">
     <p class="eyebrow">{{ 'Таро ·'|trans }} {{ day|format_date(pattern: 'd MMMM y', locale: app.request.locale) }}</p>
     <h1 class="page-title">{{ pages[current] }}</h1>

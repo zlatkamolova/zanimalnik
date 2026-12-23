@@ -14,9 +14,9 @@
                 <h1 class="page-title">{{ 'Игри за разпечатване'|trans }}</h1>
                 <p class="page-lead">{{ 'Един лист, един молив и малко любопитство. Избери си приключение за днес или разпечатай целия сборник.'|trans }}</p>
                 <a class="btn" href="/worksheets/zanimalnik-{{ lang }}.pdf" hreflang="{{ lang }}" download data-turbo="false">
-                    {{ icons.draw('download') }} {{ 'Изтегли целия сборник'|trans }}
+                    {{ icons.draw('download') }} {{ 'Изтегли сборника с %count% игри'|trans({'%count%': bookCount}) }}
                 </a>
-                <p class="print-spec">PDF · {{ games|length }} {{ 'страници А4'|trans }} · {{ 'Безплатно, без регистрация'|trans }}</p>
+                <p class="print-spec">PDF · {{ bookCount }} {{ 'страници А4'|trans }} · {{ 'Безплатно, без регистрация'|trans }}</p>
             </div>
             <div class="paper-fan" aria-hidden="true">
                 {% for slug in ['pozhelanie-bez-klisheta', 'akustichna-kartografia', 'kartata-po-pamet'] %}
@@ -50,18 +50,31 @@
             </div>
             <ol class="print-grid" role="list">
                 {% for slug, game in games %}
-                    <li id="sheet-{{ loop.index }}" data-printables-target="sheet" data-path="{{ game.path }}">
-                        <a class="print-thumbnail" href="{{ folder }}{{ slug }}.png" data-turbo="false"
-                           data-action="printables#preview" aria-label="{{ 'Преглед на играта'|trans }} · {{ game.title }}">
-                            <img src="{{ folder }}thumb/{{ slug }}.png" width="297" height="420" loading="lazy" decoding="async" alt="">
-                            <span>{{ icons.draw('zoom') }}</span>
-                        </a>
+                    {% set sheet = game.sheet %}
+                    <li id="sheet-{{ game.number ?? slug }}" data-printables-target="sheet" data-path="{{ game.path }}">
+                        {% if sheet.preview %}
+                            <a class="print-thumbnail" href="{{ sheet.preview }}" data-turbo="false"
+                               data-action="printables#preview" aria-label="{{ 'Преглед на играта'|trans }} · {{ game.title }}">
+                                <img src="/worksheets/{{ sheet.locale }}/thumb/{{ slug }}.png" width="297" height="420" loading="lazy" decoding="async" alt="">
+                                <span>{{ icons.draw('zoom') }}</span>
+                            </a>
+                        {% else %}
+                            <a class="print-file" href="{{ sheet.pdf }}" hreflang="{{ sheet.locale }}" target="_blank" rel="noopener" data-turbo="false"
+                               aria-label="{{ 'Отвори PDF'|trans }} · {{ game.title }} {{ '(отваря се в нов раздел)'|trans }}">
+                                {{ icons.draw('printer') }} PDF · {{ sheet.locale|upper }}
+                            </a>
+                        {% endif %}
                         <div class="print-info">
-                            <p class="print-meta"><b>№ {{ '%02d'|format(loop.index) }}</b> · {{ game.duration }}</p>
+                            <p class="print-meta"><b>{{ game.number ? '№ ' ~ '%02d'|format(game.number) : ('Отделен лист'|trans) }}</b> · {{ game.duration }}</p>
                             <h3>{{ game.title }}</h3>
                             <p class="print-intro">{{ game.intro }}</p>
+                            {% if sheet.locale != lang %}
+                                <small class="translation-pending">{{ sheet.locale == 'bg' ? ('На български · Очаквай превод'|trans) : ('PDF на английски'|trans) }}</small>
+                            {% else %}
+                                {{ include('_pending.html.twig', {sources: [game.title, game.intro, game.duration]}, with_context = false) }}
+                            {% endif %}
                             <div class="print-actions">
-                                <a class="btn btn-outline" href="{{ folder }}{{ slug }}.pdf" hreflang="{{ lang }}" download data-turbo="false"
+                                <a class="btn btn-outline" href="{{ sheet.pdf }}" hreflang="{{ sheet.locale }}" download data-turbo="false"
                                    aria-label="{{ 'Изтегли PDF'|trans }} · {{ game.title }}">{{ icons.draw('download') }} PDF</a>
                                 {% if game.rules %}
                                     <a class="btn-link" href="{{ path('app_quest', {slug: slug}) }}" aria-label="{{ 'Правила'|trans }} · {{ game.title }}">{{ 'Правила'|trans }}</a>

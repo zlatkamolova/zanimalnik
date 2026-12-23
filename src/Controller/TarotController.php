@@ -86,25 +86,43 @@ final class TarotController extends AbstractController
         $browser = $guest && $this->guestEnabled ? (GuestPass::cookie($request) ?? bin2hex(random_bytes(16))) : null;
         $owner = $id;
         if ($browser && $readings->guestsReady()) {
-            $owner = new GuestPass($browser, (string) $request->getClientIp(), $day, $this->secret);
+            $owner = new GuestPass($browser, $day, $this->secret);
         }
         $reading = null !== $owner ? $readings->find($owner, $day) : false;
 
         $games = !$guest && $readings->gamesReady();
         $game = $games && $reading ? ($challenge->forDays($id, [$day])[$day] ?? null) : null;
 
+        $available = null !== $owner && $readings->available($day);
+        $spent = !$reading && null !== $owner && $readings->spent($owner, $day);
+        $draft = '';
+        $guess = '';
+        if ($request->isMethod('POST')) {
+            // Recover an expired form without reserving a draw or sending anything.
+            $draft = mb_substr($request->request->getString('question'), 0, 200);
+            $guess = mb_substr($request->request->getString('guess'), 0, 200);
+        } elseif (!$guest && $request->hasPreviousSession()) {
+            $saved = $request->getSession()->remove('tarot.login_draft');
+            if ($saved && $saved['expires'] >= time()) {
+                $draft = $saved['question'];
+            }
+        }
+
         return $this->render('tarot/question.html.twig', [
+            'draft' => $draft,
+            'draftGuess' => $guess,
+            'expired' => $request->isMethod('POST'),
+            'oracleLogin' => $guest && $available && !$reading && !$spent,
             'games' => $games,
             'game' => $game,
             'pending' => $games && !$reading ? $challenge->pending($id, $day) : null,
             'day' => $day,
             'guest' => $guest,
             'loginRequired' => $guest && !$this->guestEnabled,
-            'spent' => !$reading && null !== $owner && $readings->spent($owner, $day),
-            'networkUsed' => !$reading && $owner instanceof GuestPass && $readings->networkUsed($owner, $day),
+            'spent' => $spent,
             'reading' => $reading,
             'second' => $reading ? $readings->card($reading) : null,
-            'available' => null !== $owner && $readings->available($day),
+            'available' => $available,
             'maxAttempts' => Readings::MAX_ATTEMPTS,
         ], $this->response($request, $day, $browser));
     }
@@ -113,6 +131,7 @@ final class TarotController extends AbstractController
     public function ask(
         Request $request,
         Readings $readings,
+        Challenge $challenge,
         #[Target('tarot_user.limiter')] RateLimiterFactoryInterface $userLimit,
         #[Target('tarot_ip.limiter')] RateLimiterFactoryInterface $ipLimit,
     ): Response {
@@ -120,15 +139,26 @@ final class TarotController extends AbstractController
         $owner = $this->getUser()?->getId();
         $guest = null === $owner;
         $token = ($guest ? 'tarot-guest-' : 'tarot-').$day;
-        if (!$this->isCsrfTokenValid($token, $request->request->getString('_token'))) {
-            throw $this->createAccessDeniedException();
+        $browser = GuestPass::cookie($request);
+        if (!$this->isCsrfTokenValid($token, $request->request->getString('_token'))
+            || ($guest && (!$this->guestEnabled || !$browser || !$readings->guestsReady()))) {
+            if ('same-origin' !== $request->headers->get('Sec-Fetch-Site', 'same-origin')
+                || $request->headers->get('Origin', $request->getSchemeAndHttpHost()) !== $request->getSchemeAndHttpHost()) {
+                return new Response('', 403);
+            }
+
+            return $this->question($request, $readings, $challenge)->setStatusCode(403);
+        }
+        if ($guest && $request->request->getBoolean('login')) {
+            $request->getSession()->set('tarot.login_draft', [
+                'question' => mb_substr($request->request->getString('question'), 0, 200),
+                'expires' => time() + 900,
+            ]);
+
+            return $this->redirectToRoute('app_user_login', ['kam' => $this->generateUrl('app_tarot_question')], 303);
         }
         if ($guest) {
-            $browser = GuestPass::cookie($request);
-            if (!$this->guestEnabled || !$browser || !$readings->guestsReady()) {
-                throw $this->createAccessDeniedException();
-            }
-            $owner = new GuestPass($browser, (string) $request->getClientIp(), $day, $this->secret);
+            $owner = new GuestPass($browser, $day, $this->secret);
         }
         $limitKey = $guest ? 'guest-'.bin2hex($owner->browser) : (string) $owner;
         if (!$ipLimit->create($request->getClientIp())->consume()->isAccepted()
@@ -142,7 +172,7 @@ final class TarotController extends AbstractController
         $guess = trim($request->request->getString('guess'));
         if ('' !== $guess) {
             if ($guest || !$readings->gamesReady()) {
-                throw $this->createAccessDeniedException();
+                return new Response('', 403);
             }
             if (null === $question || !preg_match('/\S/u', $guess) || mb_strlen($guess) > 200) {
                 return new Response($this->translator->trans('Предчувствието може да е до 200 знака и се записва само при теглене.'), 422, ['Content-Type' => 'text/plain; charset=UTF-8']);

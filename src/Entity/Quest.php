@@ -85,6 +85,13 @@ class Quest implements SluggableInterface, \Stringable
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $pdfPath = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $pdfEnPath = null;
+
+    #[ORM\Column(length: 400, nullable: true)]
+    #[Assert\Length(max: 400)]
+    private ?string $printDescription = null;
+
     /** File name inside uploads/quests/covers. */
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $coverImagePath = null;
@@ -301,6 +308,31 @@ class Quest implements SluggableInterface, \Stringable
     public function setPdfPath(?string $pdfPath): static
     {
         $this->pdfPath = $pdfPath;
+
+        return $this;
+    }
+
+    public function getPdfEnPath(): ?string
+    {
+        return $this->pdfEnPath;
+    }
+
+    public function setPdfEnPath(?string $pdfEnPath): static
+    {
+        $this->pdfEnPath = $pdfEnPath;
+
+        return $this;
+    }
+
+    public function getPrintDescription(): ?string
+    {
+        return $this->printDescription;
+    }
+
+    public function setPrintDescription(?string $description): static
+    {
+        $text = trim($description ?? '');
+        $this->printDescription = '' === $text ? null : $text;
 
         return $this;
     }

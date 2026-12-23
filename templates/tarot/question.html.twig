@@ -22,6 +22,15 @@
                     <a href="{{ path('app_journal_questions', {otvori: pending, _fragment: 'question-' ~ pending}) }}">{{ 'Да видим кой позна →'|trans }}</a>
                 </aside>
             {% endif %}
+            {% if expired and not reading and not spent and available %}
+                <p role="alert">{{ 'Формата изтече. Провери въпроса и го изпрати отново. Ако това се повтаря, разреши бисквитките за сайта.'|trans }}</p>
+                {% if guest and draftGuess %}
+                    <p>{{ 'За играта с предчувствие е нужен вход. Като гост можеш да изпратиш само въпроса.'|trans }}</p>
+                {% endif %}
+            {% endif %}
+            {% if draft and (reading or spent or not available) %}
+                <aside class="oracle-form break-words">{{ 'Неизпратен въпрос'|trans }} · {{ draft }}</aside>
+            {% endif %}
             {% if loginRequired %}
                 <p>{{ 'Влез в профила си, за да зададеш личен въпрос.'|trans }}</p>
                 <a class="btn" href="{{ path('app_user_login', {kam: path('app_tarot_question')}) }}">{{ 'Вход'|trans }}</a>
@@ -56,20 +65,17 @@
                 {% endif %}
             {% elseif spent %}
                 <p>{{ 'Вече зададе въпроса си за днес. Утре можеш да зададеш нов.'|trans }}</p>
-            {% elseif networkUsed %}
-                <p>{{ 'Днес гост от тази мрежа вече зададе въпрос. Влез в профила си за свой въпрос или опитай утре.'|trans }}</p>
-                <a class="btn" href="{{ path('app_user_login', {kam: path('app_tarot_question')}) }}">{{ 'Вход'|trans }}</a>
             {% elseif available %}
-                <form method="post" action="{{ path('app_tarot_ask') }}" class="oracle-form space-y-4" data-turbo="false">
+                <form id="oracle" method="post" action="{{ path('app_tarot_ask') }}" class="oracle-form space-y-4" data-turbo="false">
                     <input type="hidden" name="_token" value="{{ csrf_token(tokenId) }}">
                     {% set questionLimit = 200 %}
                     <div class="oracle-question" data-controller="counter">
                         <label class="block text-xl font-bold" for="question">{{ 'Твоят въпрос'|trans }}</label>
-                        <textarea class="field-input" id="question" name="question" required maxlength="{{ questionLimit }}" rows="4" placeholder="{{ 'На какво да обърна внимание днес в…'|trans }}" aria-describedby="question_counter"></textarea>
+                        <textarea class="field-input" id="question" name="question" required maxlength="{{ questionLimit }}" rows="4" placeholder="{{ 'На какво да обърна внимание днес в…'|trans }}" aria-describedby="question_counter">{{ draft }}</textarea>
                         {{ f.counter('question_counter', questionLimit) }}
                     </div>
                     {% if games %}
-                        <details class="duel-invite"{% if app.request.query.get('igra') == '1' %} open{% endif %} data-controller="challenge" data-action="toggle->challenge#sync">
+                        <details class="duel-invite"{% if draftGuess or app.request.query.get('igra') == '1' %} open{% endif %} data-controller="challenge" data-action="toggle->challenge#sync">
                             <summary>
                                 <span><strong>{{ 'Ти или врачката?'|trans }}</strong>{{ 'Мислиш, че ще познаеш по-добре от мен?'|trans }}</span>
                                 <span class="duel-accept">{{ 'Приемам предизвикателството'|trans }}</span>
@@ -77,7 +83,7 @@
                             </summary>
                             <div class="oracle-question" data-controller="counter">
                                 <label for="guess">{{ 'Какво ти подсказва интуицията?'|trans }}</label>
-                                <textarea class="field-input" id="guess" name="guess" rows="2" maxlength="200" aria-describedby="guess_counter guess-help" placeholder="{{ 'Мисля, че…'|trans }}"></textarea>
+                                <textarea class="field-input" id="guess" name="guess" rows="2" maxlength="200" aria-describedby="guess_counter guess-help" placeholder="{{ 'Мисля, че…'|trans }}">{{ draftGuess }}</textarea>
                                 {{ f.counter('guess_counter', 200) }}
                                 <p id="guess-help" class="field-help">{{ 'Какво очакваш да се случи до седмица? Ще ти кажа какво виждам в картата. Обещавам да не надничам.'|trans }}</p>
                                 <p class="field-help">{{ 'При тегленето заключваме двете прогнози. Ще видя твоята чак когато кажеш кой позна.'|trans }}</p>

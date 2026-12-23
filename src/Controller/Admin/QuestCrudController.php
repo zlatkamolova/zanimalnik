@@ -142,16 +142,24 @@ final class QuestCrudController extends AbstractCrudController
             ->deleteReplacedFile()
             ->setRequired(false)
             ->setHelp('JPG, PNG или WebP. Автоматично се намалява до 1600 px.');
-        yield FileField::new('pdfPath', 'Лист на куеста (PDF)')
+        foreach (['pdfPath' => 'български', 'pdfEnPath' => 'английски'] as $field => $language) {
+            yield FileField::new($field, 'Лист на куеста на '.$language.' (PDF)')
+                ->onlyOnForms()
+                ->setUploadDir($this->pdfDir)
+                ->setBasePath('/uploads/quests/pdf')
+                ->setUploadedFileNamePattern('[slug]-[uuid32].pdf')
+                ->mimeTypes('application/pdf', 'Файлът трябва да е PDF.')
+                ->maxSize('10M', 'PDF файлът е твърде голям (най-много {{ limit }} {{ suffix }}).')
+                ->deleteReplacedFile()
+                ->setRequired(false)
+                ->setHelp('До 10 MB. Заменя стандартния лист на този език. Ако има само един език, листът се показва и в двете версии.');
+        }
+        yield TextareaField::new('printDescription', 'Описание в сборника')
             ->onlyOnForms()
-            ->setUploadDir($this->pdfDir)
-            ->setBasePath('/uploads/quests/pdf')
-            ->setUploadedFileNamePattern('[slug]-[uuid32].pdf')
-            ->mimeTypes('application/pdf', 'Файлът трябва да е PDF.')
-            ->maxSize('10M', 'PDF файлът е твърде голям (най-много {{ limit }} {{ suffix }}).')
-            ->deleteReplacedFile()
             ->setRequired(false)
-            ->setHelp('PDF на български, до 10 MB. Заменя стандартния български лист. Ако няма английско издание, файлът се предлага и на английската страница с уточнение за езика.');
+            ->setNumOfRows(3)
+            ->setFormTypeOption('attr', ['maxlength' => 400])
+            ->setHelp('По желание, до 400 знака. В „Игри за разпечатване“ по подразбиране се вижда краткото описание на куеста или текстът от печатното издание. Готовият PDF сборник остава непроменен.');
 
         yield FormField::addTab('Публикуване', 'fa fa-eye');
         yield BooleanField::new('isPublished', 'Публикуван')
@@ -185,13 +193,13 @@ final class QuestCrudController extends AbstractCrudController
 
     public function deleteEntity(EntityManagerInterface $entityManager, $entityInstance): void
     {
-        $pdf = $entityInstance->getPdfPath();
+        $pdfs = [$entityInstance->getPdfPath(), $entityInstance->getPdfEnPath()];
         $cover = $entityInstance->getCoverImagePath();
 
         parent::deleteEntity($entityManager, $entityInstance);
 
         $filesystem = new Filesystem();
-        if ($pdf) {
+        foreach (array_filter($pdfs) as $pdf) {
             $filesystem->remove($this->pdfDir.'/'.$pdf);
         }
         if ($cover) {

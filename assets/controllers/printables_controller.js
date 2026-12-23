@@ -40,7 +40,7 @@ export default class extends Controller {
     }
 
     step(delta) {
-        const pages = this.visible;
+        const pages = this.visible.filter(sheet => sheet.querySelector('.print-thumbnail'));
         this.show(pages[(pages.indexOf(this.current) + delta + pages.length) % pages.length]);
     }
 

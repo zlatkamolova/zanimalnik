@@ -117,7 +117,7 @@ final class StatisticsTest extends WebDatabaseTestCase
         $reader = new Readings($db, $oracle, 6, __DIR__);
         $id = $this->createUser('save@example.org', [])->getId();
         $day = DailyCard::today();
-        $guest = new GuestPass('demo', '192.0.2.10', $day, 'test');
+        $guest = new GuestPass('demo', $day, 'test');
         $reader->submit($guest, $day, 'Текст?');
         self::assertTrue($reader->transfer($guest, $id, $day));
         $reader->erase($id, $day);
