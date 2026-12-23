@@ -36,7 +36,7 @@ final readonly class IndexNowPages
         $posts = $this->walls->findNewestFirst();
         // The web translation listener does not run in cron.
         $overrides = [];
-        foreach ($this->db->iterateAssociative("SELECT domain, source, translation FROM english_translations WHERE domain IN ('content', 'quest_titles')") as $row) {
+        foreach ($this->db->iterateAssociative("SELECT domain, source, translation FROM english_translations WHERE domain IN ('content', 'quest_titles', 'buro')") as $row) {
             $overrides[$row['domain']][$row['source']] = $row['translation'];
         }
 
@@ -62,6 +62,14 @@ final readonly class IndexNowPages
             }
             $pages[$path('app_quests')] = self::digest($list);
             $pages[$path('app_printables')] = self::digest($this->sheets->edition($locale, $published));
+
+            // Track editorial changes to the Bureau only. Never submit individual certificates.
+            foreach (['app_certificates' => '', 'app_certificate_register' => 'register.'] as $route => $prefix) {
+                $pages[$path($route)] = self::digest(array_map(
+                    static fn (string $key) => $edits['buro'][$prefix.$key] ?? $catalogue->get($prefix.$key, 'buro'),
+                    ['search_title', 'description', 'title', 'lead'],
+                ));
+            }
 
             // Jokes share an archive URL. Rotating the daily pick is not an editorial change.
             $pages[$path('app_jokes')] = self::digest(array_map(fn ($j) => [

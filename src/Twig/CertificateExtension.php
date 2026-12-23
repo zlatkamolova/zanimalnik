@@ -5,7 +5,11 @@ namespace App\Twig;
 use App\Certificate\CertificateLayout;
 use App\Certificate\QrCodeFactory;
 use App\Entity\Certificate;
+use Symfony\Component\String\TruncateMode;
+use Twig\Attribute\AsTwigFilter;
 use Twig\Attribute\AsTwigFunction;
+
+use function Symfony\Component\String\u;
 
 /** What templates/certificate/_sheet.html.twig needs to show a certificate the way the PDF and the picture do. */
 final class CertificateExtension
@@ -14,6 +18,15 @@ final class CertificateExtension
         private readonly CertificateLayout $layout,
         private readonly QrCodeFactory $qr,
     ) {
+    }
+
+    /** Leave room for the certificate number without changing the text on the sheet. */
+    #[AsTwigFilter('certificate_headline')]
+    public function headline(string $action): string
+    {
+        $text = u($action)->collapseWhitespace()->trim()->replaceMatches('/(?<!\.)\.$/u', '');
+
+        return $text->truncate(42, '…', TruncateMode::WordBefore)->toString();
     }
 
     /**

@@ -45,7 +45,7 @@ final class IndexNowTest extends WebDatabaseTestCase
         $this->client->request('GET', '/sitemap.xml');
         $xml = simplexml_load_string($this->client->getResponse()->getContent());
         $urls = array_map('strval', $xml->xpath('//*[local-name()="loc"]'));
-        $expected = array_filter($urls, static fn ($url) => preg_match('~^http://localhost/(?:kuesti$|igri-za-razpechatvane$|kuest/|shegi$|blog(?:/|$)|en/(?:quests$|printable-games$|quest/|jokes$|blog(?:/|$)))~', $url));
+        $expected = array_filter($urls, static fn ($url) => preg_match('~^http://localhost/(?:kuesti$|igri-za-razpechatvane$|udostoverenia(?:/registar)?$|kuest/|shegi$|blog(?:/|$)|en/(?:quests$|printable-games$|certificates(?:/register)?$|quest/|jokes$|blog(?:/|$)))~', $url));
         $responses = [new MockResponse('', ['http_code' => 202]), new MockResponse(), new MockResponse()];
         $http = new MockHttpClient($responses);
         $this->sender($http, false)->sync();
