@@ -22,6 +22,7 @@ final class PublicPagesTest extends WebDatabaseTestCase
         yield 'пътека Кривите пътеки' => ['/pateki/krivite-pateki'];
         yield 'игри за разпечатване' => ['/igri-za-razpechatvane'];
         yield 'игри за двама' => ['/igri-za-dvama'];
+        yield 'идеи срещу скука' => ['/kakvo-da-pravya-kogato-mi-e-skuchno'];
         yield 'куест с PDF' => ['/kuest/mnogolikata-duma'];
         yield 'куест на кръстопът' => ['/kuest/nov-pat-kam-vkashti'];
         yield 'шега на деня' => ['/shega-na-denya'];
@@ -159,6 +160,43 @@ final class PublicPagesTest extends WebDatabaseTestCase
             self::assertSelectorExists('main a[href="'.$url.'"]');
             $this->client->request('GET', $prefix.'kartata-po-pamet');
             self::assertSelectorExists('.quest-sheet a[href="'.$url.'"]');
+        }
+    }
+
+    public function testIdeasAreReadableAndEveryChoiceHasThreeSuggestionsInBothLanguages(): void
+    {
+        $routes = ['bg' => '/kakvo-da-pravya-kogato-mi-e-skuchno', 'en' => '/en/what-to-do-when-bored'];
+        foreach ($routes as $lang => $url) {
+            $english = 'en' === $lang;
+            $page = $this->client->request('GET', $url);
+            self::assertResponseIsSuccessful();
+            self::assertSelectorTextSame('h1', $english ? 'What to do when you’re bored' : 'Какво да правя, когато ми е скучно?');
+            self::assertSelectorExists('link[rel="canonical"][href="http://localhost'.$url.'"]');
+            self::assertSelectorExists('link[rel="alternate"][href="http://localhost'.$routes[$english ? 'bg' : 'en'].'"]');
+            self::assertCount(3, $page->filter('.idea-picker input[checked]'));
+            self::assertCount(3, $page->filter('.idea-shelf > .idea-note'));
+            self::assertCount(45, array_unique($page->filter('.idea-note h4')->extract(['_text'])));
+            self::assertCount(45, array_unique($page->filter('.idea-note p')->extract(['_text'])));
+            $text = $page->filter('main')->text();
+            self::assertDoesNotMatchRegularExpression('/(?:quick|half|long)\./', $text);
+            if ($english) {
+                self::assertDoesNotMatchRegularExpression('/\p{Cyrillic}/u', $text);
+            }
+
+            $keys = $page->filter('.idea-note')->extract(['data-key']);
+            foreach (['quick', 'half', 'long'] as $time) {
+                foreach (['solo', 'together', 'kids'] as $company) {
+                    foreach (['home', 'outside', 'work'] as $place) {
+                        $matches = ["$time.$company.$place", "$time.any.$place", "$time.$company.any"];
+                        self::assertEqualsCanonicalizing($matches, array_values(array_intersect($keys, $matches)));
+                    }
+                }
+            }
+
+            foreach ([$english ? '/en' : '/', $english ? '/en/quests' : '/kuesti'] as $source) {
+                $this->client->request('GET', $source);
+                self::assertSelectorExists('main a[href="'.$url.'"]');
+            }
         }
     }
 
@@ -394,7 +432,7 @@ final class PublicPagesTest extends WebDatabaseTestCase
         self::assertContains('http://localhost/virtualna-vrachka', $locs);
         self::assertContains('http://localhost/blog', $locs);
         self::assertNotContains('http://localhost/karta-na-denya/vapros', $locs);
-        self::assertCount(2 * (10 + 4 + 8 + 1 + 2 + 1), $locs, 'home, quests, printables, games for two, about, tarot, guide, blog, joke, archive + 4 paths + 8 published quests + the wall of comments + the bureau of certificates and its register + the errand');
+        self::assertCount(2 * (11 + 4 + 8 + 1 + 2 + 1), $locs, 'home, quests, printables, games for two, ideas, about, tarot, guide, blog, joke, archive + 4 paths + 8 published quests + the wall of comments + the bureau of certificates and its register + the errand');
         self::assertContains('http://localhost/kuest/mnogolikata-duma', $locs);
 
         $this->client->request('GET', '/robots.txt');

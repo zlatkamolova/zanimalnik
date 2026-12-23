@@ -1,0 +1,58 @@
+@layer components {
+    .ideas header { padding: 1.7rem 0 1.65rem; }
+    .ideas header svg { width: 13.5rem; color: var(--accent); margin: 0 auto .65rem; }
+    .ideas .page-title { font-size: clamp(2.15rem, 5vw, 3.25rem); }
+    .ideas .page-lead { max-width: 29rem; text-wrap: balance; }
+    .idea-picker {
+        margin: 0 auto 2.25rem; padding: 1.8rem 2.2rem; max-width: 39rem;
+        border: 1px solid var(--rule); border-radius: .9rem; box-shadow: var(--shadow);
+        background: var(--paper) var(--grain);
+    }
+    .idea-picker fieldset { border: 0; min-width: 0; }
+    .idea-picker fieldset + fieldset { margin-top: 1.15rem; }
+    .idea-picker legend { font: 700 1.4rem/1.2 var(--font-serif); margin-bottom: .45rem; }
+    .idea-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: .55rem; }
+    .idea-options label { position: relative; display: flex; cursor: pointer; }
+    .idea-options input { position: absolute; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .idea-options span {
+        width: 100%; display: flex; align-items: center; justify-content: center; flex-direction: column;
+        min-height: 46px; padding: .3rem; text-align: center; line-height: 1.3;
+        font-size: .94rem; font-weight: 650; border: 1px solid var(--control); border-radius: .65rem;
+    }
+    .idea-options small { font-size: .72rem; font-weight: 500; }
+    .idea-options input:checked + span { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .idea-options input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .idea-options label:hover span { box-shadow: inset 0 0 0 1px var(--ink); }
+    .idea-picker .btn {
+        margin: 1.6rem auto 0; display: flex; width: 100%; cursor: pointer;
+        background: var(--accent); border-color: var(--accent);
+    }
+    .idea-picker .btn svg { width: 1.5rem; height: 1.5rem; }
+    .idea-result {
+        border-top: 1px dashed var(--rule); margin-top: 1.5rem; padding-top: 1.25rem;
+        scroll-margin: 9rem 0 7rem;
+    }
+    .idea-result .eyebrow { color: var(--accent); }
+    .idea-result h2 { font-size: 2rem; margin-block: .4rem; }
+    .idea-result p, .idea-note p { line-height: 1.65; }
+    .idea-shelf { margin: 1.7rem auto 0; max-width: 39rem; }
+    .idea-shelf + .idea-shelf { margin-top: 1rem; border-top: 1px solid var(--rule); padding-top: 1.5rem; }
+    .idea-shelf h3 { font: 750 .8rem/1.5 var(--font-sans); color: var(--accent); text-transform: uppercase; letter-spacing: .12em; }
+    .idea-note h4 { margin: .4rem 0 .35rem; font-size: 1.7rem; }
+    .idea-note p { color: var(--ink-soft); }
+    .idea-shelf summary { width: fit-content; padding: .75rem 0; cursor: pointer; font-weight: 700; color: var(--accent); }
+    .idea-shelf details .idea-note { border-left: 2px solid var(--rule); padding-left: 1rem; margin: .45rem 0 1.45rem; }
+    .idea-shelf details h4 { font-size: 1.4rem; }
+    @media (max-width: 36rem) {
+        .ideas header { padding: 1.2rem 0; }
+        .ideas header svg { width: 9.5rem; }
+        .ideas .page-lead { font-size: 1rem; margin-top: .55rem; }
+        .idea-picker { padding: 1.1rem .85rem; margin-bottom: 1.6rem; }
+        .idea-picker legend { font-size: 1.22rem; }
+        .idea-options { gap: .35rem; }
+        .idea-options span { font-size: .85rem; padding-inline: .2rem; }
+        .idea-options small { font-size: .69rem; }
+        .idea-picker .btn { margin-top: 1.2rem; }
+        .idea-shelf { margin-inline: .35rem; }
+    }
+}

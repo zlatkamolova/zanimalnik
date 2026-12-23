@@ -33,6 +33,12 @@ final class QuestController extends AbstractController
         ]);
     }
 
+    #[Route(['bg' => '/kakvo-da-pravya-kogato-mi-e-skuchno', 'en' => '/en/what-to-do-when-bored'], name: 'app_ideas', methods: ['GET'])]
+    public function ideas(): Response
+    {
+        return $this->render('quest/ideas.html.twig');
+    }
+
     #[Route(['bg' => '/igri-za-dvama', 'en' => '/en/games-for-two'], name: 'app_games_for_two', methods: ['GET'])]
     public function gamesForTwo(Request $request, QuestSheets $sheets, QuestRepository $quests): Response
     {

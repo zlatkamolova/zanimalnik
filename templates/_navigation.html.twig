@@ -2,7 +2,7 @@
 {% set user = current_user() %}
 {% set journal = route starts with 'app_journal' or (user and route in ['app_errand_notes', 'app_errand_receipt']) %}
 {% set links = {
-    quest: {name: ('Куестове'|trans), url: path('app_quests'), current: route in ['app_quests','app_quest','app_path','app_printables','app_games_for_two']},
+    quest: {name: ('Куестове'|trans), url: path('app_quests'), current: route in ['app_quests','app_quest','app_path','app_printables','app_games_for_two','app_ideas']},
     tarot: {name: ('Таро'|trans), url: path('app_tarot'), current: route starts with 'app_tarot'},
     errand: {name: 'menu'|trans({}, 'zaraka'), url: path('app_errand'), current: route starts with 'app_errand' and not journal},
     certificate: {name: ('Бюро'|trans), url: path('app_certificates'), current: route starts with 'app_certificate'},

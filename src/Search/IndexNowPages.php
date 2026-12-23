@@ -36,7 +36,7 @@ final readonly class IndexNowPages
         $posts = $this->walls->findNewestFirst();
         // The web translation listener does not run in cron.
         $overrides = [];
-        foreach ($this->db->iterateAssociative("SELECT domain, source, translation FROM english_translations WHERE domain IN ('content', 'quest_titles', 'buro', 'messages')") as $row) {
+        foreach ($this->db->iterateAssociative("SELECT domain, source, translation FROM english_translations WHERE domain IN ('content', 'quest_titles', 'buro', 'messages', 'ideas')") as $row) {
             $overrides[$row['domain']][$row['source']] = $row['translation'];
         }
 
@@ -71,6 +71,8 @@ final readonly class IndexNowPages
                 )];
             }
             $pages[$path('app_games_for_two')] = self::digest($pairs);
+
+            $pages[$path('app_ideas')] = self::digest(array_replace($catalogue->all('ideas'), $edits['ideas'] ?? []));
 
             // Track editorial changes to the Bureau only. Never submit individual certificates.
             foreach (['app_certificates' => '', 'app_certificate_register' => 'register.'] as $route => $prefix) {

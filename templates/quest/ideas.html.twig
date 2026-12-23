@@ -1,0 +1,89 @@
+{% extends 'base.html.twig' %}
+{% import '_icons.html.twig' as icons %}
+{% trans_default_domain 'ideas' %}
+
+{% block title %}{{ 'title'|trans }}{% endblock %}
+{% block description %}{{ 'description'|trans }}{% endblock %}
+
+{% block body %}
+    {% set choices = {time: ['quick', 'half', 'long'], company: ['solo', 'together', 'kids'], place: ['home', 'outside', 'work']} %}
+    {% set featured = {quick: 'any.outside', half: 'together.home', long: 'solo.outside'} %}
+    <article class="ideas mx-auto max-w-3xl px-4" data-controller="ideas">
+        <header class="text-center">
+            <svg viewBox="0 0 300 92" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 56c50 23 107-32 73-40C49 8 55 71 112 67c26-2 44-16 60-27" stroke-width="2" stroke-dasharray="4 6"/>
+                <g stroke="#62361d" stroke-width="2">
+                    <path d="m156 34 104-24-54 70-12-29-15 12 1-18Z" fill="#e1b870"/>
+                    <path d="m156 34 104-24-80 35Z" fill="#fff5d6"/>
+                    <path d="m260 10-66 41 12 29Z" fill="#f3ce8f"/>
+                    <path d="m179 63 15-12 66-41-80 35Z" fill="#c36d37"/>
+                    <path d="m183 45 64-29" stroke="#fff5d6"/>
+                </g>
+                <path d="m266 25 12 5m-21 4 7 11m11-30 14-1" stroke-width="2"/>
+            </svg>
+            <h1 class="page-title">{{ 'title'|trans }}</h1>
+            <p class="page-lead">{{ 'lead'|trans }}</p>
+        </header>
+
+        {# Without JavaScript the entire collection below remains available. #}
+        <form class="idea-picker" hidden data-ideas-target="form" data-action="change->ideas#reset">
+            {% for group, values in choices %}
+                <fieldset>
+                    <legend>{{ group|trans }}</legend>
+                    <div class="idea-options">
+                        {% for value in values %}
+                            <label>
+                                <input type="radio" name="{{ group }}" value="{{ value }}" {{ loop.first ? 'checked' }}>
+                                <span>{{ value|trans }}{% if value == 'work' %} <small>{{ 'quiet'|trans }}</small>{% endif %}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+            {% endfor %}
+            <button type="button" class="btn" data-action="ideas#pick">
+                {{ icons.draw('plane') }}
+                <span data-ideas-target="pick">{{ 'pick'|trans }}</span>
+                <span data-ideas-target="another" hidden>{{ 'another'|trans }}</span>
+            </button>
+            <div aria-live="polite" aria-atomic="true">
+                <div class="idea-result" data-ideas-target="result" hidden>
+                    <p class="eyebrow">{{ 'selected'|trans }}</p>
+                    <div data-ideas-target="content"></div>
+                </div>
+            </div>
+        </form>
+
+        <twig:Ornament/>
+        <h2 class="section-title">{{ 'browse'|trans }}</h2>
+        {% for time in choices.time %}
+            <section class="idea-shelf">
+                <h3>{{ time|trans }}</h3>
+                {% set first = time ~ '.' ~ featured[time] %}
+                {{ _self.idea(first) }}
+                <details>
+                    <summary>{{ 'all'|trans }} · {{ time|trans }}</summary>
+                    {% for company in choices.company|merge(['any']) %}
+                        {% for place in choices.place|merge(['any']) %}
+                            {% set key = time ~ '.' ~ company ~ '.' ~ place %}
+                            {% if key != first and (company != 'any' or place != 'any') %}
+                                {{ _self.idea(key) }}
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                </details>
+            </section>
+        {% endfor %}
+        <nav class="mt-8 flex flex-wrap justify-center gap-x-6" aria-label="{{ 'more'|trans }}">
+            <a class="printables-link" href="{{ path('app_printables') }}">{{ icons.draw('printer') }} {{ 'Игри за разпечатване'|trans({}, 'messages') }}</a>
+            <a class="printables-link" href="{{ path('app_games_for_two') }}">{{ icons.draw('pair') }} {{ 'Игри за двама'|trans({}, 'messages') }}</a>
+            <a class="printables-link" href="{{ path('app_quests') }}">{{ icons.draw('quest') }} {{ 'Виж всички куестове'|trans({}, 'messages') }}</a>
+        </nav>
+    </article>
+{% endblock %}
+
+{% macro idea(key) %}
+    <div class="idea-note" data-ideas-target="idea" data-key="{{ key }}">
+        <h4>{{ (key ~ '.title')|trans }}</h4>
+        <p>{{ (key ~ '.text')|trans }}</p>
+    </div>
+{% endmacro %}

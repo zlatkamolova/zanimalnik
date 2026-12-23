@@ -45,7 +45,12 @@ final class IndexNowTest extends WebDatabaseTestCase
         $this->client->request('GET', '/sitemap.xml');
         $xml = simplexml_load_string($this->client->getResponse()->getContent());
         $urls = array_map('strval', $xml->xpath('//*[local-name()="loc"]'));
-        $expected = array_filter($urls, static fn ($url) => preg_match('~^http://localhost/(?:kuesti$|igri-za-razpechatvane$|igri-za-dvama$|udostoverenia(?:/registar)?$|kuest/|shegi$|blog(?:/|$)|en/(?:quests$|printable-games$|games-for-two$|certificates(?:/register)?$|quest/|jokes$|blog(?:/|$)))~', $url));
+        $expected = array_filter($urls, static fn ($url) => preg_match(
+            '~^http://localhost/(?:kuesti$|igri-za-razpechatvane$|igri-za-dvama$|kakvo-da-pravya-kogato-mi-e-skuchno$|'
+            .'udostoverenia(?:/registar)?$|kuest/|shegi$|blog(?:/|$)|en/(?:quests$|printable-games$|games-for-two$|'
+            .'what-to-do-when-bored$|certificates(?:/register)?$|quest/|jokes$|blog(?:/|$)))~',
+            $url,
+        ));
         $responses = [new MockResponse('', ['http_code' => 202]), new MockResponse(), new MockResponse()];
         $http = new MockHttpClient($responses);
         $this->sender($http, false)->sync();
@@ -102,6 +107,16 @@ final class IndexNowTest extends WebDatabaseTestCase
         $joke->setLastShownOn(new \DateTimeImmutable('today'));
         $this->em->flush();
         self::assertSame($changed, $this->pages->snapshot());
+    }
+
+    public function testEditingOneEnglishIdeaOnlyNotifiesItsEnglishPage(): void
+    {
+        $before = $this->pages->snapshot();
+        $this->em->getConnection()->insert('english_translations', [
+            'id' => hash('sha256', "ideas\0quick.solo.home.title"), 'source' => 'quick.solo.home.title',
+            'domain' => 'ideas', 'translation' => 'Try being a detective',
+        ]);
+        self::assertSame(['/en/what-to-do-when-bored'], array_keys(array_diff_assoc($this->pages->snapshot(), $before)));
     }
 
     public function testAdminCanSeeTheLastAttemptWithoutExposingTheSubmittedPaths(): void

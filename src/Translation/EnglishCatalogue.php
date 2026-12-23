@@ -13,7 +13,7 @@ final class EnglishCatalogue
         'messages' => 'Интерфейс', 'validators' => 'Съобщения за грешки', 'security' => 'Вход',
         'quests' => 'Куестове и пътеки', 'quest_titles' => 'Заглавия на куестове за търсачки',
         'jokes' => 'Шеги', 'tarot' => 'Карти таро',
-        'zaraka' => 'Заръки', 'buro' => 'Бюро', 'walls' => 'Блог', 'settings' => 'За сайта и поверителност',
+        'ideas' => 'Идеи срещу скука', 'zaraka' => 'Заръки', 'buro' => 'Бюро', 'walls' => 'Блог', 'settings' => 'За сайта и поверителност',
     ];
 
     private const SOURCES = [
@@ -58,7 +58,7 @@ final class EnglishCatalogue
                         $sources[$key] = $bg->get($key, 'security');
                     }
                 }
-            } elseif (in_array($group, ['zaraka', 'buro'], true)) {
+            } elseif (in_array($group, ['zaraka', 'buro', 'ideas'], true)) {
                 $sources = $bg->all($group);
                 unset($sources['download.file_name'], $sources['objections_address'], $sources['sheet.site']);
             } else {
