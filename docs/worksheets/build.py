@@ -3,7 +3,9 @@ Each game has its own illustration and handwriting layout, with shared typograph
 """
 
 from pathlib import Path
+import json
 import math
+import shutil
 import subprocess
 import zipfile
 import qrcode
@@ -2448,6 +2450,99 @@ def generate(lang, pages, dest):
     c.save()
 
 
+# Short invitations for the online edition. The printed sheets carry the full instructions.
+blurbs = {
+    "kartata-po-pamet": (
+        "Нарисувай квартала си по памет. Излез навън и добави с друг цвят пропуснатото.",
+        "Draw your neighbourhood from memory. Take a pen in another colour and walk the route to see what’s missing.",
+    ),
+    "tri-prognozi-za-denya": (
+        "Запечатай три предчувствия в плик. Отвори го вечерта, когато денят вече е казал думата си.",
+        "Seal three predictions in an envelope. Open it tonight, once the day has had its say.",
+    ),
+    "mitnitsa-za-predmeti": (
+        "Една лъжица минава границата, а друга остава. Открий тайното правило на митничаря.",
+        "One spoon crosses the border. Another stays behind. Can you crack the customs officer’s secret rule?",
+    ),
+    "mnogolikata-duma": (
+        "Тръгни по следите на една дума и я улови в колкото можеш повече значения.",
+        "Follow a word for a day and catch it in as many different meanings as you can.",
+    ),
+    "sedem-zhalti-neshta": (
+        "Открий седем жълти неща по познат маршрут. Такситата отпадат още на старта.",
+        "Spot seven yellow things on a familiar walk. Taxis are out of the running.",
+    ),
+    "kolko-minuti-do": (
+        "Познай колко време ти отнемат пет обичайни задачи. После пусни хронометъра.",
+        "Guess how long five everyday tasks will take. Then start the stopwatch.",
+    ),
+    "akustichna-kartografia": (
+        "Смени мястото си в стаята и нарисувай как се местят звуците около теб.",
+        "Change seats and map how the sounds in the room move around you.",
+    ),
+    "chuzhdo-zanimanie": (
+        "Огледай една улица през очите на трима специалисти. Търси се и инспектор по пейките.",
+        "See one street through three professionals’ eyes. There’s an opening for a bench inspector.",
+    ),
+    "razkaz-v-chuzhdi-asotsiatsii": (
+        "Разменете по четири асоциации и от тях напишете два съвсем различни разказа.",
+        "Trade four word associations each and turn them into two very different stories.",
+    ),
+    "predi-praga": (
+        "Колко души има вътре? На какво мирише? Запиши догадките си, преди да отвориш вратата.",
+        "How many people are inside? What does it smell like? Jot down your guesses before you open the door.",
+    ),
+    "den-na-lyavata-raka": (
+        "Дай молива на другата си ръка. Сравни сутрешния и вечерния си почерк.",
+        "Give your other hand a turn with the pencil. Compare your handwriting at breakfast and bedtime.",
+    ),
+    "gradat-igrae-vav-film-ti-si-rezhisyora": (
+        "Избери филм и заснеми три кадъра от своя град, които биха намерили място в него.",
+        "Pick a film and take three photos of your city that could belong in it.",
+    ),
+    "tipologia-na-chakaneto": (
+        "Измисли истории за трима души на спирката. Какво ще стане, ако автобусът не дойде?",
+        "Invent stories for three people at the bus stop. What if the bus never comes?",
+    ),
+    "pozhelanie-bez-klisheta": (
+        "Шест думи излизат в почивка. Напиши нещо лично и изрежи картичката от листа.",
+        "Six words take the day off. Write a personal greeting and cut out the card.",
+    ),
+    "kadar-pod-prikritie": (
+        "Снимай детайл от стаята. Другият има три минути и една подсказка, за да повтори кадъра.",
+        "Take a close-up. Your partner has three minutes and one hint to recreate your shot.",
+    ),
+    "chuzhd-izbor": (
+        "Остави дребните решения на човека до теб. Вечерта виж кое си струва да повториш.",
+        "Let someone else make the little decisions. Tonight, decide what you’d do again.",
+    ),
+    "nevidimiyat-poluchatel": (
+        "По подаръка в ръцете на непознат си представи кой ще го отвори и какво ще каже.",
+        "Look at the gift in a stranger’s hands. Imagine who will open it and what they’ll say.",
+    ),
+    "kotva-i-skitnik": (
+        "Улови думата, която се връща в разговора, и онова, което всеки път има ново име.",
+        "Catch the word that keeps coming back and the thing that keeps changing names.",
+    ),
+    "zvuk-bez-ime": (
+        "Затвори очи на познато място. Можеш ли да откриеш откъде идва онзи странен звук?",
+        "Close your eyes somewhere familiar. Can you trace that odd noise to its source?",
+    ),
+    "razgovor-bez-chernova": (
+        "Задавай въпроси с думи от последния отговор. Колко ще успееш да зададеш преди „А ти?“",
+        "Borrow words from each answer for your next question. How far can you get before “What about you?”",
+    ),
+    "nekazanoto": (
+        "Забележи три паузи в разговорите си. По една дума за всяка, само за теб.",
+        "Notice three pauses in conversation. Write one word for each, just for yourself.",
+    ),
+    "nov-pat-kam-vkashti": (
+        "Прибери се по непозната улица и скицирай три неща, които иначе щеше да пропуснеш.",
+        "Walk home down an unfamiliar street and sketch three things you’d otherwise have missed.",
+    ),
+}
+
+
 def build():
     out.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out / "zanimalnik-worksheets.zip", "w", zipfile.ZIP_DEFLATED) as archive:
@@ -2455,13 +2550,30 @@ def build():
             dest = public / lang
             dest.mkdir(parents=True, exist_ok=True)
             generate(lang, range(len(slugs)), out / f"zanimalnik-{lang}.pdf")
+            shutil.copyfile(out / f"zanimalnik-{lang}.pdf", public / f"zanimalnik-{lang}.pdf")
+            (dest / "thumb").mkdir(exist_ok=True)
+            index = {}
+            language = int(lang == "en")
             for i, slug in enumerate(slugs):
+                index[slug] = {
+                    "title": names[i][language],
+                    "duration": times[i][language],
+                    "path": ["vzor", "orakul", "krivite-pateki", "slovo"][path_indices[i]],
+                    "intro": blurbs[slug][language],
+                }
                 pdf = dest / (slug + ".pdf")
                 generate(lang, [i], pdf)
                 subprocess.run(
                     ["pdftoppm", "-singlefile", "-scale-to", "1650", "-png", pdf, dest / slug], check=True
                 )
+                subprocess.run(
+                    ["pdftoppm", "-singlefile", "-scale-to", "420", "-png", pdf, dest / "thumb" / slug],
+                    check=True,
+                )
                 archive.write(pdf, f"{lang}/{slug}-{lang}.pdf")
+            (root / "resources" / f"worksheets.{lang}.json").write_text(
+                json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
 
 
 if __name__ == "__main__":

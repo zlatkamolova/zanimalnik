@@ -74,6 +74,7 @@ final class PageController extends AbstractController
         $entries = [
             ['loc' => $url('app_home'), 'priority' => '1.0'],
             ['loc' => $url('app_quests'), 'priority' => '0.8'],
+            ['loc' => $url('app_printables'), 'priority' => '0.8'],
             ['loc' => $url('app_tarot'), 'priority' => '0.8'],
             ['loc' => $url('app_tarot_guide'), 'priority' => '0.8'],
             ['loc' => $url('app_blog'), 'priority' => '0.5'],
@@ -155,6 +156,7 @@ final class PageController extends AbstractController
             '## Страници',
             '',
             \sprintf('- [Куестове](%s): всички куестове', $url('app_quests')),
+            \sprintf('- [Игри за разпечатване](%s)', $url('app_printables')),
             \sprintf('- [За сайта](%s)', $url('app_about')),
             \sprintf('- [Блог](%s): публикации с публични коментари', $url('app_blog')),
             \sprintf('- [Заръка](%s): заръката на деня, която се върши в истинския свят (виж по-долу)', $url('app_errand')),

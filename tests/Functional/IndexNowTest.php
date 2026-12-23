@@ -45,7 +45,7 @@ final class IndexNowTest extends WebDatabaseTestCase
         $this->client->request('GET', '/sitemap.xml');
         $xml = simplexml_load_string($this->client->getResponse()->getContent());
         $urls = array_map('strval', $xml->xpath('//*[local-name()="loc"]'));
-        $expected = array_filter($urls, static fn ($url) => preg_match('~^http://localhost/(?:kuesti$|kuest/|shegi$|blog(?:/|$)|en/(?:quests$|quest/|jokes$|blog(?:/|$)))~', $url));
+        $expected = array_filter($urls, static fn ($url) => preg_match('~^http://localhost/(?:kuesti$|igri-za-razpechatvane$|kuest/|shegi$|blog(?:/|$)|en/(?:quests$|printable-games$|quest/|jokes$|blog(?:/|$)))~', $url));
         $responses = [new MockResponse('', ['http_code' => 202]), new MockResponse(), new MockResponse()];
         $http = new MockHttpClient($responses);
         $this->sender($http, false)->sync();
@@ -75,7 +75,8 @@ final class IndexNowTest extends WebDatabaseTestCase
         $sender->sync();
         $sender->sync();
         self::assertSame(3, $http->getRequestsCount());
-        self::assertEqualsCanonicalizing([...$detail, 'https://zanimalnik.com/kuesti', 'https://zanimalnik.com/en/quests'],
+        self::assertEqualsCanonicalizing([...$detail, 'https://zanimalnik.com/kuesti', 'https://zanimalnik.com/en/quests',
+            'https://zanimalnik.com/igri-za-razpechatvane', 'https://zanimalnik.com/en/printable-games'],
             json_decode($responses[2]->getRequestOptions()['body'], true)['urlList']);
         self::assertStringNotContainsString('Редактирани', file_get_contents($this->file));
     }
