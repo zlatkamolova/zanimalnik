@@ -1,0 +1,96 @@
+{% extends 'base.html.twig' %}
+{% import '_icons.html.twig' as icons %}
+
+{% block title %}{{ 'Безплатни игри за разпечатване на А4'|trans }}{% endblock %}
+{% block description %}{{ 'Изтегли безплатни игри за разпечатване за един, за двама или за компания. Всяка игра се побира на един лист А4. Свали отделен PDF или целия сборник без регистрация.'|trans }}{% endblock %}
+
+{% block body %}
+    {% set lang = app.request.locale %}
+    {% set folder = '/worksheets/' ~ lang ~ '/' %}
+    <div class="printables mx-auto max-w-6xl px-4" data-controller="printables" data-action="turbo:before-cache@document->printables#close">
+        <header class="print-cover">
+            <div>
+                <p class="eyebrow">{{ icons.draw('printer') }} {{ 'Полеви бележки'|trans }}</p>
+                <h1 class="page-title">{{ 'Игри за разпечатване'|trans }}</h1>
+                <p class="page-lead">{{ 'Един лист, един молив и малко любопитство. Избери си приключение за днес или разпечатай целия сборник.'|trans }}</p>
+                <a class="btn" href="/worksheets/zanimalnik-{{ lang }}.pdf" hreflang="{{ lang }}" download data-turbo="false">
+                    {{ icons.draw('download') }} {{ 'Изтегли целия сборник'|trans }}
+                </a>
+                <p class="print-spec">PDF · {{ games|length }} {{ 'страници А4'|trans }} · {{ 'Безплатно, без регистрация'|trans }}</p>
+            </div>
+            <div class="paper-fan" aria-hidden="true">
+                {% for slug in ['pozhelanie-bez-klisheta', 'akustichna-kartografia', 'kartata-po-pamet'] %}
+                    <img src="{{ folder }}thumb/{{ slug }}.png" width="297" height="420" alt="">
+                {% endfor %}
+                <svg viewBox="0 0 24 270" class="pencil" fill="none" stroke="#57361c" stroke-linejoin="round">
+                    <rect x="3" y="1" width="18" height="28" fill="#c77764" rx="4"/>
+                    <path d="M3 19h18v220l-9 30-9-30Z" fill="#f3d39b"/>
+                    <path d="M3 19h18v220l-6-3-6 3-6-2Z" fill="#d99132"/>
+                    <path d="M9 238V20h6v216" fill="#ffce6b" stroke-width=".6"/>
+                    <path d="m9 259 3 10 3-10Z" fill="#30241b"/>
+                    <rect x="2" y="15" width="20" height="16" rx="1" fill="#ccc4ae"/>
+                    <path d="M3 18h18M3 21h18M3 27h18" opacity=".55"/>
+                </svg>
+            </div>
+        </header>
+        <twig:Ornament/>
+        <section aria-labelledby="pick-game">
+            <div class="print-tools">
+                <h2 id="pick-game">{{ 'Избери игра'|trans }} <small aria-live="polite" data-printables-target="count">{{ games|length }}</small></h2>
+                <div role="group" aria-label="{{ 'Игри по пътека'|trans }}" data-printables-target="filters" hidden>
+                    <button class="path-pick path-pick-all" type="button" aria-pressed="true" data-path="" data-action="printables#filter">{{ 'Всички'|trans }}</button>
+                    {% for p in paths %}
+                        {% if p.slug in games|map(game => game.path) %}
+                            <button class="path-pick" type="button" aria-pressed="false" data-path="{{ p.slug }}" data-action="printables#filter">
+                                <twig:PathSeal :path="p" :size="24"/> {{ p.name|localize }}
+                            </button>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            <ol class="print-grid" role="list">
+                {% for slug, game in games %}
+                    <li id="sheet-{{ loop.index }}" data-printables-target="sheet" data-path="{{ game.path }}">
+                        <a class="print-thumbnail" href="{{ folder }}{{ slug }}.png" data-turbo="false"
+                           data-action="printables#preview" aria-label="{{ 'Преглед на играта'|trans }} · {{ game.title }}">
+                            <img src="{{ folder }}thumb/{{ slug }}.png" width="297" height="420" loading="lazy" decoding="async" alt="">
+                            <span>{{ icons.draw('zoom') }}</span>
+                        </a>
+                        <div class="print-info">
+                            <p class="print-meta"><b>№ {{ '%02d'|format(loop.index) }}</b> · {{ game.duration }}</p>
+                            <h3>{{ game.title }}</h3>
+                            <p class="print-intro">{{ game.intro }}</p>
+                            <div class="print-actions">
+                                <a class="btn btn-outline" href="{{ folder }}{{ slug }}.pdf" hreflang="{{ lang }}" download data-turbo="false"
+                                   aria-label="{{ 'Изтегли PDF'|trans }} · {{ game.title }}">{{ icons.draw('download') }} PDF</a>
+                                {% if game.rules %}
+                                    <a class="btn-link" href="{{ path('app_quest', {slug: slug}) }}" aria-label="{{ 'Правила'|trans }} · {{ game.title }}">{{ 'Правила'|trans }}</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ol>
+        </section>
+        <aside class="print-tips">
+            <p>{{ 'Печатай по един лист на страница. QR кодът долу води към правилата на играта.'|trans }}</p>
+            <p>{{ 'Принтерът реши да почива?'|trans }} <a class="btn-link" href="{{ path('app_quests') }}">{{ 'Виж всички куестове'|trans }}</a></p>
+        </aside>
+
+        <dialog class="print-view" aria-labelledby="print-name" data-printables-target="dialog"
+                data-action="click->printables#backdrop keydown.left->printables#previous keydown.right->printables#next">
+            <header>
+                <h2 id="print-name" aria-live="polite" data-printables-target="name"></h2>
+                <button type="button" autofocus data-action="printables#close" aria-label="{{ 'Затвори прегледа'|trans }}">×</button>
+            </header>
+            <a data-printables-target="full" target="_blank" rel="noopener" data-turbo="false" aria-label="{{ 'Отвори в пълен размер'|trans }}">
+                <img data-printables-target="image" alt="" width="1167" height="1650">
+            </a>
+            <footer>
+                <button type="button" data-action="printables#previous" aria-label="{{ 'Предишен лист'|trans }}">←</button>
+                <a class="btn" data-printables-target="download" data-turbo="false" download>{{ icons.draw('download') }} {{ 'Изтегли PDF'|trans }}</a>
+                <button type="button" data-action="printables#next" aria-label="{{ 'Следващ лист'|trans }}">→</button>
+            </footer>
+        </dialog>
+    </div>
+{% endblock %}

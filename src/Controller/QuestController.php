@@ -3,11 +3,14 @@
 namespace App\Controller;
 
 use App\Catalog\QuestCatalog;
+use App\Catalog\QuestSheets;
 use App\Entity\JournalEntry;
 use App\Entity\User;
 use App\Form\JournalEntryType;
 use App\Repository\JournalEntryRepository;
+use App\Repository\QuestRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -19,6 +22,18 @@ final class QuestController extends AbstractController
     public function index(): Response
     {
         return $this->render('quest/index.html.twig');
+    }
+
+    #[Route(['bg' => '/igri-za-razpechatvane', 'en' => '/en/printable-games'], name: 'app_printables', methods: ['GET'])]
+    public function printables(Request $request, QuestSheets $sheets, QuestRepository $quests, QuestCatalog $catalog): Response
+    {
+        $published = $quests->publishedQueryBuilder()->select('q.slug')->getQuery()->getSingleColumnResult();
+        $games = $sheets->edition($request->getLocale(), $published);
+
+        return $this->render('quest/printables.html.twig', [
+            'games' => $games,
+            'paths' => $catalog->paths(),
+        ]);
     }
 
     #[Route(['bg' => '/kuest/{slug}', 'en' => '/en/quest/{slug}'], name: 'app_quest', requirements: ['slug' => '[a-z0-9-]+'], methods: ['GET'])]

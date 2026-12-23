@@ -31,6 +31,7 @@ final readonly class IndexNowPages
             ->addSelect('p', 'a', 't')->join('q.path', 'p')
             ->leftJoin('q.additionalPaths', 'a')->leftJoin('q.tags', 't')
             ->orderBy('q.id', 'ASC')->getQuery()->getResult();
+        $published = array_map(fn ($quest) => $quest->getSlug(), $quests);
         $jokes = $this->jokes->findActive();
         $posts = $this->walls->findNewestFirst();
         // The web translation listener does not run in cron.
@@ -60,6 +61,7 @@ final readonly class IndexNowPages
                 $pages[$url] = self::digest([$card, $seo, $translate($quest->getBody()), $translate($quest->getMaterials()), $this->sheets->find($quest, $locale)['pdf'] ?? null]);
             }
             $pages[$path('app_quests')] = self::digest($list);
+            $pages[$path('app_printables')] = self::digest($this->sheets->edition($locale, $published));
 
             // Jokes share an archive URL. Rotating the daily pick is not an editorial change.
             $pages[$path('app_jokes')] = self::digest(array_map(fn ($j) => [

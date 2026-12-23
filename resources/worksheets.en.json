@@ -1,0 +1,134 @@
+{
+  "kartata-po-pamet": {
+    "title": "A map from memory",
+    "duration": "one afternoon",
+    "path": "vzor",
+    "intro": "Draw your neighbourhood from memory. Take a pen in another colour and walk the route to see what’s missing."
+  },
+  "tri-prognozi-za-denya": {
+    "title": "Three predictions for today",
+    "duration": "one day",
+    "path": "orakul",
+    "intro": "Seal three predictions in an envelope. Open it tonight, once the day has had its say."
+  },
+  "mitnitsa-za-predmeti": {
+    "title": "Anything to Declare?",
+    "duration": "10-15 min • 2+ players",
+    "path": "krivite-pateki",
+    "intro": "One spoon crosses the border. Another stays behind. Can you crack the customs officer’s secret rule?"
+  },
+  "mnogolikata-duma": {
+    "title": "A word of many faces",
+    "duration": "one day",
+    "path": "slovo",
+    "intro": "Follow a word for a day and catch it in as many different meanings as you can."
+  },
+  "sedem-zhalti-neshta": {
+    "title": "Seven yellow things",
+    "duration": "one day",
+    "path": "vzor",
+    "intro": "Spot seven yellow things on a familiar walk. Taxis are out of the running."
+  },
+  "kolko-minuti-do": {
+    "title": "How many minutes until…",
+    "duration": "one day",
+    "path": "orakul",
+    "intro": "Guess how long five everyday tasks will take. Then start the stopwatch."
+  },
+  "akustichna-kartografia": {
+    "title": "A Map Made of Sound",
+    "duration": "10 minutes",
+    "path": "vzor",
+    "intro": "Change seats and map how the sounds in the room move around you."
+  },
+  "chuzhdo-zanimanie": {
+    "title": "Somebody Else’s Job",
+    "duration": "20-30 minutes",
+    "path": "krivite-pateki",
+    "intro": "See one street through three professionals’ eyes. There’s an opening for a bench inspector."
+  },
+  "razkaz-v-chuzhdi-asotsiatsii": {
+    "title": "A Story in Borrowed Words",
+    "duration": "15 minutes • in pairs",
+    "path": "slovo",
+    "intro": "Trade four word associations each and turn them into two very different stories."
+  },
+  "predi-praga": {
+    "title": "On the Threshold",
+    "duration": "half a day",
+    "path": "orakul",
+    "intro": "How many people are inside? What does it smell like? Jot down your guesses before you open the door."
+  },
+  "den-na-lyavata-raka": {
+    "title": "Left-Hand Day",
+    "duration": "one day",
+    "path": "krivite-pateki",
+    "intro": "Give your other hand a turn with the pencil. Compare your handwriting at breakfast and bedtime."
+  },
+  "gradat-igrae-vav-film-ti-si-rezhisyora": {
+    "title": "Your City Stars in a Film. You Direct.",
+    "duration": "one day • with a camera",
+    "path": "vzor",
+    "intro": "Pick a film and take three photos of your city that could belong in it."
+  },
+  "tipologia-na-chakaneto": {
+    "title": "A Field Guide to Waiting",
+    "duration": "20–30 minutes",
+    "path": "vzor",
+    "intro": "Invent stories for three people at the bus stop. What if the bus never comes?"
+  },
+  "pozhelanie-bez-klisheta": {
+    "title": "A Wish Without the Clichés",
+    "duration": "15–20 minutes",
+    "path": "slovo",
+    "intro": "Six words take the day off. Write a personal greeting and cut out the card."
+  },
+  "kadar-pod-prikritie": {
+    "title": "Undercover Close-Up",
+    "duration": "10–15 minutes • two players",
+    "path": "vzor",
+    "intro": "Take a close-up. Your partner has three minutes and one hint to recreate your shot."
+  },
+  "chuzhd-izbor": {
+    "title": "You Choose for Me",
+    "duration": "one day",
+    "path": "krivite-pateki",
+    "intro": "Let someone else make the little decisions. Tonight, decide what you’d do again."
+  },
+  "nevidimiyat-poluchatel": {
+    "title": "The Invisible Recipient",
+    "duration": "20–30 minutes",
+    "path": "vzor",
+    "intro": "Look at the gift in a stranger’s hands. Imagine who will open it and what they’ll say."
+  },
+  "kotva-i-skitnik": {
+    "title": "The Anchor and the Wanderer",
+    "duration": "one conversation",
+    "path": "slovo",
+    "intro": "Catch the word that keeps coming back and the thing that keeps changing names."
+  },
+  "zvuk-bez-ime": {
+    "title": "A Sound Without a Name",
+    "duration": "10 minutes",
+    "path": "vzor",
+    "intro": "Close your eyes somewhere familiar. Can you trace that odd noise to its source?"
+  },
+  "razgovor-bez-chernova": {
+    "title": "An Unscripted Conversation",
+    "duration": "15–20 minutes",
+    "path": "slovo",
+    "intro": "Borrow words from each answer for your next question. How far can you get before “What about you?”"
+  },
+  "nekazanoto": {
+    "title": "Left Unsaid",
+    "duration": "one day",
+    "path": "orakul",
+    "intro": "Notice three pauses in conversation. Write one word for each, just for yourself."
+  },
+  "nov-pat-kam-vkashti": {
+    "title": "A New Way Home",
+    "duration": "one hour",
+    "path": "krivite-pateki",
+    "intro": "Walk home down an unfamiliar street and sketch three things you’d otherwise have missed."
+  }
+}

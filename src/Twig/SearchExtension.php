@@ -14,6 +14,7 @@ final class SearchExtension
     private const PAGES = [
         'app_home' => ['WebPage', 'Занималник'],
         'app_quests' => ['CollectionPage', 'Куестове'],
+        'app_printables' => ['CollectionPage', 'Игри за разпечатване', 'app_quests'],
         'app_path' => ['CollectionPage', null, 'app_quests'],
         'app_quest' => ['WebPage', null, 'app_quests'],
         'app_tarot' => ['WebPage', 'Таро карта на деня'],

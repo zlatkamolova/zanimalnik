@@ -20,6 +20,7 @@ final class PublicPagesTest extends WebDatabaseTestCase
         yield 'филтрирани' => ['/kuesti?pateka=slovo&trudnost=2&tag=s-tefter'];
         yield 'пътека Взор' => ['/pateki/vzor'];
         yield 'пътека Кривите пътеки' => ['/pateki/krivite-pateki'];
+        yield 'игри за разпечатване' => ['/igri-za-razpechatvane'];
         yield 'куест с PDF' => ['/kuest/mnogolikata-duma'];
         yield 'куест на кръстопът' => ['/kuest/nov-pat-kam-vkashti'];
         yield 'шега на деня' => ['/shega-na-denya'];
@@ -112,6 +113,52 @@ final class PublicPagesTest extends WebDatabaseTestCase
         // "Нов път към вкъщи" belongs to Кривите пътеки and also to Взор
         $this->client->request('GET', '/pateki/vzor');
         self::assertSelectorTextContains('.card-grid', 'Нов път към вкъщи');
+    }
+
+    public function testPrintableEditionAndLinksInBothLanguages(): void
+    {
+        $other = ['bg' => '/en/printable-games', 'en' => '/igri-za-razpechatvane'];
+        $this->client->request('GET', '/sitemap.xml');
+        $sitemap = (string) $this->client->getResponse()->getContent();
+        foreach (['bg' => '/igri-za-razpechatvane', 'en' => '/en/printable-games'] as $lang => $url) {
+            $english = 'en' === $lang;
+            $prefix = $english ? '/en/quest/' : '/kuest/';
+            self::assertStringContainsString('http://localhost'.$url.'</loc>', $sitemap);
+            $page = $this->client->request('GET', $url);
+            self::assertResponseIsSuccessful();
+            self::assertSelectorTextContains('h1', $english ? 'Printable games' : 'Игри за разпечатване');
+            self::assertSelectorExists('link[rel="canonical"][href="http://localhost'.$url.'"]');
+            self::assertSelectorExists('link[rel="alternate"][href="http://localhost'.$other[$lang].'"]');
+            self::assertSelectorExists('.language-switch[href^="'.$other[$lang].'?choose_language="]');
+            self::assertSelectorExists('footer a[href="'.$url.'"]');
+            self::assertSelectorExists('main a[href="'.$prefix.'kartata-po-pamet"]');
+            self::assertSelectorNotExists('main a[href="'.$prefix.'shepotat-na-stalbishteto"]');
+            self::assertSelectorNotExists('main a[href="'.$prefix.'chuzhd-izbor"]'); // absent from the sample database
+            self::assertSame('CollectionPage', json_decode($page->filter('script[type="application/ld+json"]')->text(), true)['@graph'][0]['@type']);
+            if ($english) {
+                self::assertDoesNotMatchRegularExpression('/\p{Cyrillic}/u', $page->filter('main')->text());
+            }
+            $book = '/worksheets/zanimalnik-'.$lang.'.pdf';
+            self::assertSelectorExists('main a[download][href="'.$book.'"]');
+            self::assertFileExists(__DIR__.'/../../public_html'.$book);
+            $files = $page->filter('.print-grid a[download]')->extract(['href']);
+            self::assertCount(22, array_unique($files));
+            self::assertSame('/worksheets/'.$lang.'/kartata-po-pamet.pdf', $files[0]);
+            self::assertSame('/worksheets/'.$lang.'/nov-pat-kam-vkashti.pdf', end($files));
+            foreach ($files as $pdf) {
+                self::assertStringStartsWith('/worksheets/'.$lang.'/', $pdf);
+                $preview = substr($pdf, 0, -4).'.png';
+                $thumbnail = dirname($pdf).'/thumb/'.basename($preview);
+                self::assertSelectorExists('a[href="'.$preview.'"] img[src="'.$thumbnail.'"]');
+                foreach ([$pdf, $preview, $thumbnail] as $file) {
+                    self::assertFileExists(__DIR__.'/../../public_html'.$file);
+                }
+            }
+            $this->client->request('GET', $english ? '/en/quests' : '/kuesti');
+            self::assertSelectorExists('main a[href="'.$url.'"]');
+            $this->client->request('GET', $prefix.'kartata-po-pamet');
+            self::assertSelectorExists('.quest-sheet a[href="'.$url.'"]');
+        }
     }
 
     public function testQuestPageShowsPdfBlockOnlyWhenThereIsAPdf(): void
@@ -312,7 +359,7 @@ final class PublicPagesTest extends WebDatabaseTestCase
         self::assertContains('http://localhost/virtualna-vrachka', $locs);
         self::assertContains('http://localhost/blog', $locs);
         self::assertNotContains('http://localhost/karta-na-denya/vapros', $locs);
-        self::assertCount(2 * (8 + 4 + 8 + 1 + 2 + 1), $locs, 'home, quests, about, tarot, guide, blog, joke, archive + 4 paths + 8 published quests + the wall of comments + the bureau of certificates and its register + the errand');
+        self::assertCount(2 * (9 + 4 + 8 + 1 + 2 + 1), $locs, 'home, quests, printables, about, tarot, guide, blog, joke, archive + 4 paths + 8 published quests + the wall of comments + the bureau of certificates and its register + the errand');
         self::assertContains('http://localhost/kuest/mnogolikata-duma', $locs);
 
         $this->client->request('GET', '/robots.txt');

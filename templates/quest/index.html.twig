@@ -9,6 +9,10 @@
     <header class="mx-auto max-w-3xl px-4 pt-12 pb-4 text-center">
         <h1 class="page-title">{{ 'Всички куестове'|trans }}</h1>
         <p class="page-lead">{{ 'Избери пътека, а после трудност или таг. Списъкът се променя веднага.'|trans }}</p>
+        <a class="printables-link" href="{{ path('app_printables') }}">
+            {% import '_icons.html.twig' as icons %}
+            {{ icons.draw('printer') }} {{ 'Игри за разпечатване'|trans }}
+        </a>
     </header>
     <div class="mx-auto max-w-6xl px-4 pb-12">
         <twig:QuestBrowser/>
