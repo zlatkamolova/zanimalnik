@@ -27,12 +27,24 @@ final class QuestController extends AbstractController
     #[Route(['bg' => '/igri-za-razpechatvane', 'en' => '/en/printable-games'], name: 'app_printables', methods: ['GET'])]
     public function printables(Request $request, QuestSheets $sheets, QuestRepository $quests, QuestCatalog $catalog): Response
     {
-        $published = $quests->publishedQueryBuilder()->select('q.slug')->getQuery()->getSingleColumnResult();
-        $games = $sheets->edition($request->getLocale(), $published);
-
         return $this->render('quest/printables.html.twig', [
-            'games' => $games,
+            'games' => $sheets->edition($request->getLocale(), $quests->publishedSlugs()),
             'paths' => $catalog->paths(),
+        ]);
+    }
+
+    #[Route(['bg' => '/kakvo-da-pravya-kogato-mi-e-skuchno', 'en' => '/en/what-to-do-when-bored'], name: 'app_ideas', methods: ['GET'])]
+    public function ideas(): Response
+    {
+        return $this->render('quest/ideas.html.twig');
+    }
+
+    #[Route(['bg' => '/igri-za-dvama', 'en' => '/en/games-for-two'], name: 'app_games_for_two', methods: ['GET'])]
+    public function gamesForTwo(Request $request, QuestSheets $sheets, QuestRepository $quests): Response
+    {
+        return $this->render('quest/for_two.html.twig', [
+            'edition' => $sheets->edition($request->getLocale(), $quests->publishedSlugs()),
+            'games' => QuestSheets::FOR_TWO,
         ]);
     }
 
@@ -56,6 +68,7 @@ final class QuestController extends AbstractController
         return $this->render('quest/show.html.twig', [
             'quest' => $quest,
             'journal' => $journal,
+            'for_two' => isset(QuestSheets::FOR_TWO[$slug]),
             'related' => $catalog->related($quest),
             'notes' => $entries->findPublicFor($quest),
         ]);

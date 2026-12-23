@@ -74,6 +74,9 @@
                     <li><twig:QuestCard :quest="challenge.quest"/></li>
                 {% endfor %}
             </ul>
+            <p class="mt-4 text-center">
+                <a class="btn-link" href="{{ path('app_ideas') }}">{{ 'title'|trans({}, 'ideas') }}</a>
+            </p>
         </section>
     {% endif %}
 

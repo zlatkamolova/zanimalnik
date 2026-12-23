@@ -4,7 +4,10 @@
 
 {% set file_name = 'download.file_name'|trans({'%number%': certificate.number}) %}
 
-{% block title %}{{ 'public.title'|trans({'%number%': certificate.number}) }}{% endblock %}
+{% block title %}
+    {% set feat = certificate.action|certificate_headline %}
+    {% if feat %}{{ feat }} – {% endif %}{{ 'public.title'|trans({'%number%': certificate.number}) }}
+{% endblock %}
 {% block description %}{{ 'public.description'|trans({'%number%': certificate.number, '%name%': certificate.name}) }}{% endblock %}
 {% block og_type %}article{% endblock %}
 {% block og_image %}

@@ -350,6 +350,32 @@ final class CertificateTest extends WebDatabaseTestCase
         self::assertSame('http://localhost/u/'.$certificate->getId(), (string) $result);
     }
 
+    public function testCertificateTitlesForSearchAndSharing(): void
+    {
+        $certificate = $this->certificate('Мила', "Спаси\nпоследното парче торта.");
+        $number = $certificate->getNumber();
+        foreach ([
+            self::FORM => 'Създай забавна грамота онлайн – безплатен PDF · Занималник',
+            '/en/certificates' => 'Free funny certificate maker – printable PDF · Zanimalnik',
+            '/udostoverenia/registar' => 'Забавни грамоти и удостоверения – публичен регистър · Занималник',
+            '/en/certificates/register' => 'Funny award certificates – public register · Zanimalnik',
+            '/u/'.$certificate->getId() => "Спаси последното парче торта – Удостоверение № $number · Занималник",
+            '/en/u/'.$certificate->getId() => "Спаси последното парче торта – Certificate No. $number · Zanimalnik",
+        ] as $url => $title) {
+            $page = $this->client->request('GET', $url);
+            self::assertResponseIsSuccessful();
+            self::assertSelectorTextSame('title', $title);
+            self::assertSame($title, $page->filter('meta[property="og:title"]')->attr('content'));
+            $graph = json_decode($page->filter('script[type="application/ld+json"]')->text(), true);
+            self::assertSame($title, $graph['@graph'][0]['name']);
+        }
+
+        $long = $this->certificate('Иво', str_repeat('Полива фикуса ', 10).'всяка сутрин.');
+        $this->client->request('GET', '/u/'.$long->getId());
+        self::assertSelectorTextContains('title', 'фикуса… – Удостоверение № '.$long->getNumber());
+        self::assertSelectorTextContains('.cert-action', 'всяка сутрин.');
+    }
+
     public function testThePublicPageShowsEveryCertificateThatIsNotHidden(): void
     {
         // whatever the check advises, the certificate stays public: its answer hides nothing
@@ -667,6 +693,8 @@ final class CertificateTest extends WebDatabaseTestCase
         self::assertSelectorTextContains('.journal-pages', 'Страница 1 от 2');
 
         $crawler = $this->client->request('GET', '/udostoverenia/registar?stranitsa=2');
+        self::assertSelectorTextContains('title', 'Страница 2 от 2');
+        self::assertSelectorExists('link[hreflang="en"][href="http://localhost/en/certificates/register?stranitsa=2"]');
         self::assertSame(['Име 1'], $crawler->filter('.cert-entry-name')->each(static fn (Crawler $name) => $name->text()));
 
         // a page that does not exist is the last one

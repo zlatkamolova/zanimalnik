@@ -2,9 +2,10 @@
 {% extends 'base.html.twig' %}
 {% trans_default_domain 'buro' %}
 
-{% block title %}{{ 'register.title'|trans }}{% endblock %}
+{% set alternate_params = page > 1 ? {stranitsa: page} : {} %}
+{% block title %}{{ 'register.search_title'|trans }}{% if page > 1 %} – {{ 'register.page'|trans({'%page%': page, '%pages%': pages}) }}{% endif %}{% endblock %}
 {% block description %}{{ 'register.description'|trans }}{% endblock %}
-{% block canonical %}{{ url('app_certificate_register', page > 1 ? {stranitsa: page} : {}) }}{% endblock %}
+{% block canonical %}{{ url('app_certificate_register', alternate_params) }}{% endblock %}
 
 {% block body %}
     <section class="mx-auto max-w-3xl px-4 py-12">
