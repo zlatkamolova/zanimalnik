@@ -27,11 +27,17 @@
         </nav>
         <div class="site-tools">
             {{ include('_language.html.twig') }}
+            {% if oracleLogin|default(false) %}
+            <button type="submit" class="site-account" form="oracle" name="login" value="1" formnovalidate aria-label="{{ 'Вход'|trans }}">
+                {{ icons.draw('profile') }}<span>{{ 'Вход'|trans }}</span>
+            </button>
+            {% else %}
             <a class="site-account" href="{{ path(user ? 'app_profile' : 'app_user_login') }}"
                {{ route == (user ? 'app_profile' : 'app_user_login') ? 'aria-current="page"' }}
                aria-label="{{ user ? ('Профил'|trans) : ('Вход'|trans) }}" title="{{ user ? ('Профил'|trans) : ('Вход'|trans) }}">
                 {{ icons.draw('profile') }}{% if not user %}<span>{{ 'Вход'|trans }}</span>{% endif %}
             </a>
+            {% endif %}
         </div>
     </div>
 </header>

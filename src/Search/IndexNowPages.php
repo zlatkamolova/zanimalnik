@@ -62,7 +62,7 @@ final readonly class IndexNowPages
             }
             $pages[$path('app_quests')] = self::digest($list);
             $edition = $this->sheets->edition($locale, $published);
-            $pages[$path('app_printables')] = self::digest($edition);
+            $pages[$path('app_printables')] = self::digest($this->sheets->catalogue($locale, $edition, $quests, $translate));
             $pairs = [];
             foreach (QuestSheets::FOR_TWO as $slug => $game) {
                 $pairs[$slug] = [$edition[$slug], array_map(

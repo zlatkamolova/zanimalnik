@@ -45,6 +45,16 @@
         display: block; position: relative; align-self: center; cursor: zoom-in;
         box-shadow: 0 1px 3px #3a240f33, 0 6px 13px #3a240f20; transition: transform .18s;
     }
+    .print-file {
+        align-self: center; display: grid; place-content: center; justify-items: center;
+        gap: .6rem; aspect-ratio: 210 / 297; font-size: .82rem; font-weight: 700;
+        background: var(--parchment-deep); outline: 1px solid var(--rule); outline-offset: -6px;
+        box-shadow: var(--shadow); color: var(--accent); text-decoration: none;
+    }
+    .print-file svg { width: 2rem; height: 2rem; }
+    .print-file:is(:hover, :focus-visible) { outline-color: currentColor; }
+    .print-info { min-width: 0; overflow-wrap: anywhere; }
+    .print-info .translation-pending { margin-bottom: .8rem; }
     .print-thumbnail img { width: 100%; }
     .print-thumbnail span {
         position: absolute; bottom: -.35rem; right: -.35rem; display: grid; place-items: center;
@@ -93,7 +103,7 @@
     @media (max-width: 30rem) {
         .print-grid { gap: .9rem; }
         .print-grid li:not([hidden]) { grid-template-columns: 29% 1fr; padding: 1rem .85rem; gap: .95rem; }
-        .print-thumbnail { align-self: start; margin-top: .2rem; }
+        .print-thumbnail, .print-file { align-self: start; margin-top: .2rem; }
         .print-info h3 { font-size: 1.45rem; }
         .print-intro { font-size: .875rem; margin-bottom: .6rem; }
         .print-actions { gap: .95rem; flex-wrap: wrap; font-size: .875rem; }

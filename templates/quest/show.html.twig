@@ -51,7 +51,7 @@
                     <h2 id="sheet-title" class="sheet-title">{{ 'Листът на куеста'|trans }}</h2>
                     <p>{{ 'Разпечатай го и попълвай в движение. Свободен е — без регистрация.'|trans }}</p>
                     {% if sheet.locale != app.request.locale %}
-                        <small class="translation-pending" lang="en">{{ 'На български · Очаквай превод'|trans }}</small>
+                        <small class="translation-pending">{{ sheet.locale == 'bg' ? ('На български · Очаквай превод'|trans) : ('PDF на английски'|trans) }}</small>
                     {% endif %}
                     <p>
                         <a href="{{ sheet.pdf }}" hreflang="{{ sheet.locale }}" class="btn" download data-turbo="false">

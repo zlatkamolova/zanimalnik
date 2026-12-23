@@ -162,7 +162,7 @@ final class ChallengeTest extends WebDatabaseTestCase
         self::assertSelectorNotExists('.duel-invite');
         $this->client->request('POST', self::ASK, ['_token' => $page->filter('#vrachka input[name="_token"]')->attr('value'),
             'question' => 'Как?', 'guess' => 'Днес']);
-        self::assertResponseRedirects('/vhod');
+        self::assertResponseStatusCodeSame(403);
         $this->client->loginUser($this->player);
         $page = $this->client->request('GET', self::ASK);
         $this->client->request('POST', self::ASK, ['_token' => $page->filter('#vrachka input[name="_token"]')->attr('value'),

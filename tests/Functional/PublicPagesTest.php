@@ -117,6 +117,38 @@ final class PublicPagesTest extends WebDatabaseTestCase
         self::assertSelectorTextContains('.card-grid', 'Нов път към вкъщи');
     }
 
+    public function testCatalogueUsesPublishedSheetsAndKeepsBookNumbersAndLanguage(): void
+    {
+        $printed = $this->em->getRepository(Quest::class)->findOneBy(['slug' => 'kartata-po-pamet']);
+        $printed->setPdfPath('override.pdf')->setPrintDescription('Ново описание');
+        foreach (['first', 'second', 'draft', 'future', 'without'] as $slug) {
+            $quest = (new Quest())->setTitle('Игра '.$slug)->setSlug($slug)->setPath($printed->getPath())
+                ->setDuration('5 минути')->setSummary('Описание '.$slug)->setIsPublished('draft' !== $slug)
+                ->setPublishedAt(new \DateTimeImmutable('future' === $slug ? 'tomorrow' : ('first' === $slug ? '-2 days' : 'yesterday')))
+                ->setPdfPath('without' === $slug ? null : $slug.'.pdf')->setPrintDescription('   ');
+            $this->em->persist($quest);
+        }
+        $this->em->flush();
+        $this->em->getConnection()->insert('english_translations', [
+            'id' => hash('sha256', "content\0Ново описание"), 'domain' => 'content',
+            'source' => 'Ново описание', 'translation' => 'Revised introduction',
+        ]);
+        $page = $this->client->request('GET', '/igri-za-razpechatvane');
+        self::assertSelectorCount(24, '.print-grid li');
+        self::assertSelectorTextContains('.print-cover a[download]', '22 игри');
+        self::assertSelectorTextContains('.print-spec', '22 страници');
+        self::assertSame(['Описание second', 'Описание first', 'Ново описание'],
+            array_slice($page->filter('.print-intro')->extract(['_text']), 0, 3));
+        self::assertSelectorExists('#sheet-1 a[download][href="/uploads/quests/pdf/override.pdf"]');
+        self::assertSelectorNotExists('#sheet-1 img');
+        self::assertSelectorExists('#sheet-second a[href="/kuest/second"]');
+        $this->client->request('GET', '/en/printable-games');
+        self::assertSelectorTextSame('#sheet-1 .print-intro', 'Revised introduction');
+        self::assertSelectorExists('#sheet-1 a[download][href="/worksheets/en/kartata-po-pamet.pdf"]');
+        self::assertSelectorExists('#sheet-second a[download][hreflang="bg"]');
+        self::assertSelectorTextContains('#sheet-second .translation-pending', 'In Bulgarian');
+    }
+
     public function testPrintableEditionAndLinksInBothLanguages(): void
     {
         $other = ['bg' => '/en/printable-games', 'en' => '/igri-za-razpechatvane'];

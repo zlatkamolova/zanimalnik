@@ -41,11 +41,11 @@ final class AdminQuestUploadTest extends WebDatabaseTestCase
         return new UploadedFile($file, 'корица.jpg', 'image/jpeg', null, true);
     }
 
-    private function pdf(): UploadedFile
+    private function pdf(string $name = 'list.pdf'): UploadedFile
     {
-        copy(\dirname(__DIR__, 2).'/resources/seed/mnogolikata-duma.pdf', $file = $this->tmp.'/list.pdf');
+        copy(\dirname(__DIR__, 2).'/resources/seed/mnogolikata-duma.pdf', $file = $this->tmp.'/'.$name);
 
-        return new UploadedFile($file, 'list.pdf', 'application/pdf', null, true);
+        return new UploadedFile($file, $name, 'application/pdf', null, true);
     }
 
     private function newQuestForm(array $values, array $files): void
@@ -65,13 +65,14 @@ final class AdminQuestUploadTest extends WebDatabaseTestCase
 
         $this->newQuestForm([
             'Quest[title]' => 'Ехо в стълбището',
+            'Quest[printDescription]' => 'Един лист за ехото.',
             'Quest[summary]' => 'Слушай как отговаря сградата.',
             'Quest[body]' => '<p>Тяло на куеста.</p><h2>Правила</h2><ul><li>Едно</li></ul>',
             'Quest[path]' => (string) $slovo->getId(),
             'Quest[difficulty]' => '2',
             'Quest[duration]' => 'една вечер',
             'Quest[isPublished]' => true,
-        ], ['coverImagePath' => $this->jpeg(2400, 1600), 'pdfPath' => $this->pdf()]);
+        ], ['coverImagePath' => $this->jpeg(2400, 1600), 'pdfPath' => $this->pdf(), 'pdfEnPath' => $this->pdf('sheet.pdf')]);
 
         self::assertResponseRedirects();
 
@@ -86,6 +87,11 @@ final class AdminQuestUploadTest extends WebDatabaseTestCase
         $coverDir = static::getContainer()->getParameter('app.quest_cover_dir');
         $pdfDir = static::getContainer()->getParameter('app.quest_pdf_dir');
         self::assertFileExists($pdfDir.'/'.$quest->getPdfPath());
+        self::assertFileExists($pdfDir.'/'.$quest->getPdfEnPath());
+        self::assertNotSame($quest->getPdfPath(), $quest->getPdfEnPath());
+        self::assertSame('Един лист за ехото.', $quest->getPrintDescription());
+        $entries = static::getContainer()->get(\App\Translation\EnglishCatalogue::class)->entries();
+        self::assertContains('Един лист за ехото.', array_column($entries, 'original'));
         [$w, $h] = getimagesize($coverDir.'/'.$quest->getCoverImagePath());
         self::assertSame([1600, 1067], [$w, $h]);
         self::assertFileExists($coverDir.'/'.CoverImageProcessor::cardFileName($quest->getCoverImagePath()));
@@ -97,6 +103,13 @@ final class AdminQuestUploadTest extends WebDatabaseTestCase
         self::assertSelectorTextContains('.quest-sheet a[download]', 'Изтегли листа на куеста');
         self::assertSelectorExists('.pdf-preview object[type="application/pdf"]');
         self::assertSelectorExists('img.quest-cover[alt*="Ехо в стълбището"]');
+        $this->client->request('GET', '/igri-za-razpechatvane');
+        self::assertSelectorTextSame('.print-grid li:first-child .print-intro', 'Един лист за ехото.');
+        self::assertSelectorExists('.print-grid li:first-child a[download][href="/uploads/quests/pdf/'.$quest->getPdfPath().'"]');
+        foreach (['/en/printable-games', '/en/quest/eho-v-stalbishteto'] as $url) {
+            $this->client->request('GET', $url);
+            self::assertSelectorExists('a[download][hreflang="en"][href="/uploads/quests/pdf/'.$quest->getPdfEnPath().'"]');
+        }
     }
 
     public function testDraftStaysHiddenUntilPublished(): void

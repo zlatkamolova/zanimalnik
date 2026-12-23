@@ -62,30 +62,72 @@ final readonly class QuestSheets
         return $games;
     }
 
+    /**
+     * Keep page numbers and blurbs of the printed edition even where online rules are unavailable.
+     * New, published sheets go before the book. An upload for an existing page replaces its link.
+     *
+     * @param list<Quest> $quests
+     */
+    public function catalogue(string $locale, array $edition, array $quests, callable $translate): array
+    {
+        $number = 0;
+        foreach ($edition as $slug => &$game) {
+            $base = '/worksheets/'.$locale.'/'.$slug;
+            $game['number'] = ++$number;
+            $game['sheet'] = ['pdf' => $base.'.pdf', 'preview' => $base.'.png', 'locale' => $locale];
+        }
+        unset($game);
+
+        usort($quests, static fn (Quest $a, Quest $b) => [$b->getPublishedAt(), $b->getId()] <=> [$a->getPublishedAt(), $a->getId()]);
+        $extras = [];
+        foreach ($quests as $quest) {
+            $sheet = $this->find($quest, $locale);
+            if (!$sheet) {
+                continue;
+            }
+            $slug = $quest->getSlug();
+            $intro = $quest->getPrintDescription();
+            if (isset($edition[$slug])) {
+                $edition[$slug]['sheet'] = $sheet;
+                if (null !== $intro) {
+                    $edition[$slug]['intro'] = $translate($intro);
+                }
+                continue;
+            }
+            $extras[$slug] = [
+                'number' => null, 'sheet' => $sheet, 'rules' => true,
+                'path' => $quest->getPath()->getSlug(),
+                'title' => $translate($quest->getTitle()),
+                'duration' => $translate($quest->getDuration()),
+                'intro' => $translate($intro ?? $quest->getSummary()),
+            ];
+        }
+
+        return $extras + $edition;
+    }
+
     /** @return array{pdf: string, preview: ?string, locale: string}|null */
     #[AsTwigFunction('quest_sheet')]
     public function find(Quest $quest, string $locale): ?array
     {
-        $slug = $quest->getSlug();
-        $upload = $quest->getPdfPath();
-        // The original sample PDFs were copied into uploads by the seeder.
-        // Keep real admin uploads as overrides for the Bulgarian edition.
-        $sample = in_array($upload, ['kartata-po-pamet.pdf', 'mnogolikata-duma.pdf'], true);
-        $custom = $upload ? ['pdf' => '/uploads/quests/pdf/'.rawurlencode($upload), 'preview' => null, 'locale' => 'bg'] : null;
-        foreach ('en' === $locale ? ['en', 'bg'] : ['bg'] as $lang) {
-            if ('bg' === $lang && $custom && !$sample) {
-                return $custom;
-            }
-            $base = '/worksheets/'.$lang.'/'.rawurlencode((string) $slug);
-            if (is_file($this->publicDir.$base.'.pdf')) {
+        $uploads = ['bg' => $quest->getPdfPath(), 'en' => $quest->getPdfEnPath()];
+        foreach ('en' === $locale ? ['en', 'bg'] : ['bg', 'en'] as $lang) {
+            $upload = $uploads[$lang];
+            // Two early samples in uploads were superseded by the printed edition.
+            $sample = 'bg' === $lang && in_array($upload, ['kartata-po-pamet.pdf', 'mnogolikata-duma.pdf'], true);
+            $base = '/worksheets/'.$lang.'/'.rawurlencode((string) $quest->getSlug());
+            if ((!$upload || $sample) && is_file($this->publicDir.$base.'.pdf')) {
                 return [
                     'pdf' => $base.'.pdf',
                     'preview' => is_file($this->publicDir.$base.'.png') ? $base.'.png' : null,
                     'locale' => $lang,
                 ];
             }
+            if ($upload) {
+                return ['pdf' => '/uploads/quests/pdf/'.rawurlencode($upload), 'preview' => null, 'locale' => $lang];
+            }
         }
 
-        return $custom;
+        return null;
     }
 }

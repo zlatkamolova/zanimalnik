@@ -18,7 +18,7 @@ final class EnglishCatalogue
 
     private const SOURCES = [
         'quests' => ['SELECT name, description FROM paths', 'SELECT name FROM tags', 'SELECT name FROM sign_roles',
-            'SELECT title, summary, duration, materials, body FROM quests'],
+            'SELECT title, summary, print_description, duration, materials, body FROM quests'],
         'jokes' => ['SELECT text, image_alt FROM jokes'],
         'tarot' => ['SELECT name, keywords, meaning, task FROM tarot_meaning ORDER BY card_id, reversed'],
         'walls' => ['SELECT title, body FROM walls'],

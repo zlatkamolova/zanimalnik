@@ -48,7 +48,7 @@ final class RegistrationController extends AbstractController
             if (!$browser || !$readings->guestsReady()) {
                 return $this->redirectToRoute('app_tarot_question');
             }
-            $guest = new GuestPass($browser, (string) $request->getClientIp(), $day, $secret);
+            $guest = new GuestPass($browser, $day, $secret);
             $reading = $readings->find($guest, $day);
             if (!$reading || $reading['busy']) {
                 return $this->redirectToRoute('app_tarot_question');

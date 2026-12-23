@@ -63,7 +63,7 @@
     <body class="flex min-h-screen flex-col antialiased">
         <a href="#main" class="skip-link">{{ 'Към съдържанието'|trans }}</a>
 
-        {{ include('_navigation.html.twig', {route: app.request.attributes.get('_route') ?? '', language_route: language_route|default(null)}, with_context = false) }}
+        {{ include('_navigation.html.twig', {route: app.request.attributes.get('_route') ?? '', language_route: language_route|default(null), oracleLogin: oracleLogin|default(false)}, with_context = false) }}
 
         <main id="main" class="flex-1">
             {% block body %}{% endblock %}

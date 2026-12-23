@@ -54,13 +54,6 @@ final readonly class Readings
         }
     }
 
-    public function networkUsed(GuestPass $guest, string $day): bool
-    {
-        return (bool) $this->db->fetchOne('SELECT 1 FROM tarot_guest_reading WHERE draw_date = ? AND ip_hash = ?',
-            [$day, $guest->network]);
-    }
-
-    // The IP hash only limits submissions. It never gives access to another browser's reading.
     private function owner(int|GuestPass $user): array
     {
         return $user instanceof GuestPass
@@ -184,13 +177,10 @@ final readonly class Readings
                     return false;
                 }
                 if ($user instanceof GuestPass) {
-                    if ($this->networkUsed($user, $day)) {
-                        return false;
-                    }
                     $this->db->executeStatement('INSERT INTO tarot_guest_reading
-                        (browser_hash, ip_hash, draw_date, card_id, reversed, question, model, created_at, attempts)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), 0)',
-                        [$user->browser, $user->network, $day, random_int(0, 77), random_int(0, 1), $question, $this->oracle->model]);
+                        (browser_hash, draw_date, card_id, reversed, question, model, created_at, attempts)
+                        VALUES (?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), 0)',
+                        [$user->browser, $day, random_int(0, 77), random_int(0, 1), $question, $this->oracle->model]);
                 } else {
                     $inserted = $this->db->executeStatement('INSERT INTO tarot_reading
                         (user_id, draw_date, card_id, reversed, question, model, created_at, attempts)
