@@ -106,7 +106,7 @@ final readonly class QuestSheets
         return $extras + $edition;
     }
 
-    /** @return array{pdf: string, preview: ?string, locale: string}|null */
+    /** @return array{pdf: string, preview: ?string, pages?: list<string>, locale: string}|null */
     #[AsTwigFunction('quest_sheet')]
     public function find(Quest $quest, string $locale): ?array
     {
@@ -117,11 +117,15 @@ final readonly class QuestSheets
             $sample = 'bg' === $lang && in_array($upload, ['kartata-po-pamet.pdf', 'mnogolikata-duma.pdf'], true);
             $base = '/worksheets/'.$lang.'/'.rawurlencode((string) $quest->getSlug());
             if ((!$upload || $sample) && is_file($this->publicDir.$base.'.pdf')) {
-                return [
-                    'pdf' => $base.'.pdf',
-                    'preview' => is_file($this->publicDir.$base.'.png') ? $base.'.png' : null,
-                    'locale' => $lang,
-                ];
+                $pages = [];
+                if (is_file($this->publicDir.$base.'.png')) {
+                    $pages[] = $base.'.png';
+                    for ($n = 2; is_file($this->publicDir.$base.'-'.$n.'.png'); ++$n) {
+                        $pages[] = $base.'-'.$n.'.png';
+                    }
+                }
+
+                return ['pdf' => $base.'.pdf', 'preview' => $pages[0] ?? null, 'pages' => $pages, 'locale' => $lang];
             }
             if ($upload) {
                 return ['pdf' => '/uploads/quests/pdf/'.rawurlencode($upload), 'preview' => null, 'locale' => $lang];
