@@ -9,7 +9,7 @@ import json
 import subprocess
 
 root = Path(__file__).resolve().parents[2]
-slug = "tayni-zli-kovarni-zamisli"
+editions = {"fortunes": "tayni-zli-kovarni-zamisli", "office": "ofis-kasmetcheta"}
 for key, f in [
     ("r", "Manrope-Regular"),
     ("b", "Manrope-SemiBold"),
@@ -118,133 +118,159 @@ def eye(x, y):
         )
 
 
-for lang in ["bg", "en"]:
-    en = lang == "en"
-    fortunes = json.loads(Path(__file__).with_name(f"fortunes.{lang}.json").read_text())
-    assert len(fortunes) == 20
-    title = "Secret Plots & Wicked Schemes" if en else "Тайни зли коварни замисли"
-    output = root / "public_html/worksheets" / lang
-    pdf = output / (slug + ".pdf")
-    c = canvas.Canvas(str(pdf), pagesize=A4, invariant=1)
-    c.setTitle(title)
-    c.setAuthor("Zanimalnik" if en else "Занималник")
-    for page in range(2):
-        text(
-            L,
-            H - 32,
-            "Z A N I M A L N I K    /    D E T O U R S"
-            if en
-            else "З А Н И М А Л Н И К    /    К Р И В И Т Е   П Ъ Т Е К И",
-            "b",
-            8.4,
-            gold,
-            "left",
+for edition, slug in editions.items():
+    for lang in ["bg", "en"]:
+        office = edition == "office"
+        en = lang == "en"
+        fortunes = json.loads(
+            Path(__file__).with_name(f"{edition}.{lang}.json").read_text()
         )
-        text(
-            R,
-            H - 32,
-            (
-                "FORTUNES WITH FINE PRINT     %d / 2"
+        assert len(fortunes) == 20
+        title = "Secret Plots & Wicked Schemes" if en else "Тайни зли коварни замисли"
+        if office:
+            title = "Office Fortunes" if en else "Офис късметчета"
+        output = root / "public_html/worksheets" / lang
+        pdf = output / (slug + ".pdf")
+        c = canvas.Canvas(str(pdf), pagesize=A4, invariant=1)
+        c.setTitle(title)
+        c.setAuthor("Zanimalnik" if en else "Занималник")
+        for page in range(2):
+            text(
+                L,
+                H - 32,
+                "Z A N I M A L N I K    /    D E T O U R S"
                 if en
-                else "КЪСМЕТЧЕТА С ДРЕБЕН ШРИФТ     %d / 2"
+                else "З А Н И М А Л Н И К    /    К Р И В И Т Е   П Ъ Т Е К И",
+                "b",
+                8.4,
+                gold,
+                "left",
             )
-            % (page + 1),
-            "b",
-            8.3,
-            gray,
-            "right",
-        )
-        text(L, H - 61, title, "t", 29, ink, "left")
-        eye(R - 17, H - 52)
-        for i, st in enumerate(
-            [
-                "Pick a slip. Read just the fortune on the outside aloud. Unfold it and read the rest in silence.",
-                "Carry out your secret scheme straight away. Then show everyone the slip.",
-            ]
-            if en
-            else [
-                "Изтегли едно. Прочети на глас само късмета отвън. Разгъни и прочети останалото наум.",
-                "Изпълни тайния замисъл веднага. После покажи листчето на останалите.",
-            ]
-        ):
-            text(L, H - 77 - 13 * i, st, "r", 10.2, gray, "left")
-        for i, (fortune, twist, task) in enumerate(
-            fortunes[10 * page : 10 * page + 10]
-        ):
-            y = top - h * (i + 1)
-            cy = y + h / 2
-            c.setFillColor(col(pale))
-            c.rect(L + 3, y + 3, a - 6, h - 6, stroke=0, fill=1)
-            for dy in (-1, 1):
-                star(L + a / 2, cy + dy * 25, 3.8)
-                for dx in (-1, 1):
-                    line(
-                        L + a / 2 + dx * 7,
-                        cy + dy * 25,
-                        L + a / 2 + dx * 27,
-                        cy + dy * 25,
-                        gold,
-                        0.42,
+            text(
+                R,
+                H - 32,
+                (
+                    (
+                        ("TERMS APPLY" if en else "ВАЖИ ПРИ ИЗПЪЛНЕНИЕ НА УСЛОВИЯТА")
+                        if office
+                        else (
+                            "FORTUNES WITH FINE PRINT"
+                            if en
+                            else "КЪСМЕТЧЕТА С ДРЕБЕН ШРИФТ"
+                        )
                     )
-            block(L + a / 2, cy, fortune, "t", 14.6, a - 21, 3, 1.00, ink)
-            block(L + 1.5 * a, cy, twist, "b", 10.6, a - 20, 4, 1.26, red)
-            block(L + 2.5 * a, cy, task, "r", 10.1, a - 17, 5, 1.19, ink)
-        for i in range(11):
-            line(L, top - i * h, R, top - i * h, "#7D8D91", 0.57)
-        for x in (L, R):
-            line(x, top, x, bottom, "#7D8D91", 0.57)
-        for x in (L + a, R - a):
-            line(x, top, x, bottom, "#988777", 0.58, [2, 3])
-        text(
-            L,
-            34,
-            "Print single-sided. Cut along the solid lines. Fold the right panel over the middle one,"
-            if en
-            else "Печатай едностранно. Изрежи лентите по плътните линии. Сгъни дясната част върху средната,",
-            "b",
-            9,
-            gray,
-            "left",
-        )
-        text(
-            L,
-            22,
-            "then tuck both behind the fortune. Shuffle the slips and put them in a bowl."
-            if en
-            else "после прибери двете заедно зад късмета. Разбъркай и сложи в купа.",
-            "b",
-            9,
-            gray,
-            "left",
-        )
-        text(R, 22, "zanimalnik.com", "b", 9, gold, "right")
-        c.showPage()
-    c.save()
-    for page in [1, 2]:
-        target = output / (slug if page == 1 else slug + "-2")
+                    + "     %d / 2"
+                )
+                % (page + 1),
+                "b",
+                8.3,
+                gray,
+                "right",
+            )
+            text(L, H - 61, title, "t", 29, ink, "left")
+            eye(R - 17, H - 52)
+            instructions = (
+                [
+                    "Pick a slip. Read just the fortune on the outside aloud. Unfold it and read the rest in silence.",
+                    "Carry out your secret scheme straight away. Then show everyone the slip.",
+                ]
+                if en
+                else [
+                    "Изтегли едно. Прочети на глас само късмета отвън. Разгъни и прочети останалото наум.",
+                    "Изпълни тайния замисъл веднага. После покажи листчето на останалите.",
+                ]
+            )
+            if office:
+                instructions = (
+                    [
+                        "Pick a slip and read your prediction aloud. Open it to find out how to make it come true.",
+                        "Read the fine print to your colleagues. Your line manager’s approval is entirely optional.",
+                    ]
+                    if en
+                    else [
+                        "Изтегли късметче и прочети прогнозата на глас. Разгъни листчето, за да видиш как да я сбъднеш.",
+                        "Прочети и дребния шрифт на колегите. Одобрението на прекия ръководител е по желание.",
+                    ]
+                )
+            for i, st in enumerate(instructions):
+                text(L, H - 77 - 13 * i, st, "r", 10.2, gray, "left")
+            for i, (fortune, twist, task) in enumerate(
+                fortunes[10 * page : 10 * page + 10]
+            ):
+                y = top - h * (i + 1)
+                cy = y + h / 2
+                c.setFillColor(col(pale))
+                c.rect(L + 3, y + 3, a - 6, h - 6, stroke=0, fill=1)
+                for dy in (-1, 1):
+                    star(L + a / 2, cy + dy * 25, 3.8)
+                    for dx in (-1, 1):
+                        line(
+                            L + a / 2 + dx * 7,
+                            cy + dy * 25,
+                            L + a / 2 + dx * 27,
+                            cy + dy * 25,
+                            gold,
+                            0.42,
+                        )
+                block(L + a / 2, cy, fortune, "t", 14.6, a - 21, 3, 1.00, ink)
+                block(L + 1.5 * a, cy, twist, "b", 10.6, a - 20, 4, 1.26, red)
+                block(L + 2.5 * a, cy, task, "r", 10.1, a - 17, 5, 1.19, ink)
+            for i in range(11):
+                line(L, top - i * h, R, top - i * h, "#7D8D91", 0.57)
+            for x in (L, R):
+                line(x, top, x, bottom, "#7D8D91", 0.57)
+            for x in (L + a, R - a):
+                line(x, top, x, bottom, "#988777", 0.58, [2, 3])
+            text(
+                L,
+                34,
+                "Print single-sided. Cut along the solid lines. Fold the right panel over the middle one,"
+                if en
+                else "Печатай едностранно. Изрежи лентите по плътните линии. Сгъни дясната част върху средната,",
+                "b",
+                9,
+                gray,
+                "left",
+            )
+            text(
+                L,
+                22,
+                "then tuck both behind the fortune. Shuffle the slips and put them in a bowl."
+                if en
+                else "после прибери двете заедно зад късмета. Разбъркай и сложи в купа.",
+                "b",
+                9,
+                gray,
+                "left",
+            )
+            text(R, 22, "zanimalnik.com", "b", 9, gold, "right")
+            c.showPage()
+        c.save()
+        for page in [1, 2]:
+            target = output / (slug if page == 1 else slug + "-2")
+            subprocess.run(
+                [
+                    "pdftoppm",
+                    "-png",
+                    "-singlefile",
+                    "-f",
+                    str(page),
+                    "-scale-to",
+                    "1650",
+                    str(pdf),
+                    str(target),
+                ],
+                check=True,
+            )
         subprocess.run(
             [
                 "pdftoppm",
                 "-png",
                 "-singlefile",
-                "-f",
-                str(page),
                 "-scale-to",
-                "1650",
+                "420",
                 str(pdf),
-                str(target),
+                str(output / "thumb" / slug),
             ],
             check=True,
         )
-    subprocess.run(
-        [
-            "pdftoppm",
-            "-png",
-            "-singlefile",
-            "-scale-to",
-            "420",
-            str(pdf),
-            str(output / "thumb" / slug),
-        ],
-        check=True,
-    )

@@ -58,7 +58,7 @@ final class EditorialImportTest extends WebDatabaseTestCase
     {
         $this->loadFixtures();
         $db = $this->em->getConnection();
-        $slug = 'tayni-zli-kovarni-zamisli';
+
         require_once __DIR__.'/../../migrations/Version20261224130000.php';
         for ($i = 0; $i < 2; ++$i) {
             $migration = new Version20261224130000($db, new NullLogger());
@@ -68,25 +68,31 @@ final class EditorialImportTest extends WebDatabaseTestCase
             }
         }
 
-        self::assertSame(1, (int) $db->fetchOne('SELECT COUNT(*) FROM quests WHERE slug = ?', [$slug]));
-        foreach (['bg' => '/kuest/', 'en' => '/en/quest/'] as $lang => $prefix) {
-            $base = '/worksheets/'.$lang.'/'.$slug;
-            $title = 'en' === $lang ? 'Secret Plots & Wicked Schemes' : 'Тайни зли коварни замисли';
-            $page = $this->client->request('GET', $prefix.$slug);
-            self::assertResponseIsSuccessful();
-            self::assertSelectorTextSame('h1', $title);
-            self::assertSelectorCount(3, '.prose-quest ol li');
-            self::assertSelectorNotExists('.translation-pending');
-            self::assertSelectorExists('a[download][href="'.$base.'.pdf"]');
-            self::assertSame([$base.'.png', $base.'-2.png'], $page->filter('.pdf-preview img')->extract(['src']));
-            foreach ([$base.'.pdf', $base.'.png', $base.'-2.png', '/worksheets/'.$lang.'/thumb/'.$slug.'.png'] as $file) {
-                self::assertFileExists(__DIR__.'/../../public_html'.$file);
+        $games = [
+            'tayni-zli-kovarni-zamisli' => ['bg' => 'Тайни зли коварни замисли', 'en' => 'Secret Plots & Wicked Schemes'],
+            'ofis-kasmetcheta' => ['bg' => 'Офис късметчета', 'en' => 'Office Fortunes'],
+        ];
+        foreach ($games as $slug => $titles) {
+            self::assertSame(1, (int) $db->fetchOne('SELECT COUNT(*) FROM quests WHERE slug = ?', [$slug]));
+            foreach (['bg' => '/kuest/', 'en' => '/en/quest/'] as $lang => $prefix) {
+                $base = '/worksheets/'.$lang.'/'.$slug;
+                $title = $titles[$lang];
+                $page = $this->client->request('GET', $prefix.$slug);
+                self::assertResponseIsSuccessful();
+                self::assertSelectorTextSame('h1', $title);
+                self::assertSelectorCount(3, '.prose-quest ol li');
+                self::assertSelectorNotExists('.translation-pending');
+                self::assertSelectorExists('a[download][href="'.$base.'.pdf"]');
+                self::assertSame([$base.'.png', $base.'-2.png'], $page->filter('.pdf-preview img')->extract(['src']));
+                foreach ([$base.'.pdf', $base.'.png', $base.'-2.png', '/worksheets/'.$lang.'/thumb/'.$slug.'.png'] as $file) {
+                    self::assertFileExists(__DIR__.'/../../public_html'.$file);
+                }
+                $this->client->request('GET', 'en' === $lang ? '/en/printable-games' : '/igri-za-razpechatvane');
+                self::assertSelectorTextSame('#sheet-'.$slug.' h3', $title);
+                self::assertSelectorTextContains('.print-cover a[download]', '22');
+                self::assertSelectorExists('#sheet-'.$slug.' a[data-pages]');
+                self::assertSelectorExists('#sheet-'.$slug.' a[href="'.$prefix.$slug.'"]');
             }
-            $this->client->request('GET', 'en' === $lang ? '/en/printable-games' : '/igri-za-razpechatvane');
-            self::assertSelectorTextSame('.print-grid li:first-child h3', $title);
-            self::assertSelectorTextContains('.print-cover a[download]', '22');
-            self::assertSelectorExists('.print-grid li:first-child a[data-pages]');
-            self::assertSelectorExists('.print-grid li:first-child a[href="'.$prefix.$slug.'"]');
         }
     }
 }

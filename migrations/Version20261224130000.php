@@ -10,18 +10,16 @@ use Doctrine\Migrations\AbstractMigration;
 /** A one-time editorial addition to the live catalogue. Keep later edits in the back office. */
 final class Version20261224130000 extends AbstractMigration
 {
-    private const SLUG = 'tayni-zli-kovarni-zamisli';
-
     public function getDescription(): string
     {
-        return 'Publish Secret Plots & Wicked Schemes with Bulgarian and English fortune slips';
+        return 'Publish two printable fortune games in Bulgarian and English';
     }
 
     public function up(Schema $schema): void
     {
         // Empty installations get their sample paths and quests later, from app:seed.
         $path = $this->connection->fetchOne("SELECT id FROM paths WHERE slug = 'krivite-pateki'");
-        if (!$path || $this->connection->fetchOne('SELECT id FROM quests WHERE slug = ?', [self::SLUG])) {
+        if (!$path) {
             return;
         }
 
@@ -54,15 +52,56 @@ final class Version20261224130000 extends AbstractMigration
                 HTML,
         ];
 
+        $this->publish((int) $path, 'tayni-zli-kovarni-zamisli', $bg, $en, ['s-priyateli', 'vkashti', 'bez-telefon']);
+
+        $office = [
+            'title' => 'Офис късметчета',
+            'summary' => 'На кого ще вдигнат заплатата и кой ще получи служебна кола? Изтегли късметче с кафето и прочети условията, преди да си избереш цвят.',
+            'duration' => 'Една кафе пауза',
+            'materials' => 'Два листа А4, принтер, ножица и празна чаша за кафе',
+            'print_description' => '20 късметчета за колеги с прогноза, условие за сбъдване и дребен шрифт. Подходящи за кафе пауза или фирмено парти.',
+            'body' => <<<'HTML'
+                <h2>Подготовка за повишение</h2>
+                <p>Разпечатай двете страници едностранно и изрежи лентите по плътните линии. Сложи всяка лента с текста нагоре. Сгъни дясната част върху средната, а после прибери двете зад лявата. Остави само прогнозата отпред.</p>
+                <h2>Условия за сбъдване</h2>
+                <ol><li>Разбъркай късметчетата в празна чаша за кафе и я занеси при колегите.</li><li>Всеки тегли по едно и прочита прогнозата си на глас. Дайте си миг за завист.</li><li>Разгънете листчетата. Прочетете какво трябва да направите и каква е уловката. Който иска, може да пробва още днес.</li></ol>
+                <p>Ако на някого се падне служебната кола, попитай го дали ще те закара след работа.</p>
+                HTML,
+        ];
+        $officeEn = [
+            'title' => 'Office Fortunes',
+            'summary' => 'Who’s getting a pay rise? Who gets the company car? Pick a fortune with your coffee and read the fine print before you choose a colour.',
+            'duration' => 'One coffee break',
+            'materials' => 'Two sheets of A4 paper, a printer, scissors and an empty coffee mug',
+            'print_description' => '20 printable fortunes for colleagues. Each comes with a prediction, a way to make it happen and a catch. Ideal for a coffee break or office party.',
+            'body' => <<<'HTML'
+                <h2>Preparing for promotion</h2>
+                <p>Print both pages single-sided and cut along the solid lines. Lay each strip face up. Fold the right panel over the middle one, then tuck both behind the left panel. Leave just the prediction showing.</p>
+                <h2>Terms and conditions</h2>
+                <ol><li>Mix the slips in an empty coffee mug and take it over to your colleagues.</li><li>Take turns picking a slip and reading the prediction aloud. Allow a moment for envy.</li><li>Unfold the slips. Read out what you have to do and what the catch is. Try it today if you’re game.</li></ol>
+                <p>If someone gets the company car, ask them for a lift home.</p>
+                HTML,
+        ];
+        $this->publish((int) $path, 'ofis-kasmetcheta', $office, $officeEn, ['s-priyateli']);
+    }
+
+    private function publish(int $path, string $slug, array $bg, array $en, array $tags): void
+    {
+        if ($this->connection->fetchOne('SELECT id FROM quests WHERE slug = ?', [$slug])) {
+            return;
+        }
+
         $now = (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Sofia')))->format('Y-m-d H:i:s');
         $this->addSql('INSERT INTO quests
             (path_id, slug, title, summary, duration, materials, print_description, body, difficulty,
              is_published, is_daily_eligible, published_at, created_at, updated_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 1, ?, ?, ?)',
-            [$path, self::SLUG, ...array_values($bg), $now, $now, $now]);
-        $this->addSql("INSERT INTO quest_tag (quest_id, tag_id)
-            SELECT q.id, t.id FROM quests q CROSS JOIN tags t
-            WHERE q.slug = ? AND t.slug IN ('s-priyateli', 'vkashti', 'bez-telefon')", [self::SLUG]);
+            [$path, $slug, $bg['title'], $bg['summary'], $bg['duration'], $bg['materials'],
+                $bg['print_description'], $bg['body'], $now, $now, $now]);
+        foreach ($tags as $tag) {
+            $this->addSql('INSERT INTO quest_tag (quest_id, tag_id)
+                SELECT q.id, t.id FROM quests q CROSS JOIN tags t WHERE q.slug = ? AND t.slug = ?', [$slug, $tag]);
+        }
 
         foreach ($bg as $field => $source) {
             $this->addSql("INSERT INTO english_translations (id, domain, source, translation)
