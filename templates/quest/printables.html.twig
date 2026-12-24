@@ -2,7 +2,7 @@
 {% import '_icons.html.twig' as icons %}
 
 {% block title %}{{ 'Безплатни игри за разпечатване на А4'|trans }}{% endblock %}
-{% block description %}{{ 'Изтегли безплатни игри за разпечатване за един, за двама или за компания. Всяка игра се побира на един лист А4. Свали отделен PDF или целия сборник без регистрация.'|trans }}{% endblock %}
+{% block description %}{{ 'Изтегли безплатни игри за разпечатване на А4 за един, за двама или за компания. Свали отделен PDF или сборника с 22 игри без регистрация.'|trans }}{% endblock %}
 
 {% block body %}
     {% set lang = app.request.locale %}
@@ -12,7 +12,7 @@
             <div>
                 <p class="eyebrow">{{ icons.draw('printer') }} {{ 'Полеви бележки'|trans }}</p>
                 <h1 class="page-title">{{ 'Игри за разпечатване'|trans }}</h1>
-                <p class="page-lead">{{ 'Един лист, един молив и малко любопитство. Избери си приключение за днес или разпечатай целия сборник.'|trans }}</p>
+                <p class="page-lead">{{ 'Избери си приключение за днес. Можеш да изтеглиш всяка игра поотделно или да започнеш със сборника.'|trans }}</p>
                 <a class="btn" href="/worksheets/zanimalnik-{{ lang }}.pdf" hreflang="{{ lang }}" download data-turbo="false">
                     {{ icons.draw('download') }} {{ 'Изтегли сборника с %count% игри'|trans({'%count%': bookCount}) }}
                 </a>
@@ -54,6 +54,7 @@
                     <li id="sheet-{{ game.number ?? slug }}" data-printables-target="sheet" data-path="{{ game.path }}">
                         {% if sheet.preview %}
                             <a class="print-thumbnail" href="{{ sheet.preview }}" data-turbo="false"
+                               {% if sheet.pages|default([])|length > 1 %}data-pages="{{ sheet.pages|json_encode }}"{% endif %}
                                data-action="printables#preview" aria-label="{{ 'Преглед на играта'|trans }} · {{ game.title }}">
                                 <img src="/worksheets/{{ sheet.locale }}/thumb/{{ slug }}.png" width="297" height="420" loading="lazy" decoding="async" alt="">
                                 <span>{{ icons.draw('zoom') }}</span>
@@ -87,7 +88,7 @@
         </section>
         <aside class="print-tips">
             <a class="btn-link" href="{{ path('app_games_for_two') }}">{{ 'Игри за двама'|trans }}</a>
-            <p>{{ 'Печатай по един лист на страница. QR кодът долу води към правилата на играта.'|trans }}</p>
+            <p>{{ 'Печатай на А4. В сборника всяка игра има QR код, който води към правилата ѝ.'|trans }}</p>
             <p>{{ 'Принтерът реши да почива?'|trans }} <a class="btn-link" href="{{ path('app_quests') }}">{{ 'Виж всички куестове'|trans }}</a></p>
         </aside>
 
