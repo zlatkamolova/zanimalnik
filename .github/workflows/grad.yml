@@ -1,0 +1,55 @@
+name: Grad
+
+on:
+  pull_request:
+    paths:
+      - 'grad/**'
+      - '.github/workflows/grad.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'grad/**'
+      - '.github/workflows/grad.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: grad-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          node --check grad/www/town.js
+          python -m pip install playwright==1.56.0
+          python grad/test_grad.py
+
+  deploy:
+    name: Publish grad.zanimalnik.com
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./grad/www/
+          server-dir: grad.zanimalnik.com/
+          state-name: .ftp-grad-state.json

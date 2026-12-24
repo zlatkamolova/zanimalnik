@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Четири безплатни игри за деца от 6 до 9 години. Разкрий загадката с тортата, провери рестото, измисли грешен отговор или довърши рисунка.">
+<link rel="canonical" href="https://grad.zanimalnik.com/">
+<title>Градчето • Занималник</title>
+<link rel="icon" href="assets/marcho.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+<h1 aria-label="Градчето"><span>Г</span><span>р</span><span>а</span><span>д</span><span>ч</span><span>е</span><span>т</span><span>о</span></h1>
+<p>Избери си къщичка!</p>
+</header>
+<section class="map" aria-label="Градският площад">
+<img class="town" src="assets/town.webp" alt="На площада има училище с часовник, къща с лупа, магазин и ателие с цветни моливи.">
+<button class="house" data-id="school" aria-label="Академия за грешни отговори"><span>Академията</span></button>
+<button class="house" data-id="case" aria-label="Детективска агенция"><span>Детективите</span></button>
+<button class="house" data-id="store" aria-label="Магазинът на господин Мошеников"><span>Магазинът</span></button>
+<button class="house" data-id="art"><span>Довърши белята</span></button>
+<button id="cat" aria-label="Кметът Мърчо">
+<img alt="" src="assets/marcho.svg"></button>
+</section>
+<div class="speech" role="status"><b>Мърчо, кмет на Градчето</b><p id="meow">Кой ми е забил три молива в комина? Разгледай къщите, а после ме почеши зад ухото.</p></div>
+</main>
+<dialog aria-labelledby="name">
+<div class="paper">
+<div class="head"><button id="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5 3 12l7 7M3 12h18"/></svg> Площадът</button><span id="round"></span></div>
+<h2 id="name"></h2>
+<div id="game"></div>
+</div>
+</dialog>
+<script src="town.js"></script>
+</body></html>
