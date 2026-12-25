@@ -4,7 +4,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from pathlib import Path
 from shutil import which
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 def exercise(browser, url, width, height):
@@ -26,9 +26,50 @@ def exercise(browser, url, width, height):
         target = page.locator(selector).nth(index)
         target.tap() if mobile else target.click()
 
+    # Stroke the cat without a click and check that a synthetic click doesn't override it.
+    box = page.locator("#cat").bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    if mobile:
+        session = page.context.new_cdp_session(page)
+        for action, dx in [("touchStart", -10), ("touchMove", 12), ("touchEnd", 0)]:
+            session.send("Input.dispatchTouchEvent", {
+                "type": action, "touchPoints": [] if not dx else [{"x": x + dx, "y": y}]
+            })
+        session.detach()
+    else:
+        page.mouse.move(x - 10, y)
+        page.mouse.down()
+        page.mouse.move(x + 12, y, steps=4)
+        page.mouse.up()
+    expect(page.locator("#meow")).to_contain_text("чесането")
+    assert page.locator("#cat.purring").count()
     for _ in range(3):
         press("#cat")
-    assert "домашни" in page.inner_text("#meow")
+    expect(page.locator("#meow")).to_contain_text("домашни")
+    press("#hideSeek")
+    seen = set()
+    for n in range(1, 4):
+        page.get_by_text(f"Криеница · {n} от 3", exact=True).wait_for()
+        seen.add(page.locator(".peeking").get_attribute("data-id"))
+        press(".house:not(.peeking)")
+        assert not page.locator("dialog").is_visible()
+        previous = page.inner_text("#meow")
+        press("#hint")
+        expect(page.locator("#meow")).not_to_have_text(previous)
+        press(".peeking")
+        expect(page.locator(".found")).to_have_count(1)
+    page.locator("#cat").wait_for()
+    assert len(seen) == 3 and "Три от три" in page.inner_text("#meow")
+    press("#hideSeek")
+    press(".peeking")
+    press("#hideSeek")
+    expect(page.locator("#cat")).to_be_visible()
+    assert page.locator(".peeking").count() == 0
+    if not mobile:
+        page.locator("#hideSeek").press("Enter")
+        page.keyboard.press("Escape")
+        expect(page.locator("#cat")).to_be_visible()
+
     for game, answers in (("school", [1, 2, 0]), ("case", [2, 1, 0]), ("store", [0, 1, 2])):
         press(f"[data-id={game}]")
         for correct in answers:

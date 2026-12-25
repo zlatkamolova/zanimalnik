@@ -148,26 +148,10 @@ function show() {
   if (place === 'art') studio();
   dialog.scrollTop = 0;
 }
-for (const door of document.querySelectorAll('.house')) {
-  door.onclick = () => {
-    $('.speech').classList.remove('show');
-    place = door.dataset.id; round = 0;
-    dialog.showModal(); show();
-  };
+function openHouse(door) {
+  place = door.dataset.id;
+  round = 0;
+  dialog.showModal();
+  show();
 }
 $('#back').onclick = () => dialog.close();
-const phrases = [
-  'Аз съм Мърчо. Тук всички ме слушат. Особено когато спят.',
-  'На важно заседание съм. Заседнах на слънце.',
-  'Ти нямаш ли домашни?',
-  'Обявявам днешния ден за утре. Така и двамата сме свободни.',
-  'Провери господин Мошеников. Продаде ми невидима жаба. Дали още е тук?'
-];
-let taps = 0;
-$('#cat').onclick = () => {
-  $('#meow').textContent = phrases[taps++ % phrases.length];
-  $('.speech').classList.add('show');
-};
-document.addEventListener('click',e => {
-  if (!e.target.closest('#cat,.speech')) $('.speech').classList.remove('show');
-});
