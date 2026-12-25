@@ -16,6 +16,12 @@ def exercise(browser, url, width, height):
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.on("requestfailed", lambda req: errors.append(req.url))
     page.on("request", lambda req: errors.append(req.url) if req.url.startswith("http") and not req.url.startswith(url) else None)
+    # Simulate the native print dialog and inspect only the worksheet it receives.
+    page.add_init_script("""window.print = () => {
+        window.dispatchEvent(new Event('beforeprint'));
+        window.sheet = document.querySelector('#worksheet').innerHTML;
+        window.dispatchEvent(new Event('afterprint'));
+    };""")
     page.goto(url)
     page.evaluate("document.fonts.ready")
     assert page.evaluate("document.fonts.check('700 18px Nunito', 'Градчето')")
@@ -47,12 +53,14 @@ def exercise(browser, url, width, height):
         press("#cat")
     expect(page.locator("#meow")).to_contain_text("домашни")
     press("#hideSeek")
+    press("#printCat")
+    assert "Къде се скри Мърчо?" in page.evaluate("window.sheet")
     seen = set()
     for n in range(1, 4):
         page.get_by_text(f"Криеница · {n} от 3", exact=True).wait_for()
         seen.add(page.locator(".peeking").get_attribute("data-id"))
         press(".house:not(.peeking)")
-        assert not page.locator("dialog").is_visible()
+        assert page.url == url
         previous = page.inner_text("#meow")
         press("#hint")
         expect(page.locator("#meow")).not_to_have_text(previous)
@@ -70,18 +78,32 @@ def exercise(browser, url, width, height):
         page.keyboard.press("Escape")
         expect(page.locator("#cat")).to_be_visible()
 
-    for game, answers in (("school", [1, 2, 0]), ("case", [2, 1, 0]), ("store", [0, 1, 2])):
+    for game, slug, answers in (("school", "akademia", [1, 2, 0, 2, 1]),
+                                ("case", "detektivi", [2, 1, 2, 0, 1]),
+                                ("store", "magazin", [0, 1, 2, 0, 1])):
         press(f"[data-id={game}]")
+        page.wait_for_url(url + slug + "/")
+        page.reload()
+        press("#print")
+        sheet = page.evaluate("window.sheet")
+        assert sheet.count("<section>") == 5
         for correct in answers:
             press(".pick", (correct + 1) % 3)
-            assert page.locator(".tried").count() == 1
+            expect(page.locator(".tried")).to_have_count(1)
             press(".pick", correct)
-            assert page.locator(".good").count() == 1
+            expect(page.locator(".good")).to_have_count(1)
             press(".go")
-        assert not page.locator("dialog").is_visible()
+        expect(page.locator(".end")).to_be_visible()
+        press("#print")
+        assert sheet == page.evaluate("window.sheet")
+        press(".go")
+        expect(page.locator("#round")).to_have_text("1 от 5")
+        press("#back")
+        page.wait_for_url(url)
 
     press("[data-id=art]")
-    for n in range(1, 4):
+    page.wait_for_url(url + "atelie/")
+    for n in range(1, 6):
         press(".color", n)
         canvas = page.locator("canvas")
         canvas.scroll_into_view_if_needed()
@@ -91,12 +113,20 @@ def exercise(browser, url, width, height):
         press(".tool")
         assert canvas.evaluate("el => el.toDataURL()") == before
         press("canvas")
+        if n == 1:
+            painted = canvas.evaluate("el => el.toDataURL()")
         with page.expect_download() as downloaded:
             press(".tool", 1)
         assert downloaded.value.suggested_filename == f"gradcheto-{n}.png"
         assert downloaded.value.path().read_bytes().startswith(b"\x89PNG")
+        press("#print")
+        assert "<svg" in page.evaluate("window.sheet")
+        press(".tool", 2)
+        assert canvas.evaluate("el => el.toDataURL()") in page.evaluate("window.sheet")
         press(".go")
-    assert not page.locator("dialog").is_visible()
+    assert page.locator("canvas").evaluate("el => el.toDataURL()") == painted
+    press("#back")
+    page.wait_for_url(url)
     assert not errors, errors
     page.close()
     print(f"Passed {width} x {height}", flush=True)

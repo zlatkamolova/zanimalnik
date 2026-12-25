@@ -1,5 +1,8 @@
 'use strict';
 
+const $ = selector => document.querySelector(selector);
+const printCat = $('#printCat');
+printCat.onclick = () => window.print();
 const cat = $('#cat');
 const speech = $('.speech');
 const hideSeek = $('#hideSeek');
@@ -63,7 +66,7 @@ cat.addEventListener('click', e => { if (e.detail === 0) greet(); });
 // Keep the gaze within the face, even when the pointer leaves the square.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 document.addEventListener('pointermove', e => {
-  if (cat.hidden || dialog.open || reducedMotion.matches || e.pointerType !== 'mouse') return;
+  if (cat.hidden || reducedMotion.matches || e.pointerType !== 'mouse') return;
   const box = cat.getBoundingClientRect();
   const x = e.clientX - box.left - box.width / 2;
   const y = e.clientY - box.top - box.height * .4;
@@ -104,7 +107,7 @@ function finish(won) {
   hidingPlace.classList.remove('peeking', 'found');
   hidingPlace = null;
   cat.hidden = false;
-  hint.hidden = true;
+  hint.hidden = printCat.hidden = true;
   hideSeek.textContent = won ? 'Още една игра!' : invitation;
   $('header p').textContent = welcome;
   say(won ? 'Три от три! Другия път ще си прибера и ушите.' : 'Ето ме! Хайде да разгледаме къщичките.');
@@ -122,7 +125,7 @@ hideSeek.onclick = () => {
   }
   cat.hidden = true;
   hideSeek.textContent = 'Край';
-  hint.hidden = false;
+  hint.hidden = printCat.hidden = false;
   hide();
   doors[0].focus({preventScroll:true});
 };
@@ -133,12 +136,12 @@ document.addEventListener('keydown', e => {
 });
 
 for (const door of doors) {
-  door.onclick = () => {
+  door.onclick = event => {
     if (!hidingPlace) {
       speech.classList.remove('show');
-      openHouse(door);
       return;
     }
+    event.preventDefault();
     if (revealTimer) return;
     if (door !== hidingPlace) {
       $('#meow').textContent = misses[door.dataset.id];
