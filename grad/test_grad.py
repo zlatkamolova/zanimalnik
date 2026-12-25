@@ -14,10 +14,20 @@ def exercise(browser, url, width, height):
     page.set_default_timeout(5000)
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
-    page.on("requestfailed", lambda req: errors.append(req.url))
+    page.on("requestfailed", lambda req: errors.append((req.url, req.failure)))
     page.on("request", lambda req: errors.append(req.url) if req.url.startswith("http") and not req.url.startswith(url) else None)
     page.add_init_script("window.print = () => { window.printCalled = true; }")
+    def check_marcho():
+        # A fast transition can cancel a late SVG request. Verify the actual file
+        # and wait for every visible illustration before leaving this scene.
+        page.evaluate("""async () => {
+            const cat = new Image();
+            cat.src = document.querySelector('link[rel="icon"]').href;
+            await Promise.all([cat, ...document.images].map(img => img.decode()));
+        }""")
+
     page.goto(url)
+    check_marcho()
     page.evaluate("document.fonts.ready")
     assert page.evaluate("document.fonts.check('700 18px Nunito', 'Градчето')")
     assert page.evaluate("document.querySelector('.town').naturalWidth > 0")
@@ -32,6 +42,7 @@ def exercise(browser, url, width, height):
         expect(page.locator(".sheet")).to_have_count(count)
         expect(page.locator("#worksheet")).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        check_marcho()
         result = page.locator("#worksheet").inner_html()
         press("#paperNav button", 1)
         assert page.evaluate("window.printCalled")
@@ -89,7 +100,9 @@ def exercise(browser, url, width, height):
                                 ("store", "magazin", [0, 1, 2, 0, 1])):
         press(f"[data-id={game}]")
         page.wait_for_url(url + slug + "/")
+        check_marcho()
         page.reload()
+        check_marcho()
         sheet = worksheet("#print")
         assert sheet.count("<section>") == 5
         for step, correct in enumerate(answers):
@@ -119,9 +132,11 @@ def exercise(browser, url, width, height):
         expect(page.locator("#round")).to_have_text("1 от 5")
         press("#back")
         page.wait_for_url(url)
+        check_marcho()
 
     press("[data-id=art]")
     page.wait_for_url(url + "atelie/")
+    check_marcho()
     for n in range(1, 6):
         press(".color", n)
         canvas = page.locator("canvas")
@@ -149,6 +164,7 @@ def exercise(browser, url, width, height):
     assert page.locator("canvas").evaluate("el => el.toDataURL()") == painted
     press("#back")
     page.wait_for_url(url)
+    check_marcho()
     assert not errors, errors
     page.close()
     print(f"Passed {width} x {height}", flush=True)
