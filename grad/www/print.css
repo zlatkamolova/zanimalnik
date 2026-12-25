@@ -1,19 +1,21 @@
 @page{size:A4 portrait;margin:13mm}
-html,body{background:none;display:block;margin:0;padding:0;min-height:0;color:#171717}
-body>main{display:none!important}
-#worksheet[hidden]{display:flex!important;flex-direction:column;justify-content:space-between;min-height:257mm;font:650 13pt/1.26 Nunito,sans-serif}
+#paperNav,body.preview>main{display:none}
+.sheet{display:flex;flex-direction:column;justify-content:space-between;color:#171717;font:650 13pt/1.26 Nunito,sans-serif}
 #worksheet .brand{border-bottom:1.5pt solid;padding-bottom:2mm;font-size:12pt}
 #worksheet .brand b{font-weight:1000}
 #worksheet h1{font-size:24pt;margin:3mm 0 0;font-weight:1000;line-height:1.15;letter-spacing:normal;color:inherit;filter:none}
 #worksheet h2{font-size:15pt;line-height:1.14;font-weight:1000;margin:0}
 #worksheet p{margin:1.3mm 0}
-#worksheet section{border:1.2pt solid #777;border-radius:4mm;break-inside:avoid;padding:3mm 4mm;margin:1.25mm 0}
+#worksheet section{position:relative;border:1.2pt solid #777;border-radius:4mm;break-inside:avoid;padding:2.6mm 3.5mm;margin:1mm 0}
 #worksheet .options{display:flex;flex-wrap:wrap;gap:1mm 6mm}
 .options span:before{content:'';display:inline-block;width:3.3mm;height:3.3mm;border:1pt solid;border-radius:100%;margin-right:2mm}
 #worksheet .fill{margin:3mm 0 1mm}
-.write{display:flex;align-items:end;gap:3mm;margin-top:3mm;font-size:12pt}
+.write{display:flex;align-items:end;gap:3mm;margin-top:1mm;font-size:12pt}
 #worksheet i{display:block;height:9mm;border-bottom:1pt solid #777}
 .write i{flex:1}
+#worksheet .letter{position:absolute;right:4mm;top:50%;transform:translateY(-50%);border:1.25pt solid;width:11mm;height:11mm}
+#worksheet section:has(.letter){padding-right:18mm}
+#worksheet .final{margin:2mm 0}
 #worksheet footer{display:flex;justify-content:space-between;font-size:10pt;border-top:1pt solid;padding-top:2mm}
 .drawing{border:1pt solid #888;border-radius:4mm;margin:4mm 0}
 .drawing>*{width:100%;display:block;border-radius:4mm}
@@ -22,3 +24,31 @@ body>main{display:none!important}
 .houses svg{display:block;height:50mm;margin:0 auto}
 .rules{display:flex;align-items:center;gap:7mm}
 .rules img{width:42mm;border:1pt dashed;padding:3mm;filter:grayscale(1)}
+
+@media print{
+ html,body{background:none;display:block;margin:0;padding:0;min-height:0;color:#171717}
+ body>main,#paperNav{display:none!important}
+ #worksheet[hidden]{display:block!important}
+ .sheet{min-height:257mm}
+ .sheet+.sheet{break-before:page}
+}
+@media screen{
+ body.preview{display:block;background:#efe8d8;padding:0 12px 32px}
+ .preview #paperNav{display:flex;justify-content:space-between;position:sticky;z-index:5;top:0;background:#efe8d8;padding:12px 0;max-width:210mm;margin:auto}
+ #paperNav button{background:#146963;color:white;border:0;border-radius:22px;padding:10px 18px;font:900 17px Nunito,sans-serif}
+ #paperNav button:first-child{background:#fffaf0;color:#5a3624}
+ .sheet{background:white;max-width:210mm;margin:0 auto 20px;gap:8px;padding:clamp(16px,5vw,13mm);border-radius:8px;box-shadow:0 5px 16px #70442221}
+ @media(max-width:620px){
+  .sheet{font-size:16px}
+  #worksheet h1{font-size:26px}
+  #worksheet h2{font-size:19px}
+  .houses svg{height:auto;width:100%}
+  .houses div{padding:5px;font-size:13px}
+  .rules{flex-direction:column}
+  .options span{width:100%}
+  .write{font-size:14px}
+  #worksheet .letter{width:32px;height:32px;right:8px}
+  #worksheet section:has(.letter){padding-right:46px}
+  #worksheet footer{font-size:12px}
+ }
+}

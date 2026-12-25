@@ -2,7 +2,6 @@
 
 const $ = selector => document.querySelector(selector);
 const printCat = $('#printCat');
-printCat.onclick = () => window.print();
 const cat = $('#cat');
 const speech = $('.speech');
 const hideSeek = $('#hideSeek');
