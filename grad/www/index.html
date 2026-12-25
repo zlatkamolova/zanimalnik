@@ -6,8 +6,10 @@
 <meta name="description" content="Четири безплатни игри за деца от 6 до 9 години. Разкрий загадката с тортата, провери рестото, измисли грешен отговор или довърши рисунка.">
 <link rel="canonical" href="https://grad.zanimalnik.com/">
 <title>Градчето • Занималник</title>
+<link rel="preload" as="image" href="assets/marcho.svg">
 <link rel="icon" href="assets/marcho.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="print.css?v=4">
 </head>
 <body>
 <main>
@@ -17,10 +19,10 @@
 </header>
 <section class="map" aria-label="Градският площад">
 <img class="town" src="assets/town.webp" alt="На площада има училище с часовник, къща с лупа, магазин и ателие с цветни моливи.">
-<button class="house" data-id="school" aria-label="Академия за грешни отговори"><span>Академията</span></button>
-<button class="house" data-id="case" aria-label="Детективска агенция"><span>Детективите</span></button>
-<button class="house" data-id="store" aria-label="Магазинът на господин Мошеников"><span>Магазинът</span></button>
-<button class="house" data-id="art"><span>Довърши белята</span></button>
+<a class="house" data-id="school" href="akademia/" aria-label="Академия за грешни отговори"><span>Академията</span></a>
+<a class="house" data-id="case" href="detektivi/" aria-label="Детективска агенция"><span>Детективите</span></a>
+<a class="house" data-id="store" href="magazin/" aria-label="Магазинът на господин Мошеников"><span>Магазинът</span></a>
+<a class="house" data-id="art" href="atelie/"><span>Довърши белята</span></a>
 <button id="cat" aria-label="Погали кмета Мърчо">
 <span class="invitation">Погали ме!</span>
 <svg viewBox="0 0 170 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -50,17 +52,12 @@
 <b id="speaker">Мърчо, кмет на Градчето</b>
 <p id="meow">Погали ме с пръст или с мишката. Само внимавай с мустаците!</p>
 </div>
+<button id="printCat" hidden aria-label="Разпечатай криеницата" title="Разпечатай криеницата"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V3h12v6M6 17H2V9h20v8h-4M6 14h12v7H6zM17 11h2"/></svg></button>
 <button id="hint" hidden>Подскажи</button>
 <button id="hideSeek">Хайде на криеница!</button>
 </div>
 </main>
-<dialog aria-labelledby="name">
-<div class="paper">
-<div class="head"><button id="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5 3 12l7 7M3 12h18"/></svg> Площадът</button><span id="round"></span></div>
-<h2 id="name"></h2>
-<div id="game"></div>
-</div>
-</dialog>
-<script src="town.js?v=2"></script>
-<script src="marcho.js"></script>
+<div id="worksheet" hidden></div>
+<script src="print.js?v=4"></script>
+<script src="marcho.js?v=4"></script>
 </body></html>

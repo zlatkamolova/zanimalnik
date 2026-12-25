@@ -14,9 +14,20 @@ def exercise(browser, url, width, height):
     page.set_default_timeout(5000)
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
-    page.on("requestfailed", lambda req: errors.append(req.url))
+    page.on("requestfailed", lambda req: errors.append((req.url, req.failure)))
     page.on("request", lambda req: errors.append(req.url) if req.url.startswith("http") and not req.url.startswith(url) else None)
+    page.add_init_script("window.print = () => { window.printCalled = true; }")
+    def check_marcho():
+        # A fast transition can cancel a late SVG request. Verify the actual file
+        # and wait for every visible illustration before leaving this scene.
+        page.evaluate("""async () => {
+            const cat = new Image();
+            cat.src = document.querySelector('link[rel="icon"]').href;
+            await Promise.all([cat, ...document.images].map(img => img.decode()));
+        }""")
+
     page.goto(url)
+    check_marcho()
     page.evaluate("document.fonts.ready")
     assert page.evaluate("document.fonts.check('700 18px Nunito', 'Градчето')")
     assert page.evaluate("document.querySelector('.town').naturalWidth > 0")
@@ -25,6 +36,19 @@ def exercise(browser, url, width, height):
     def press(selector, index=0):
         target = page.locator(selector).nth(index)
         target.tap() if mobile else target.click()
+
+    def worksheet(selector, count=1):
+        press(selector)
+        expect(page.locator(".sheet")).to_have_count(count)
+        expect(page.locator("#worksheet")).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        check_marcho()
+        result = page.locator("#worksheet").inner_html()
+        press("#paperNav button", 1)
+        assert page.evaluate("window.printCalled")
+        press("#paperNav button")
+        expect(page.locator("#worksheet")).not_to_be_visible()
+        return result
 
     # Stroke the cat without a click and check that a synthetic click doesn't override it.
     box = page.locator("#cat").bounding_box()
@@ -47,12 +71,13 @@ def exercise(browser, url, width, height):
         press("#cat")
     expect(page.locator("#meow")).to_contain_text("домашни")
     press("#hideSeek")
+    assert "Къде се скри Мърчо?" in worksheet("#printCat")
     seen = set()
     for n in range(1, 4):
         page.get_by_text(f"Криеница · {n} от 3", exact=True).wait_for()
         seen.add(page.locator(".peeking").get_attribute("data-id"))
         press(".house:not(.peeking)")
-        assert not page.locator("dialog").is_visible()
+        assert page.url == url
         previous = page.inner_text("#meow")
         press("#hint")
         expect(page.locator("#meow")).not_to_have_text(previous)
@@ -70,18 +95,49 @@ def exercise(browser, url, width, height):
         page.keyboard.press("Escape")
         expect(page.locator("#cat")).to_be_visible()
 
-    for game, answers in (("school", [1, 2, 0]), ("case", [2, 1, 0]), ("store", [0, 1, 2])):
+    for game, slug, answers in (("school", "akademia", [1, 2, 0, 2, 1]),
+                                ("case", "detektivi", [2, 1, 2, 0, 1]),
+                                ("store", "magazin", [0, 1, 2, 0, 1])):
         press(f"[data-id={game}]")
-        for correct in answers:
+        page.wait_for_url(url + slug + "/")
+        check_marcho()
+        page.reload()
+        check_marcho()
+        sheet = worksheet("#print")
+        assert sheet.count("<section>") == 5
+        for step, correct in enumerate(answers):
+            if game == "store":
+                expect(page.locator(".tracker strong")).to_have_text(f"{[20,15,10,6,12][step]} жълтици")
+            elif game == "case":
+                expect(page.locator(".tracker li")).to_have_count(step)
             press(".pick", (correct + 1) % 3)
-            assert page.locator(".tried").count() == 1
+            expect(page.locator(".tried")).to_have_count(1)
             press(".pick", correct)
-            assert page.locator(".good").count() == 1
+            expect(page.locator(".good")).to_have_count(1)
             press(".go")
-        assert not page.locator("dialog").is_visible()
+        expect(page.locator("#round")).to_have_text("Финал")
+        if game == "school":
+            expect(page.locator(".slots")).to_have_text("ЗВЪНИ")
+            press(".keys button", 0)
+            assert page.locator(".lit").count() == 0
+            for index in (1, 4, 3, 0, 2):
+                press(".keys button", index)
+        else:
+            press(".pick", 0)
+            expect(page.locator(".tried")).to_have_count(1)
+            press(".pick", 2 if game == "case" else 1)
+        expect(page.locator(".end")).to_be_visible()
+        assert sheet == worksheet("#print")
+        press(".go")
+        expect(page.locator("#round")).to_have_text("1 от 5")
+        press("#back")
+        page.wait_for_url(url)
+        check_marcho()
 
     press("[data-id=art]")
-    for n in range(1, 4):
+    page.wait_for_url(url + "atelie/")
+    check_marcho()
+    for n in range(1, 6):
         press(".color", n)
         canvas = page.locator("canvas")
         canvas.scroll_into_view_if_needed()
@@ -91,12 +147,24 @@ def exercise(browser, url, width, height):
         press(".tool")
         assert canvas.evaluate("el => el.toDataURL()") == before
         press("canvas")
+        if n == 1:
+            painted = canvas.evaluate("el => el.toDataURL()")
         with page.expect_download() as downloaded:
             press(".tool", 1)
         assert downloaded.value.suggested_filename == f"gradcheto-{n}.png"
         assert downloaded.value.path().read_bytes().startswith(b"\x89PNG")
+        if n == 1:
+            assert worksheet("#print", 5).count("<svg") == 5
+            assert "<svg" in worksheet(".tool:nth-child(4)")
+            assert painted in worksheet(".tool:nth-child(3)")
         press(".go")
-    assert not page.locator("dialog").is_visible()
+    expect(page.locator(".cover")).to_have_count(5)
+    assert painted in worksheet(".go", 5)
+    press(".cover")
+    assert page.locator("canvas").evaluate("el => el.toDataURL()") == painted
+    press("#back")
+    page.wait_for_url(url)
+    check_marcho()
     assert not errors, errors
     page.close()
     print(f"Passed {width} x {height}", flush=True)
