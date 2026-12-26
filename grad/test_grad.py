@@ -97,17 +97,23 @@ def exercise(browser, url, width, height):
 
     for game, slug, answers in (("school", "akademia", [1, 2, 0, 2, 1]),
                                 ("case", "detektivi", [2, 1, 2, 0, 1]),
-                                ("store", "magazin", [0, 1, 2, 0, 1])):
+                                ("store", "magazin", None)):
         press(f"[data-id={game}]")
-        page.wait_for_url(url + slug + "/")
+        page.wait_for_url(url + slug + ("/?igra=*" if game == "store" else "/"))
         check_marcho()
+        variant = page.url
         page.reload()
         check_marcho()
+        assert page.url == variant
+        if game == "store":
+            # test_market.js checks the maths for every variant.
+            answers = page.evaluate("shop.tasks.map(task => task[3])")
+            balances = page.evaluate("shop.balance.map(Market.coins)")
         sheet = worksheet("#print")
         assert sheet.count("<section>") == 5
         for step, correct in enumerate(answers):
             if game == "store":
-                expect(page.locator(".tracker strong")).to_have_text(f"{[20,15,10,6,12][step]} жълтици")
+                expect(page.locator(".tracker strong")).to_have_text(balances[step])
             elif game == "case":
                 expect(page.locator(".tracker li")).to_have_count(step)
             press(".pick", (correct + 1) % 3)
@@ -123,13 +129,38 @@ def exercise(browser, url, width, height):
             for index in (1, 4, 3, 0, 2):
                 press(".keys button", index)
         else:
-            press(".pick", 0)
+            right = 2 if game == "case" else page.evaluate("shop.finale[3]")
+            press(".pick", (right + 1) % 3)
             expect(page.locator(".tried")).to_have_count(1)
-            press(".pick", 2 if game == "case" else 1)
+            press(".pick", right)
         expect(page.locator(".end")).to_be_visible()
         assert sheet == worksheet("#print")
-        press(".go")
+        press(".repeat" if game == "store" else ".go")
         expect(page.locator("#round")).to_have_text("1 от 5")
+        if game == "store":
+            assert page.url == variant
+            press("#change")
+            press('input[value="10"]')
+            press(".stall", 1)
+            page.wait_for_url(url + "magazin/?igra=drakon-10-*")
+            check_marcho()
+            expect(page.locator("article h1")).to_have_text("Пекарна за дракони")
+            expect(page.locator("#cap")).to_have_text("До 10")
+            start = page.evaluate("shop.balance.slice(0, 2)")
+            first = worksheet("#print")
+            previous = page.url
+            press("#again")
+            page.wait_for_url(lambda new: new != previous)
+            check_marcho()
+            assert page.url.startswith(url + "magazin/?igra=drakon-10-")
+            assert page.evaluate("shop.balance.slice(0, 2)") != start
+            assert worksheet("#print") != first
+            previous = page.url
+            press("#change")
+            press("#surprise")
+            page.wait_for_url(lambda new: new != previous)
+            check_marcho()
+            assert page.evaluate("shop.stall.slug !== 'drakon' && shop.limit === 10")
         press("#back")
         page.wait_for_url(url)
         check_marcho()

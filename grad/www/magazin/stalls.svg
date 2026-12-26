@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<symbol id="limonada" viewBox="0 0 100 100">
+ <path fill="#fffdf4" d="M22 30H77L70 90H30Z"/>
+ <path fill="#fadb4c" d="M27 48Q40 43 50 48T73 48L68 86H32Z"/>
+ <path fill="none" stroke="#ad4938" stroke-width="6" d="M44 70L56 16L78 8"/>
+ <path fill="#fffce1" d="M20 26H79V33H20Z"/>
+ <circle fill="#fff39b" cx="30" cy="27" r="18"/>
+ <path fill="none" stroke="#cc801a" d="M30 14V40M17 27H43M21 18L39 36M39 18L21 36"/>
+ <path fill="#5caa5b" d="M66 54Q64 38 86 41Q81 59 66 54Z"/>
+ <path d="M39 59v4m20-4v4m-15 5q6 8 11 0" fill="none"/>
+</symbol>
+<symbol id="drakon" viewBox="0 0 100 100">
+ <path fill="#f9d450" d="M27 33L21 8L43 25M61 18L74 7L77 36"/>
+ <path fill="#7ec675" d="M32 29Q54 10 76 31L94 26L84 44Q93 68 75 82L40 86L25 61Q7 39 32 29Z"/>
+ <path fill="#a2dc86" d="M13 57Q15 44 43 48Q67 54 61 74Q57 91 28 87Q4 84 13 57Z"/>
+ <path fill="none" d="M22 59l2 3m12-2v3M20 73q12 10 23 0M36 37v3m24-1v4"/>
+ <circle cx="69" cy="71" r="17" fill="#e89c53"/>
+ <path d="M60 69h1m11-7h1m-4 17h1m9-7h1" stroke-width="5"/>
+</symbol>
+<symbol id="poshta" viewBox="0 0 100 100">
+ <path fill="#fff7de" d="M11 38H89V85H11Z"/>
+ <path fill="#f4dc9e" d="M11 85L50 51L89 85Z"/>
+ <path fill="#fffdf7" d="M11 38L50 67L89 38Z"/>
+ <path fill="#f57665" d="M50 72C18 51 46 45 50 55C54 45 82 51 50 72Z"/>
+ <path d="M56 32L72 10L78 21L92 19L84 30M44 32L28 10L22 21L8 19L16 30" fill="#fff"/>
+</symbol>
+<symbol id="shapki" viewBox="0 0 100 100">
+ <path fill="#db724a" d="M16 70Q17 23 50 24Q83 23 84 70Z"/>
+ <path fill="#ffcf66" d="M20 49L28 39L39 51L50 39L61 51L72 39L80 49L83 60H17Z"/>
+ <rect fill="#fff5da" x="10" y="61" width="80" height="23" rx="8"/>
+ <circle cx="50" cy="17" r="12" fill="#fff5da"/>
+ <path d="M24 37Q8 31 9 10M15 29L4 26M11 22L20 13M76 37Q92 31 91 10M85 29L96 26M89 22L80 13" fill="none" stroke-width="5"/>
+ <path d="M35 69v3m30-3v3m-20 1q5 7 10 0" fill="none"/>
+</symbol>
+<symbol id="gradina" viewBox="0 0 100 100">
+ <path d="M50 56V31" fill="none"/>
+ <path fill="#66b061" d="M49 55Q30 29 15 38Q21 60 49 55M51 55Q70 29 85 38Q79 60 51 55"/>
+ <path fill="#fff4e3" d="M40 19C42 -1 60 3 60 19C79 8 86 30 67 34C79 52 54 56 50 39C40 58 20 44 34 32C11 24 27 9 40 19Z"/>
+ <circle fill="#ffd461" cx="50" cy="27" r="11"/>
+ <path fill="#e97852" d="M15 55H86L76 78H23Z"/>
+ <circle fill="#fff8d5" cx="31" cy="84" r="10"/><circle fill="#fff8d5" cx="68" cy="84" r="10"/>
+</symbol>
+<symbol id="senki" viewBox="0 0 100 100">
+ <path fill="#524776" d="M10 14H90V86H10Z"/>
+ <path fill="#ef6a62" d="M10 14H49Q46 48 24 52L35 86H10ZM90 14H51Q54 48 76 52L65 86H90Z"/>
+ <path fill="#ffd455" d="M50 24L57 40L74 41L61 54L65 70L50 61L35 70L39 54L26 41L43 40Z"/>
+ <path fill="#ffd455" d="M5 8H95V20H5ZM5 83H95V93H5Z"/>
+</symbol>
+</svg>

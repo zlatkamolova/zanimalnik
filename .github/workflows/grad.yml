@@ -31,6 +31,8 @@ jobs:
           python-version: '3.12'
       - run: |
           node --check grad/www/town.js
+          node --check grad/www/magazin/shop.js
+          node grad/test_market.js
           python -m pip install playwright==1.56.0
           python grad/test_grad.py
 

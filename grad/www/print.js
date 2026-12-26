@@ -14,14 +14,15 @@
     const instructions = {
       school: 'Звънецът си глътна гласа! Огради грешния отговор на всеки въпрос. Запиши първата му буква в квадратчето.',
       case: 'Зайо отвори кутията за тортата. Празна! Огради по един отговор. Подчертай уликите за последния си доклад.',
-      store: 'Тръгваш с 20 жълтици. Записвай вярната сума след всяка стъпка. С нея започваш следващата.'
+      store: room === 'store' ? $('.story').textContent + ' Записвай с колко пари продължаваш.' : ''
     };
     const finale = {
       school: 'Прочети буквите отгоре надолу. Какво трябва да кажеш на звънеца, за да започне междучасието?',
       case: 'Кой премести тортата и защо? Обясни на Зайо.',
-      store: 'За последните си пари купи панделка без ресто. Огради една. На точки за 2 · На райета за 3 · На звезди за 5'
+      store: room === 'store' ? shop.finale[1] + ' ' + shop.finale[2].join(' · ') : ''
     };
-    return header($('.home').textContent, $('h1').textContent, instructions[room]) +
+    const label = room === 'store' ? 'Магазинът · До ' + shop.limit + ' · Лист №' + shop.number : $('.home').textContent;
+    return header(label, $('h1').textContent, instructions[room]) +
       tasks.map(([title, prompt, choices], i) => {
         let body = '<p>'+prompt+'</p>';
         if (room === 'store') {
