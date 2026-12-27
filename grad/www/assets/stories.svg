@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<symbol id="zvanets" viewBox="0 0 64 64">
+ <circle cx="32" cy="12" r="6" fill="#ff985c"/>
+ <circle cx="32" cy="50" r="7" fill="#ef7348"/>
+ <path d="M10 46C23 36 11 15 32 15S41 36 54 46V50H10Z" fill="#ffd353"/>
+ <path d="M13 44H51M24 28Q24 23 29 22M8 24L3 20M14 15L12 9M56 24L61 20M50 15L52 9"/>
+</symbol>
+<symbol id="chin" viewBox="0 0 64 64">
+ <path fill="#fff" d="M23 27Q14 11 3 10Q4 19 10 21L4 20Q5 29 15 30L8 30Q11 38 22 37ZM41 27Q50 11 61 10Q60 19 54 21L60 20Q59 29 49 30L56 30Q53 38 42 37Z"/>
+ <path d="M19 36V54H24V39H40V54H45V36" fill="#65afc6"/>
+ <path d="M15 31H49V43H15Z" fill="#f3a761"/>
+ <rect x="12" y="26" width="40" height="7" rx="3" fill="#ffdf94"/>
+ <path d="M29 37h6M16 21l26-8 3 8-18 5" fill="#fb8262"/>
+</symbol>
+<symbol id="prane" viewBox="0 0 64 64">
+ <rect x="9" y="5" width="46" height="55" rx="6" fill="#91d3d8"/>
+ <path d="M10 18H54M16 12H26M42 12h1m5 0h1"/>
+ <circle cx="32" cy="38" r="16" fill="#fff"/>
+ <circle cx="32" cy="38" r="12" fill="#b9e7fa"/>
+ <path d="M21 37Q27 33 32 38T43 37Q42 51 31 50Q21 49 21 37Z" fill="#5898e1"/>
+ <circle cx="51" cy="29" r="5" fill="#fff"/><circle cx="58" cy="20" r="3" fill="#fff"/>
+</symbol>
+<symbol id="torta" viewBox="0 0 64 64">
+ <path d="M9 29H55V53H9Z" fill="#ffd984"/><path d="M9 42H55M4 54H60"/>
+ <path d="M8 30Q8 19 31 19T56 30Q55 41 47 33Q40 29 39 36Q32 47 26 34Q22 29 17 35Q8 39 8 30Z" fill="#ffa8b2"/>
+ <circle cx="32" cy="15" r="7" fill="#f96b55"/><path d="M32 11Q34 4 41 4"/>
+</symbol>
+<symbol id="zvan" viewBox="0 0 64 64">
+ <path fill="#ffd35b" d="M35 6A24 24 0 1 0 57 42Q22 46 35 6Z"/>
+ <path d="M45 8L48 16L57 18L49 22L48 30L43 24L35 25L40 18Z" fill="#f59667"/>
+ <path d="M19 23V26M13 23V26M14 32Q18 37 22 32M10 9H16M13 6V12"/>
+</symbol>
+<symbol id="kolet" viewBox="0 0 64 64">
+ <path fill="#ffd197" d="M6 17L31 6L58 17V46L32 58L6 46Z"/>
+ <path fill="#efa355" d="M6 17L32 28V58L6 46Z"/>
+ <path d="M32 28L58 17M19 11L45 22V51M45 11L19 22V51"/>
+ <path d="M37 33L44 25L54 33L53 42L45 43Z" fill="#fff9de"/><path d="M44 31h.5"/>
+</symbol>
+<symbol id="yaitse" viewBox="0 0 64 64">
+ <path d="M11 38C11 24 23 5 32 5S53 24 53 38Q52 58 32 58T11 38Z" fill="#ffe59e"/>
+ <path d="M11 36L20 42L27 32L35 41L44 33L53 37Q52 58 32 58T11 36Z" fill="#fffaf2"/>
+ <path d="M24 22v2M39 22v2M28 27L32 24L36 27L32 30Z" fill="#ef8052"/>
+</symbol>
+<symbol id="kosmos" viewBox="0 0 64 64">
+ <circle cx="32" cy="32" r="21" fill="#c7a6fd"/>
+ <path d="M14 22Q27 23 39 13M25 51Q41 48 52 38"/>
+ <path d="M11 34C-17 59 72 26 52 24L48 19C95 20 -21 71 11 29Z" fill="#ffce57"/>
+ <path d="M51 4V12M47 8H55M12 49V59M7 54H17"/>
+</symbol>
+<symbol id="more" viewBox="0 0 64 64">
+ <rect x="10" y="12" width="44" height="36" rx="9" fill="#ffb951"/>
+ <path d="M16 19H48V34H16ZM32 19V34" fill="#ddf8ff"/>
+ <path d="M18 40h2m23 0h2"/>
+ <path d="M4 47q7-7 14 0t14 0t14 0t14 0v7q-7-7-14 0t-14 0t-14 0t-14 0Z" fill="#82d8e7"/>
+ <circle cx="54" cy="11" r="5" fill="#f0fcff"/><circle cx="42" cy="5" r="2" fill="#f0fcff"/>
+</symbol>
+</svg>
