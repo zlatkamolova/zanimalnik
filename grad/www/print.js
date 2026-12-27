@@ -12,15 +12,11 @@
   }
   function puzzle() {
     const instructions = {
-      school: 'Звънецът си глътна гласа! Огради грешния отговор на всеки въпрос. Запиши първата му буква в квадратчето.',
-      case: 'Зайо отвори кутията за тортата. Празна! Огради по един отговор. Подчертай уликите за последния си доклад.',
-      store: room === 'store' ? $('.story').textContent + ' Записвай с колко пари продължаваш.' : ''
+      school: story.paperIntro + ' Огради грешния отговор на всеки въпрос. Запиши първата му буква в квадратчето.',
+      case: story.paperIntro + ' Огради по един отговор. Подчертай уликите за последния си доклад.',
+      store: $('.story').textContent + ' Записвай с колко пари продължаваш.'
     };
-    const finale = {
-      school: 'Прочети буквите отгоре надолу. Какво трябва да кажеш на звънеца, за да започне междучасието?',
-      case: 'Кой премести тортата и защо? Обясни на Зайо.',
-      store: room === 'store' ? shop.finale[1] + ' ' + shop.finale[2].join(' · ') : ''
-    };
+    const finale = room === 'store' ? shop.finale[1] + ' ' + shop.finale[2].join(' · ') : story.question;
     const label = room === 'store' ? 'Магазинът · До ' + shop.limit + ' · Лист №' + shop.number : $('.home').textContent;
     return header(label, $('h1').textContent, instructions[room]) +
       tasks.map(([title, prompt, choices], i) => {
@@ -32,14 +28,14 @@
           if (room === 'school') body += '<div class="letter"></div>';
         }
         return '<section><h2>'+ (i+1) +'. '+title+'</h2>'+body+'</section>';
-      }).join('') + '<div class="final"><b>Финал</b>　'+finale[room]+(room==='store'?'':'<i></i>')+'</div>';
+      }).join('') + '<div class="final"><b>Финал</b>　'+finale+(room==='store'?'':'<i></i>')+'</div>';
   }
   function art(i, blank) {
-    const [prompt, path] = drawings[i];
+    const [prompt, path] = tasks[i];
     const drawing = blank ? '<svg viewBox="0 0 460 300" xmlns="http://www.w3.org/2000/svg"><path d="'+path+'" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>' :
       '<img alt="Рисунка от лист '+(i+1)+'" src="'+picture(i)+'">';
-    return header('Довърши белята  /  Лист '+(i+1)+' от '+drawings.length, chapters[i], prompt) +
-      '<div class="drawing">'+drawing+'</div><div class="write">Автор<i></i></div><h2>'+(i === drawings.length-1 ? 'Как завърши историята?' : 'Какво се случи после?')+'</h2><i></i><i></i><i></i>';
+    return header(story.title + '  /  Лист '+(i+1)+' от '+tasks.length, story.chapters[i], prompt) +
+      '<div class="drawing">'+drawing+'</div><div class="write">Автор<i></i></div><h2>'+(i === tasks.length-1 ? 'Как завърши историята?' : 'Какво се случи после?')+'</h2><i></i><i></i><i></i>';
   }
   function hideAndSeek() {
     const signs = [
@@ -56,9 +52,9 @@
     let sheets;
     if (!room) sheets = [hideAndSeek()];
     else if (room !== 'art') sheets = [puzzle()];
-    else if (mode === 'risunka' && round < drawings.length) sheets = [art(round, false)];
-    else if (mode === 'list' && round < drawings.length) sheets = [art(round, true)];
-    else sheets = drawings.map((_, i) => art(i, mode === 'pechat'));
+    else if (mode === 'risunka' && round < tasks.length) sheets = [art(round, false)];
+    else if (mode === 'list' && round < tasks.length) sheets = [art(round, true)];
+    else sheets = tasks.map((_, i) => art(i, mode === 'pechat'));
     page.innerHTML = sheets.map(html => '<div class="sheet">'+html+'<footer>grad.zanimalnik.com<span>Градчето</span></footer></div>').join('');
   }
   let previousFocus;

@@ -201,12 +201,92 @@ def exercise(browser, url, width, height):
     print(f"Passed {width} x {height}", flush=True)
 
 
+def exercise_stories(browser, url):
+    """Solve each new adventure and switch stories halfway through a game."""
+    page = browser.new_page(viewport={"width": 360, "height": 780}, is_mobile=True, has_touch=True)
+    page.set_default_timeout(5000)
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+
+    def choose(key):
+        page.locator(f'#stories [data-id="{key}"]').tap()
+        expect(page.locator('#stories [aria-pressed=true]')).to_have_attribute("data-id", key)
+        assert page.url.endswith("?igra=" + key)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+    for house, key, answers, final in [
+        ("akademia", "chin", [0, 2, 1, 0, 1], "ПОЛЕТ"),
+        ("akademia", "prane", [1, 0, 2, 0, 2], "ЧОРАП"),
+        ("detektivi", "zvan", [1, 0, 2, 1, 0], 2),
+        ("detektivi", "kolet", [0, 2, 1, 0, 2], 1),
+    ]:
+        page.goto(f"{url}{house}/?igra={key}#pechat")
+        expect(page.locator(".sheet h1")).to_have_text(page.inner_text("article h1"))
+        expect(page.locator(".sheet section")).to_have_count(5)
+        page.locator("#paperNav button").first.tap()
+        assert page.url.endswith("?igra=" + key)
+        picks = page.locator(".pick")
+        for i, correct in enumerate(answers):
+            expect(page.locator("#round")).to_have_text(f"{i+1} от 5")
+            picks.nth(correct).tap()
+            expect(page.locator(".good")).to_have_count(1)
+            if i == 2:
+                tracker = page.inner_text(".tracker")
+                choose("torta" if house == "detektivi" else "zvanets")
+                expect(page.locator("#round")).to_have_text("1 от 5")
+                choose(key)
+                assert page.inner_text(".tracker") == tracker
+            page.locator(".go").tap()
+        if house == "akademia":
+            expect(page.locator(".slots")).to_have_text(final)
+            for letter in final:
+                page.locator(".keys").get_by_text(letter, exact=True).tap()
+        else:
+            expect(page.locator(".tracker li")).to_have_count(5)
+            picks.nth(final).tap()
+        expect(page.locator(".end")).to_be_visible()
+        page.locator(".next-story").tap()
+        assert not page.url.endswith("?igra=" + key)
+
+    page.goto(url + "atelie/")
+    painted = {}
+    paths = set()
+    for key in ["kosmos", "more"]:
+        choose(key)
+        page.locator("#print").tap()
+        sheets = page.locator(".sheet")
+        expect(sheets).to_have_count(5)
+        expect(sheets.first.locator(".brand")).to_contain_text(page.inner_text("article h1"))
+        paths.update(page.locator(".drawing path").evaluate_all("ps => ps.map(p => p.getAttribute('d'))"))
+        page.locator("#paperNav button").first.tap()
+        canvas = page.locator("canvas")
+        canvas.tap()
+        painted[key] = canvas.evaluate("el => el.toDataURL()")
+        page.locator(".go").tap()
+    assert len(paths) == 10
+    for key in painted:
+        choose(key)
+        expect(page.locator("#round")).to_have_text("2 от 5")
+        for _ in range(4):
+            page.locator(".go").tap()
+        expect(page.locator(".cover")).to_have_count(5)
+        assert page.locator(".cover img").first.get_attribute("src") == painted[key]
+        page.locator(".go").tap()
+        expect(page.locator(".sheet")).to_have_count(5)
+        assert page.locator(".drawing img").first.get_attribute("src") == painted[key]
+        page.locator("#paperNav button").first.tap()
+    assert not errors, errors
+    page.close()
+    print("Passed six new stories", flush=True)
+
+
 if __name__ == "__main__":
     handler = partial(SimpleHTTPRequestHandler, directory=Path(__file__).parent / "www")
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
         url = f"http://127.0.0.1:{server.server_port}/"
         browser = pw.chromium.launch(executable_path=which("google-chrome") or which("chromium"))
+        exercise_stories(browser, url)
         for size in [(1280, 800), (390, 844), (320, 580), (844, 390)]:
             exercise(browser, url, *size)
         browser.close()
