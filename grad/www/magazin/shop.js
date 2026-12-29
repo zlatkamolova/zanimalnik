@@ -33,7 +33,7 @@ const shop = (() => {
   const badge = document.querySelector('.portrait');
   badge.innerHTML = icon(current);
   badge.style.background = current.color;
-  document.title = current.title + ' · Магазинът на г-н Мошеников · Градчето';
+  if (parts[0] === current.slug) document.title = current.title + ' · ' + document.title;
   document.querySelector('h1').textContent = current.title;
   document.querySelector('.story').textContent = 'Мърчо ти дава ' + coins(game.balance[0]) + '. ' + current.mission;
   document.querySelector('#cap').textContent = 'До ' + limit;

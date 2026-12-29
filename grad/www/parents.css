@@ -1,0 +1,9 @@
+.parents{width:min(92%,660px);margin:14px auto 24px;color:#513524;font:700 15px/1.5 Nunito,sans-serif}
+.parents summary{cursor:pointer;width:fit-content;max-width:100%;margin:auto;text-align:center;padding:10px 16px;border-radius:22px;background:#fff9e6;box-shadow:0 2px 0 #794e2629}
+.parents summary:focus-visible{outline:3px solid #1342bb;outline-offset:3px}
+.parents[open]{background:#fff9e6;padding:0 20px 12px;border-radius:20px}
+.parents[open] summary{box-shadow:none}
+.parents p{margin:8px 0}
+.parents a{color:#145955;text-decoration:underline}
+body.preview .parents{display:none}
+@media print{.parents{display:none}}

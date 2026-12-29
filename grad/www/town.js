@@ -1,6 +1,7 @@
 'use strict';
 const $ = selector => document.querySelector(selector);
 const place = document.body.dataset.place;
+const pageTitle = document.title;
 const stories = place === 'store' ? [shop] : adventures;
 let game = $('#game');
 let progress = $('#progress');
@@ -34,13 +35,14 @@ function chooseStory(next) {
   round = saved?.round ?? 0;
   pages = saved?.pages ?? (place === 'art' ? tasks.map(() => []) : []);
   if (place !== 'store') {
-    document.title = story.title + ' · ' + $('.home').textContent + ' · Градчето';
+    document.title = story === stories[0] ? pageTitle : story.title + ' · ' + pageTitle;
     $('article h1').textContent = story.title;
     $('.story').textContent = story.intro;
     for (const option of $('#stories').children) {
       option.setAttribute('aria-pressed', String(option.dataset.id === story.id));
     }
   }
+  selectGame(Boolean(saved));
   if (!saved) show(false);
 }
 
@@ -57,11 +59,17 @@ function nextStory() {
   const next = stories[(stories.indexOf(story) + 1) % stories.length];
   return button('Към „' + next.title + '“ →', 'next-story', () => switchTo(next));
 }
+function selectGame(resumed = false) {
+  const item = place === 'store' ? shop.stall : story;
+  window.gradStats?.select(item.slug || item.id, item.title, resumed);
+}
 function resetGame() {
+  selectGame();
   round = 0;
   show();
 }
 function reward(title, text) {
+  window.gradStats?.finish();
   game.className = 'end';
   game.innerHTML = '<img alt="" src="../assets/marcho.svg"><h2 tabindex="-1"></h2><p></p>';
   game.querySelector('h2').textContent = title;
@@ -162,7 +170,13 @@ function picture(index) {
   return canvas.toDataURL();
 }
 
+// Reopening the shelf after editing a drawing isn't a second completion.
+const finishedBooks = new Set();
 function book() {
+  if (!finishedBooks.has(story)) {
+    finishedBooks.add(story);
+    window.gradStats?.finish();
+  }
   game.className = 'end';
   game.innerHTML = '<h2 tabindex="-1">Моята книжка</h2><p>Разкажи историята от началото до края. Избери рисунка, за да я довършиш.</p><div class="shelf"></div>';
   story.chapters.forEach((name, i) => {
