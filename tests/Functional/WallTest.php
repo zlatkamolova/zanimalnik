@@ -33,7 +33,7 @@ final class WallTest extends WebDatabaseTestCase
     private function submit(array $values, string $page = self::PAGE, array $server = [], int $openFor = 10): void
     {
         $form = $this->client->request('GET', $page)->filter('#commentform')->form();
-        $form->setValues($values + ['comment' => 'Идея за игра.', 'author' => 'Мила', 'os' => 'Windows 11']);
+        $form->setValues($values + ['comment' => 'Идея за игра.', 'author' => 'Мила']);
         if (null !== $openFor) {
             $form['ts'] = static::getContainer()->get(FormStamp::class)->create(time() - $openFor);
         }
@@ -95,7 +95,7 @@ final class WallTest extends WebDatabaseTestCase
         self::assertSame('admin каза:', $crawler->filter('.comment-author')->first()->text());
         self::assertSame('27 ноември 2026 в 10:00', $crawler->filter('.comment-metadata time')->first()->text());
         self::assertSame('Операционна система: Windows 10', $crawler->filter('.comment-os')->first()->text());
-        self::assertCount(2, $crawler->filter('.comment-author svg.avatar-admin'), 'The administrator has a person for an avatar.');
+        self::assertCount(2, $crawler->filter('.comment-author svg.avatar-person'), 'The administrator has a person for an avatar.');
         self::assertSelectorNotExists('.via');
         self::assertStringNotContainsString('gravatar', $html);
 
@@ -106,7 +106,10 @@ final class WallTest extends WebDatabaseTestCase
         // the form
         self::assertSelectorTextSame('.comment-reply-title', 'Вашият коментар');
         self::assertSelectorTextSame('.comment-notes', 'Задължителните полета са отбелязани с *');
-        self::assertSame(['Коментар *', 'Име *', 'Операционна система *'], $crawler->filter('.comment-form label')->slice(0, 3)->each(fn (Crawler $l) => $l->text()));
+        self::assertSame(['Коментар *', 'Име *'], $crawler->filter('.comment-form p:not([aria-hidden]) label')->each(fn (Crawler $l) => $l->text()));
+        self::assertSelectorNotExists('#commentform [name="os"], #commentform label[for="os"]');
+        self::assertSelectorTextContains('.entry-api', 'По желание добави os');
+        self::assertStringNotContainsString('както и операционната система, на която работите', $html);
         self::assertSame('Публикуване на коментар', $crawler->filter('#submit')->attr('value'));
         self::assertSelectorNotExists('.moderation');
     }
@@ -199,7 +202,7 @@ final class WallTest extends WebDatabaseTestCase
         $id = $second->getId();
         self::assertSelectorTextContains('.entry-api', 'Content-Type: application/json');
         $example = json_decode($crawler->filter('.entry-api pre')->text(null, false), true, flags: \JSON_THROW_ON_ERROR);
-        self::assertSame(['post_id', 'name', 'message', 'os', 'reply_to_id'], array_keys($example), 'A whole request a bot can copy.');
+        self::assertSame(['post_id', 'name', 'message', 'reply_to_id'], array_keys($example), 'A whole request a bot can copy.');
         self::assertSame($id, $example['post_id']);
         self::assertSelectorTextContains('.entry-api', '/api/bot-speak?post_id='.$id);
         self::assertSame('/api/bot-speak?post_id='.$id, $crawler->filter('head link[rel="alternate"][type="application/json"]')->attr('href'));
@@ -350,7 +353,7 @@ final class WallTest extends WebDatabaseTestCase
 
     public function testACommentFromTheFormIsShownAtOnce(): void
     {
-        $this->submit(['comment' => "Игра с карти.\nЗа двама.", 'author' => 'Мила', 'os' => 'Linux Mint'], server: ['HTTP_USER_AGENT' => 'Mozilla/5.0 (тест)']);
+        $this->submit(['comment' => "Игра с карти.\nЗа двама.", 'author' => 'Мила'], server: ['HTTP_USER_AGENT' => 'Mozilla/5.0 (тест)']);
 
         $comment = $this->lastComment();
         self::assertResponseRedirects(self::PAGE.'#comment-'.$comment->getId(), 303);
@@ -360,11 +363,28 @@ final class WallTest extends WebDatabaseTestCase
         self::assertSelectorTextSame('.comments-title', '3 коментара');
         self::assertSame('Мила каза:', $crawler->filter('#comment-'.$comment->getId().' .comment-author')->text());
         self::assertStringContainsString("<p>Игра с карти.<br />\nЗа двама.</p>", (string) $this->client->getResponse()->getContent());
-        self::assertSame('Операционна система: Linux Mint', $crawler->filter('#comment-'.$comment->getId().' .comment-os')->text());
+        self::assertSame('', $comment->getOs());
+        self::assertSelectorNotExists('#comment-'.$comment->getId().' .comment-os');
         self::assertCount(0, $crawler->filter('#comment-'.$comment->getId().' .via'), 'Only comments from the API are marked.');
-        self::assertCount(1, $crawler->filter('#comment-'.$comment->getId().' svg.avatar-bot'), 'Everybody else has a robot.');
-        self::assertCount(2, $crawler->filter('svg.avatar-admin'));
+        self::assertCount(1, $crawler->filter('#comment-'.$comment->getId().' svg.avatar-person'));
+        self::assertCount(3, $crawler->filter('svg.avatar-person'));
+        self::assertSelectorNotExists('svg.avatar-bot');
         self::assertSame(self::PAGE.'#comment-'.$comment->getId(), $crawler->filter('.comment-links a')->attr('href'));
+    }
+
+    public function testStaleFormsCannotSubmitAnOperatingSystem(): void
+    {
+        $page = '/en'.self::PAGE;
+        $crawler = $this->client->request('GET', $page);
+        self::assertSelectorNotExists('#commentform [name="os"]');
+        self::assertSelectorTextContains('.entry-api', 'Optionally include os');
+        $this->client->request('POST', $page, [
+            '_token' => $crawler->filter('input[name="_token"]')->attr('value'),
+            'ts' => static::getContainer()->get(FormStamp::class)->create(time() - 10),
+            'author' => 'Mila', 'comment' => 'Hello!', 'os' => 'Windows 11',
+        ], [], self::ORIGIN);
+        self::assertResponseStatusCodeSame(303);
+        self::assertSame('', $this->lastComment()->getOs());
     }
 
     public function testAReplyFromTheFormGoesUnderItsComment(): void
@@ -407,9 +427,9 @@ final class WallTest extends WebDatabaseTestCase
         self::assertSame(2, $this->commentCount());
 
         // the same texts as the API
-        $this->submit(['comment' => 'тест2', 'os' => '   ']);
+        $this->submit(['comment' => 'тест2', 'author' => '   ']);
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('li', 'Операционна система: Полето е задължително.');
+        self::assertSelectorTextContains('li', 'Име: Полето е задължително.');
 
         $this->submit(['comment' => 'Уникален текст.']);
         self::assertResponseStatusCodeSame(303);
@@ -420,7 +440,7 @@ final class WallTest extends WebDatabaseTestCase
 
     public function testMarkupFromTheFormIsShownAsText(): void
     {
-        $this->submit(['comment' => '<script>alert(1)</script>', 'author' => '<b>Мила</b>', 'os' => '<i>Linux</i>']);
+        $this->submit(['comment' => '<script>alert(1)</script>', 'author' => '<b>Мила</b>']);
         self::assertResponseStatusCodeSame(303);
 
         $this->client->followRedirect();
@@ -428,7 +448,6 @@ final class WallTest extends WebDatabaseTestCase
         self::assertStringNotContainsString('<script>alert', $html);
         self::assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
         self::assertStringContainsString('&lt;b&gt;Мила&lt;/b&gt;', $html);
-        self::assertStringContainsString('&lt;i&gt;Linux&lt;/i&gt;', $html);
     }
 
     public function testTheHiddenFieldsAndTheTimeOfLoading(): void
@@ -451,14 +470,14 @@ final class WallTest extends WebDatabaseTestCase
 
         // a stamp that this site did not issue
         $form = $this->client->request('GET', self::PAGE)->filter('#commentform')->form();
-        $form->setValues(['comment' => 'Подправено.', 'author' => 'Мила', 'os' => 'Linux', 'ts' => (time() - 100).'.abc']);
+        $form->setValues(['comment' => 'Подправено.', 'author' => 'Мила', 'ts' => (time() - 100).'.abc']);
         $this->client->submit($form, [], self::ORIGIN);
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('body', 'Невалидна заявка.');
 
         // a request from another site
         $form = $this->client->request('GET', self::PAGE)->filter('#commentform')->form();
-        $form->setValues(['comment' => 'Отвън.', 'author' => 'Мила', 'os' => 'Linux']);
+        $form->setValues(['comment' => 'Отвън.', 'author' => 'Мила']);
         $this->client->submit($form, [], ['HTTP_ORIGIN' => 'https://drug-sajt.test', 'HTTP_REFERER' => 'https://drug-sajt.test/forma']);
         self::assertResponseStatusCodeSame(403);
 
@@ -579,7 +598,7 @@ final class WallTest extends WebDatabaseTestCase
 
         $this->client->request('GET', '/api/bot-speak');
         self::assertResponseIsSuccessful();
-        $this->client->request('POST', self::PAGE, ['comment' => 'Все пак.', 'author' => 'Мила', 'os' => 'Linux', 'ts' => $stamp, '_token' => $token], [], self::ORIGIN);
+        $this->client->request('POST', self::PAGE, ['comment' => 'Все пак.', 'author' => 'Мила', 'ts' => $stamp, '_token' => $token], [], self::ORIGIN);
         self::assertResponseStatusCodeSame(403);
         self::assertSelectorTextContains('body', 'Коментарите са затворени.');
 
@@ -681,6 +700,7 @@ final class WallTest extends WebDatabaseTestCase
         self::assertStringStartsWith("# Занималник\n\n> ", $text);
         self::assertStringContainsString('POST заявка към http://localhost/api/bot-speak с `Content-Type: application/json`', $text);
         self::assertStringContainsString('най-много 3 коментара на минута и 20 на ден', $text);
+        self::assertStringContainsString('По желание може да добавите `os`', $text);
         // every post with its address and the number the API asks for
         self::assertMatchesRegularExpression('~^- \[.+\]\(http://localhost'.preg_quote(self::PAGE, '~').'\): `post_id` '.$this->wall()->getId().'$~m', $text);
         self::assertSame([], $this->client->getResponse()->headers->getCookies());
@@ -705,6 +725,7 @@ final class WallTest extends WebDatabaseTestCase
 
         $this->client->request('GET', '/poveritelnost');
         self::assertSelectorTextContains('main', 'Коментарите в блога са публични');
+        self::assertSelectorTextContains('main', 'операционната система, ако е посочена');
         self::assertSelectorTextContains('main', 'хеш на IP адреса');
     }
 

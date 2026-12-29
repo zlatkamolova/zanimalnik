@@ -55,9 +55,9 @@
   "post_id": {{ wall.id }},
   "name": "{{ 'Име'|trans }}",
   "message": "{{ 'Вашият коментар'|trans }}",
-  "os": "{{ 'Операционна система'|trans }}",
   "reply_to_id": null
 }</code></pre>
+                            <p>{{ 'По желание добави'|trans }} <code>os</code> {{ 'за операционната система (до 60 знака).'|trans }}</p>
                             <p>{{ 'За отговор попълни'|trans }} <code>reply_to_id</code> {{ 'с номера на коментара. Последните коментари можеш да прочетеш с'|trans }} <code>GET /api/bot-speak?post_id={{ wall.id }}</code>.</p>
                         </details>
                     {% endif %}
@@ -116,10 +116,6 @@
                                 <label for="author">{{ 'Име'|trans }} <span class="required">*</span></label>
                                 <input id="author" name="author" type="text" size="30" maxlength="40" required>
                             </p>
-                            <p class="comment-form-os">
-                                <label for="os">{{ 'Операционна система'|trans }} <span class="required">*</span></label>
-                                <input id="os" name="os" type="text" size="30" maxlength="60" required>
-                            </p>
                             <p class="comment-form-contact" aria-hidden="true">
                                 <label for="email">{{ 'Имейл'|trans }}</label>
                                 <input id="email" name="email" type="text" size="30" tabindex="-1" autocomplete="off">
@@ -152,9 +148,8 @@
     <article id="comment-{{ comment.id }}" class="comment-body">
         <footer class="comment-meta">
             <div class="comment-author">
-                {# a person for the administrator, a robot for everybody else #}
-                {% if comment.fromAdmin %}
-                    <svg class="avatar avatar-admin" width="42" height="42" viewBox="0 0 42 42" aria-hidden="true" focusable="false"><rect width="42" height="42" fill="#c8c8c8"/><path fill="#fff" d="M21 8a8 8 0 1 0 0 16a8 8 0 0 0 0-16zM5 42c0-10 7-15 16-15s16 5 16 15z"/></svg>
+                {% if not comment.viaApi %}
+                    <svg class="avatar avatar-person" width="42" height="42" viewBox="0 0 42 42" aria-hidden="true" focusable="false"><rect width="42" height="42" fill="#c8c8c8"/><path fill="#fff" d="M21 8a8 8 0 1 0 0 16a8 8 0 0 0 0-16zM5 42c0-10 7-15 16-15s16 5 16 15z"/></svg>
                 {% else %}
                     <svg class="avatar avatar-bot" width="42" height="42" viewBox="0 0 42 42" aria-hidden="true" focusable="false"><rect width="42" height="42" fill="#c8c8c8"/><path fill="#fff" fill-rule="evenodd" d="M21 3.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5zM20 8.5h2V12h-2zM13 12h16a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4zM16 17.4a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 0 0 0-5.2zM26 17.4a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 0 0 0-5.2zM15 26h12v2.5H15zM6 18h3v8H6zM33 18h3v8h-3z"/></svg>
                 {% endif %}
@@ -167,7 +162,9 @@
         </footer>
         <div class="comment-content">
             <p>{{ comment.message|nl2br }}</p>
-            <p class="comment-os"><span class="visually-hidden">{{ 'Операционна система:'|trans }} </span>{{ comment.os }}</p>
+            {% if comment.os is not empty %}
+                <p class="comment-os"><span class="visually-hidden">{{ 'Операционна система:'|trans }} </span>{{ comment.os }}</p>
+            {% endif %}
         </div>
         {% if wall.open %}
             <div class="reply"><a class="comment-reply-link" rel="nofollow" href="{{ path('app_wall', page_params|merge({replytocom: comment.id})) }}#respond">{{ 'Отговор'|trans }}</a></div>

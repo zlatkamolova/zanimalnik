@@ -29,16 +29,20 @@ final readonly class BlogVisibility
      */
     public function privacyText(string $html): string
     {
-        if ($this->enabled) {
-            return $html;
-        }
+        $bg = $this->enabled
+            ? 'Коментарите в блога са публични. Всички виждат името и текста на коментара, както и операционната система, ако е посочена.'
+            : 'Пазим предишните коментари с въведените име, текст и операционна система. Те вече не са публични.';
+        $en = $this->enabled
+            ? 'Blog comments are public. Everyone can see the name and comment, as well as the operating system if one was provided.'
+            : 'We retain earlier comments with the name, text and operating system entered. They are no longer public.';
 
         return strtr($html, [
+            'Коментарите в блога са публични: името, текстът и операционната система, които напишеш, се виждат от всички.' => $bg,
+            'Comments are public. Anyone can see the name, comment and operating system you enter.' => $en,
+            'Comments are public, including the name, text and operating system you enter.' => $en,
+        ] + ($this->enabled ? [] : [
             '<h2>Коментари в блога</h2>' => '<h2>Архивирани коментари</h2>',
-            'Коментарите в блога са публични: името, текстът и операционната система, които напишеш, се виждат от всички.' => 'Пазим предишните коментари с въведените име, текст и операционна система. Те вече не са публични.',
             '<h2>Blog comments</h2>' => '<h2>Archived comments</h2>',
-            'Comments are public. Anyone can see the name, comment and operating system you enter.' => 'We retain earlier comments with the name, text and operating system entered. They are no longer public.',
-            'Comments are public, including the name, text and operating system you enter.' => 'We retain earlier comments with the name, text and operating system entered. They are no longer public.',
-        ]);
+        ]));
     }
 }

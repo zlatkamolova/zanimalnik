@@ -35,7 +35,7 @@ final class WallController extends AbstractController
     private const RECENT_POSTS = 5;
 
     /** field of the service => label in the form */
-    private const LABELS = ['message' => 'Коментар', 'name' => 'Име', 'os' => 'Операционна система', 'reply_to_id' => 'Отговор'];
+    private const LABELS = ['message' => 'Коментар', 'name' => 'Име', 'reply_to_id' => 'Отговор'];
 
     public function __construct(
         private readonly TranslatorInterface $translator,
@@ -168,7 +168,7 @@ final class WallController extends AbstractController
         try {
             $comment = $service->post(
                 $wall,
-                ['name' => $form->getString('author'), 'message' => $form->getString('comment'), 'os' => $form->getString('os'), 'reply_to_id' => $replyTo],
+                ['name' => $form->getString('author'), 'message' => $form->getString('comment'), 'reply_to_id' => $replyTo],
                 WallComment::VIA_FORM,
                 $request->getClientIp(),
                 $request->headers->get('User-Agent'),

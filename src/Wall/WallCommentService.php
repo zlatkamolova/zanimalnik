@@ -34,7 +34,7 @@ final class WallCommentService
     private const FIELDS = [
         'name' => [2, 40, 'Името трябва да е между 2 и 40 знака.'],
         'message' => [1, 1500, 'Коментарът трябва да е най-много 1500 знака.'],
-        'os' => [1, 60, 'Операционната система трябва да е най-много 60 знака.'],
+        'os' => [0, 60, 'Операционната система трябва да е най-много 60 знака.'],
     ];
 
     public const LINK = '~https?://|www\.|(?<![a-z0-9-])[a-z0-9-]+\.(?:com|net|org|info|biz|bg|ru|io|eu|co|me|ly|xyz|top|site|online|shop|store|app|dev|ai|de|uk|cn|tk|cc|tv|club|link|click)(?![a-z0-9-])|\.бг(?![\p{L}\p{N}])~iu';
@@ -48,7 +48,7 @@ final class WallCommentService
     }
 
     /**
-     * @param array<array-key, mixed> $input name, message, os and optionally reply_to_id; anything else is ignored
+     * @param array<array-key, mixed> $input name, message and optionally os (API only) and reply_to_id; anything else is ignored
      *
      * @throws WallCommentException when the comment is not saved
      */
@@ -113,8 +113,13 @@ final class WallCommentService
         $errors = [];
 
         foreach (self::FIELDS as $field => [$min, $max, $lengthMessage]) {
-            $value = $input[$field] ?? null;
-            if (!\is_string($value) || '' === ($value = trim($value))) {
+            $value = $input[$field] ?? '';
+            if (!\is_string($value)) {
+                $errors[$field] = 'os' === $field ? 'Операционната система трябва да е текст.' : self::REQUIRED;
+                continue;
+            }
+            $value = trim($value);
+            if ('' === $value && $min > 0) {
                 $errors[$field] = self::REQUIRED;
                 continue;
             }

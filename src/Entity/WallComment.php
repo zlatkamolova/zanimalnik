@@ -43,6 +43,7 @@ class WallComment
     #[ORM\Column(type: Types::TEXT)]
     private string $message;
 
+    /** Empty when omitted. Keep the existing string field for older API clients. */
     #[ORM\Column(length: 60)]
     private string $os;
 
@@ -114,12 +115,6 @@ class WallComment
     public static function isReservedName(string $name): bool
     {
         return \in_array(mb_strtolower($name), self::RESERVED_NAMES, true);
-    }
-
-    /** Written under one of the reserved names, so by the administrator (or created with the wall). */
-    public function isFromAdmin(): bool
-    {
-        return self::isReservedName($this->name);
     }
 
     public function getMessage(): string
