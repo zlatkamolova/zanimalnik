@@ -19,17 +19,17 @@ class WallRepository extends ServiceEntityRepository
 
     public function offersApi(Wall $wall): bool
     {
-        return $this->blogApiEnabled && $wall->isApiEnabled();
+        return $wall->isVisible() && $this->blogApiEnabled && $wall->isApiEnabled();
     }
 
-    public function findOneBySlug(string $slug): ?Wall
+    public function findVisibleBySlug(string $slug): ?Wall
     {
-        return $this->findOneBy(['slug' => $slug]);
+        return $this->findOneBy(['slug' => $slug, 'isVisible' => true]);
     }
 
     /** @return list<Wall> */
-    public function findNewestFirst(?int $limit = null): array
+    public function findVisibleNewestFirst(?int $limit = null): array
     {
-        return $this->findBy([], ['publishedAt' => 'DESC', 'id' => 'DESC'], $limit);
+        return $this->findBy(['isVisible' => true], ['publishedAt' => 'DESC', 'id' => 'DESC'], $limit);
     }
 }

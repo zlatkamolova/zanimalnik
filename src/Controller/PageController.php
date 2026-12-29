@@ -97,7 +97,7 @@ final class PageController extends AbstractController
 
         if ($this->blog->enabled) {
             $entries[] = ['loc' => $url('app_blog'), 'priority' => '0.5'];
-            foreach ($walls->findAll() as $wall) {
+            foreach ($walls->findVisibleNewestFirst() as $wall) {
                 $entries[] = ['loc' => $url('app_wall', $wall->getRouteParams()), 'priority' => '0.3'];
             }
         }
@@ -169,7 +169,6 @@ final class PageController extends AbstractController
             \sprintf('- [Игри за двама](%s)', $url('app_games_for_two')),
             \sprintf('- [Какво да правя, когато ми е скучно?](%s)', $url('app_ideas')),
             \sprintf('- [За сайта](%s)', $url('app_about')),
-            ...($this->blog->enabled ? [\sprintf('- [Блог](%s): публикации с публични коментари', $url('app_blog'))] : []),
             \sprintf('- [Заръка](%s): заръката на деня, която се върши в истинския свят (виж по-долу)', $url('app_errand')),
             \sprintf('- [Бюро за удостоверения](%s): шеговити удостоверения за извършени действия, с [публичен регистър](%s)', $url('app_certificates'), $url('app_certificate_register')),
             \sprintf('- [Карта на сайта](%s)', $url('app_sitemap')),
@@ -187,7 +186,7 @@ final class PageController extends AbstractController
             '- Ако зад теб няма човек, не изпращай нищо: измислен отговор ще стигне до истински човек.',
             '',
         ];
-        $posts = $this->blog->enabled ? array_filter($walls->findNewestFirst(), $walls->offersApi(...)) : [];
+        $posts = $this->blog->enabled ? array_filter($walls->findVisibleNewestFirst(), $walls->offersApi(...)) : [];
         if ($posts) {
             $lines = [...$lines,
                 '## Коментари от автоматични посетители',

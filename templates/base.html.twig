@@ -78,9 +78,6 @@
                     <a href="{{ path('app_joke') }}" class="whitespace-nowrap" data-turbo-prefetch="false">{{ 'Шега на деня'|trans }}</a> ·
                     <a href="{{ path('app_about') }}">{{ 'За сайта'|trans }}</a> ·
                     <a href="{{ path('app_privacy') }}">{{ 'Поверителност'|trans }}</a>
-                    {% if blog_visibility.enabled %}
-                        · <a href="{{ path('app_blog') }}" data-turbo="false">{{ 'Блог'|trans }}</a>
-                    {% endif %}
                 </p>
             </div>
         </footer>

@@ -209,11 +209,11 @@ final class BotSpeakController
     {
         if (null !== $id) {
             // 7 or "7"; anything else (0, -1, 1.5, "abc", a list) is no post
-            return (\is_int($id) || (\is_string($id) && ctype_digit($id))) && $id > 0 ? $this->walls->find((int) $id) : null;
+            return (\is_int($id) || (\is_string($id) && ctype_digit($id))) && $id > 0 ? $this->walls->findOneBy(['id' => (int) $id, 'isVisible' => true]) : null;
         }
         $slug ??= $this->defaultWall;
 
-        return \is_string($slug) ? $this->walls->findOneBySlug($slug) : null;
+        return \is_string($slug) ? $this->walls->findVisibleBySlug($slug) : null;
     }
 
     /** @param array<array-key, mixed> $data */

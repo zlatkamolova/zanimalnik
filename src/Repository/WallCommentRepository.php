@@ -149,6 +149,7 @@ class WallCommentRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('c')
             ->addSelect('w')
             ->innerJoin('c.wall', 'w')
+            ->andWhere('w.isVisible = true')
             ->leftJoin('c.parent', 'p')
             ->andWhere('c.isHidden = false')
             ->andWhere('p.id IS NULL OR p.isHidden = false')
@@ -164,6 +165,8 @@ class WallCommentRepository extends ServiceEntityRepository
     {
         $rows = $this->createQueryBuilder('c')
             ->select('IDENTITY(c.wall) AS wall', 'COUNT(c.id) AS n')
+            ->innerJoin('c.wall', 'w')
+            ->andWhere('w.isVisible = true')
             ->leftJoin('c.parent', 'p')
             ->andWhere('c.isHidden = false')
             ->andWhere('p.id IS NULL OR p.isHidden = false')
@@ -177,6 +180,8 @@ class WallCommentRepository extends ServiceEntityRepository
     private function visible(Wall $wall): QueryBuilder
     {
         return $this->createQueryBuilder('c')
+            ->innerJoin('c.wall', 'w')
+            ->andWhere('w.isVisible = true')
             ->leftJoin('c.parent', 'p')
             ->andWhere('c.wall = :wall')
             ->andWhere('c.isHidden = false')

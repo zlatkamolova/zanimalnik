@@ -17,9 +17,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 
 /**
- * Posts appear immediately when the public blog is enabled.
+ * Visibility, comments and API access are independent settings.
  * Its address is made of the day it was created and the slug, so both are fixed afterwards.
- * A post that already has comments cannot be deleted, only closed for new ones.
+ * A post that already has comments can be hidden but cannot be deleted.
  *
  * @extends AbstractCrudController<Wall>
  */
@@ -45,14 +45,14 @@ final class WallCrudController extends AbstractCrudController
             ->setPageTitle(Crud::PAGE_EDIT, fn (Wall $wall) => $wall->getTitle())
             ->setDefaultSort(['publishedAt' => 'DESC'])
             ->setSearchFields(['title', 'slug', 'body'])
-            ->setHelp(Crud::PAGE_INDEX, !$this->blog->enabled ? self::HIDDEN : 'Затвори темата, за да спреш новите коментари навсякъде. С „API за ботове“ избираш кои теми могат да се четат и коментират през API. Старите коментари остават на сайта.')
-            ->setHelp(Crud::PAGE_NEW, !$this->blog->enabled ? self::HIDDEN : 'Публикацията се появява на сайта веднага след записа.');
+            ->setHelp(Crud::PAGE_INDEX, !$this->blog->enabled ? self::HIDDEN : 'Изключи „Видима“, за да скриеш цялата тема и коментарите ѝ. За да спреш само новите коментари, изключи „Отворена тема“. Настройките за коментари и API се запазват.')
+            ->setHelp(Crud::PAGE_NEW, !$this->blog->enabled ? self::HIDDEN : 'Остави „Видима“ включено, за да публикуваш веднага. Изключи го, за да запазиш чернова.');
     }
 
     public function configureActions(Actions $actions): Actions
     {
         $view = Action::new('viewOnSite', 'Виж на сайта', 'fa fa-arrow-up-right-from-square')
-            ->displayIf(fn () => $this->blog->enabled)
+            ->displayIf(fn (Wall $wall) => $this->blog->enabled && $wall->isVisible())
             ->linkToUrl(fn (Wall $wall) => $this->generateUrl('app_wall', $wall->getRouteParams()))
             ->setHtmlAttributes(['target' => '_blank', 'rel' => 'noopener']);
 
@@ -87,6 +87,9 @@ final class WallCrudController extends AbstractCrudController
                 ],
             ]);
         yield DateTimeField::new('publishedAt', 'Публикувана на')->onlyOnIndex();
+        yield BooleanField::new('isVisible', 'Видима')
+            ->setHelp('Скритата тема е достъпна само в администрацията. Прекият адрес и API спират да работят за нея.')
+            ->renderAsSwitch(Crud::PAGE_INDEX === $pageName);
         yield BooleanField::new('isOpen', 'Отворена тема')
             ->setHelp('При затваряне темата остава за четене. Можеш да я отвориш отново.')
             ->renderAsSwitch(Crud::PAGE_INDEX === $pageName);

@@ -44,6 +44,9 @@ class Wall implements \Stringable, SluggableInterface
     private \DateTimeImmutable $publishedAt;
 
     #[ORM\Column(options: ['default' => true])]
+    private bool $isVisible = true;
+
+    #[ORM\Column(options: ['default' => true])]
     private bool $isOpen = true;
 
     #[ORM\Column(options: ['default' => false])]
@@ -113,6 +116,18 @@ class Wall implements \Stringable, SluggableInterface
     public function getPublishedAt(): \DateTimeImmutable
     {
         return $this->publishedAt;
+    }
+
+    public function isVisible(): bool
+    {
+        return $this->isVisible;
+    }
+
+    public function setIsVisible(bool $visible): static
+    {
+        $this->isVisible = $visible;
+
+        return $this;
     }
 
     public function isOpen(): bool

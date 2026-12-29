@@ -48,11 +48,11 @@ final class WallController extends AbstractController
     ) {
     }
 
-    /** The list of posts, newest first. The only link to the blog (in the footer of the site) points here. */
+    /** The public archive is accessible by direct URL, outside the main navigation. */
     #[Route(['bg' => '/blog', 'en' => '/en/blog'], name: 'app_blog', methods: ['GET'])]
     public function blog(): Response
     {
-        $posts = $this->walls->findNewestFirst();
+        $posts = $this->walls->findVisibleNewestFirst();
 
         $excerpts = [];
         foreach ($posts as $post) {
@@ -92,7 +92,7 @@ final class WallController extends AbstractController
     #[Route(['bg' => '/blog/{slug}', 'en' => '/en/blog/{slug}'], name: 'app_wall_short', requirements: ['slug' => '[a-z0-9-]+'], methods: ['GET'])]
     public function shortAddress(string $slug): Response
     {
-        $wall = $this->walls->findOneBySlug($slug) ?? throw $this->createNotFoundException();
+        $wall = $this->walls->findVisibleBySlug($slug) ?? throw $this->createNotFoundException();
 
         return $this->redirectToRoute('app_wall', $wall->getRouteParams(), Response::HTTP_MOVED_PERMANENTLY);
     }
@@ -119,7 +119,7 @@ final class WallController extends AbstractController
 
         $apiEnabled = $this->walls->offersApi($wall);
         $latest = $this->comments->findLatestVisible($wall, 1)[0] ?? null;
-        $others = array_filter($this->walls->findNewestFirst(self::RECENT_POSTS + 1), static fn (Wall $post) => $post !== $wall);
+        $others = array_filter($this->walls->findVisibleNewestFirst(self::RECENT_POSTS + 1), static fn (Wall $post) => $post !== $wall);
 
         return $this->render('wall/show.html.twig', [
             'wall' => $wall,
@@ -186,7 +186,7 @@ final class WallController extends AbstractController
     #[Route(['bg' => '/blog/{slug}/skrivane/{id}', 'en' => '/en/blog/{slug}/hide/{id}'], name: 'app_wall_hide', requirements: ['slug' => '[a-z0-9-]+', 'id' => '\d+'], methods: ['POST'])]
     public function hide(string $slug, int $id, Request $request, EntityManagerInterface $em): Response
     {
-        $wall = $this->walls->findOneBySlug($slug) ?? throw $this->createNotFoundException();
+        $wall = $this->walls->findVisibleBySlug($slug) ?? throw $this->createNotFoundException();
         $comment = $this->comments->findOneBy(['id' => $id, 'wall' => $wall]) ?? throw $this->createNotFoundException();
         $this->checkToken($request);
 
@@ -205,7 +205,7 @@ final class WallController extends AbstractController
     #[Route(['bg' => '/blog/{slug}/zatvaryane', 'en' => '/en/blog/{slug}/close'], name: 'app_wall_toggle', requirements: ['slug' => '[a-z0-9-]+'], methods: ['POST'])]
     public function toggle(string $slug, Request $request, EntityManagerInterface $em): Response
     {
-        $wall = $this->walls->findOneBySlug($slug) ?? throw $this->createNotFoundException();
+        $wall = $this->walls->findVisibleBySlug($slug) ?? throw $this->createNotFoundException();
         $this->checkToken($request);
 
         $open = $request->request->getString('open');
@@ -221,7 +221,7 @@ final class WallController extends AbstractController
     /** The address has to carry the wall's own publishing date; any other date does not exist. */
     private function wall(string $year, string $month, string $day, string $slug): Wall
     {
-        $wall = $this->walls->findOneBySlug($slug);
+        $wall = $this->walls->findVisibleBySlug($slug);
         if (!$wall || $wall->getRouteParams() !== ['year' => $year, 'month' => $month, 'day' => $day, 'slug' => $slug]) {
             throw $this->createNotFoundException();
         }
