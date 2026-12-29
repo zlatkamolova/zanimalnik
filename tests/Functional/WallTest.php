@@ -5,6 +5,7 @@ namespace App\Tests\Functional;
 use App\Entity\User;
 use App\Entity\Wall;
 use App\Entity\WallComment;
+use App\Search\IndexNowPages;
 use App\Tests\Support\WebDatabaseTestCase;
 use App\Wall\FormStamp;
 use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
@@ -121,14 +122,18 @@ final class WallTest extends WebDatabaseTestCase
         self::assertResponseRedirects('http://localhost'.self::PAGE, 301);
     }
 
-    public function testTheOnlyLinkIsBlogInTheFooterOfTheSite(): void
+    public function testBlogIsAccessibleWithoutLinksInTheMainSite(): void
     {
-        $crawler = $this->client->request('GET', '/');
+        foreach (['/', '/en', '/za-sajta', '/en/about', '/kuesti', '/en/quests'] as $url) {
+            $this->client->request('GET', $url);
+            self::assertResponseIsSuccessful();
+            self::assertSelectorNotExists('a[href*="/blog"]');
+        }
 
-        $link = $crawler->filter('.site-footer a[href="/blog"]');
-        self::assertSame('Блог', $link->text());
-        self::assertSame('false', $link->attr('data-turbo'));
-        self::assertCount(0, $crawler->filter('header a[href="/blog"], main a[href="/blog"], header a[href*="sabirame-idei"], main a[href*="sabirame-idei"]'));
+        $this->client->request('GET', '/en/blog');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('meta[name="description"][content*="latest posts"]');
+        self::assertStringNotContainsString('people and bots', (string) $this->client->getResponse()->getContent());
 
         // "Блог" is the list of posts, in the look of the blog and not of the site
         $crawler = $this->client->request('GET', '/blog');
@@ -269,15 +274,78 @@ final class WallTest extends WebDatabaseTestCase
         $this->client->loginUser($this->createUser('admin@example.com', [User::ROLE_ADMIN]));
         $crawler = $this->client->request('GET', '/admin/wall');
         $switches = $crawler->filter('tbody tr[data-id] [data-toggle-url]');
-        self::assertCount(2, $switches);
+        self::assertCount(3, $switches);
 
-        foreach (['apiEnabled' => [true, false], 'isOpen' => [false, false]] as $field => $expected) {
+        foreach (['isVisible' => [false, true, true], 'apiEnabled' => [false, true, false], 'isOpen' => [false, false, false]] as $field => $expected) {
             $url = $switches->filter('[data-toggle-url*="fieldName='.$field.'"]')->attr('data-toggle-url');
             $this->client->xmlHttpRequest('PATCH', $url.'&newValue=false', [], [], self::ORIGIN);
             self::assertResponseIsSuccessful();
             $this->em->clear();
-            self::assertSame($expected, [$this->wall()->isOpen(), $this->wall()->isApiEnabled()]);
+            self::assertSame($expected, [$this->wall()->isVisible(), $this->wall()->isOpen(), $this->wall()->isApiEnabled()]);
         }
+    }
+
+    public function testHidingAndRestoringATopicKeepsCommentsAndAccessSettings(): void
+    {
+        $id = $this->wall()->getId();
+        $this->client->loginUser($this->createUser('editor@example.com', [User::ROLE_ADMIN]));
+        $admin = $this->client->request('GET', '/admin/wall');
+        $toggle = $admin->filter('[data-toggle-url*="fieldName=isVisible"]')->attr('data-toggle-url');
+        $this->client->xmlHttpRequest('PATCH', $toggle.'&newValue=false', [], [], self::ORIGIN);
+        self::assertResponseIsSuccessful();
+        $this->client->request('GET', '/admin/wall');
+        self::assertSelectorTextContains('tr[data-id]', 'Събираме идеи');
+        self::assertSelectorNotExists('a[href*="sabirame-idei"]');
+        $this->client->request('GET', '/admin/wall/'.$id.'/edit');
+        self::assertSelectorExists('input[name="Wall[isVisible]"]:not([checked])');
+
+        foreach (['/blog', '/en/blog'] as $url) {
+            $this->client->request('GET', $url);
+            self::assertResponseIsSuccessful();
+            self::assertSelectorExists('.no-comments');
+            self::assertSelectorNotExists('.recent-comment, article.post');
+        }
+        foreach ([self::PAGE, '/en'.self::PAGE, '/blog/sabirame-idei', '/en/blog/sabirame-idei', '/2026/11/27/sabirame-idei/'] as $url) {
+            $this->client->request('GET', $url);
+            self::assertResponseStatusCodeSame(404);
+        }
+        $this->client->request('POST', self::PAGE, ['comment' => 'Опит'], [], self::ORIGIN);
+        self::assertResponseStatusCodeSame(404);
+        foreach ([[], ['post_id' => $id], ['wall' => 'sabirame-idei']] as $selector) {
+            $this->client->request('GET', '/api/bot-speak', $selector);
+            self::assertResponseStatusCodeSame(404);
+            $this->client->jsonRequest('POST', '/api/bot-speak', $selector + ['name' => 'Тест', 'message' => 'Опит', 'os' => 'Linux']);
+            self::assertResponseStatusCodeSame(422); // Same as an unknown post.
+        }
+        self::assertSame(2, $this->commentCount());
+        $this->client->request('GET', '/api/bot-speak?errand=today');
+        self::assertResponseIsSuccessful();
+
+        $other = new Wall('druga', 'Друга тема', new \DateTimeImmutable('2026-12-01 12:00:00'));
+        $this->em->persist($other);
+        $this->em->flush();
+        foreach (['/blog', '/en/blog', '/blog/2026/12/01/druga/', '/sitemap.xml', '/llms.txt'] as $url) {
+            $this->client->request('GET', $url);
+            self::assertResponseIsSuccessful();
+            self::assertStringNotContainsString('sabirame-idei', (string) $this->client->getResponse()->getContent());
+            if (str_starts_with($url, '/blog') || '/en/blog' === $url) {
+                self::assertSelectorNotExists('.recent-comment, .widget-area');
+            }
+        }
+        $snapshot = static::getContainer()->get(IndexNowPages::class)->snapshot();
+        self::assertArrayNotHasKey(self::PAGE, $snapshot);
+        self::assertArrayNotHasKey('/en'.self::PAGE, $snapshot);
+        self::assertArrayHasKey('/blog/2026/12/01/druga/', $snapshot);
+
+        $this->client->xmlHttpRequest('PATCH', $toggle.'&newValue=true', [], [], self::ORIGIN);
+        self::assertResponseIsSuccessful();
+        $this->client->request('GET', self::PAGE);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextSame('.comments-title', '2 коментара');
+        self::assertSelectorExists('#commentform');
+        $this->client->request('GET', '/api/bot-speak');
+        self::assertResponseIsSuccessful();
+        self::assertCount(2, json_decode((string) $this->client->getResponse()->getContent(), true));
     }
 
     public function testACommentFromTheFormIsShownAtOnce(): void

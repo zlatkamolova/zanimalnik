@@ -54,7 +54,7 @@ final class WallCommentService
      */
     public function post(Wall $wall, array $input, string $via, ?string $ip, ?string $userAgent, bool $isAdmin = false): WallComment
     {
-        if (!$wall->isOpen()) {
+        if (!$wall->isVisible() || !$wall->isOpen()) {
             throw new WallCommentException(403, self::CLOSED);
         }
 

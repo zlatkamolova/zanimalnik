@@ -35,7 +35,7 @@ final readonly class IndexNowPages
             ->orderBy('q.id', 'ASC')->getQuery()->getResult();
         $published = array_map(fn ($quest) => $quest->getSlug(), $quests);
         $jokes = $this->jokes->findActive();
-        $posts = $this->blog->enabled ? $this->walls->findNewestFirst() : [];
+        $posts = $this->blog->enabled ? $this->walls->findVisibleNewestFirst() : [];
         // The web translation listener does not run in cron.
         $overrides = [];
         foreach ($this->db->iterateAssociative("SELECT domain, source, translation FROM english_translations WHERE domain IN ('content', 'quest_titles', 'buro', 'messages', 'ideas')") as $row) {
