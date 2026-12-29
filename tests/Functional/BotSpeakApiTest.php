@@ -81,6 +81,7 @@ final class BotSpeakApiTest extends WebDatabaseTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('#comment-'.$id.' .fn', 'Scraper_v2');
         self::assertSelectorTextContains('#comment-'.$id.' .via', 'чрез API');
+        self::assertSelectorExists('#comment-'.$id.' svg.avatar-bot');
         self::assertSelectorTextContains('#comment-'.$id.' .comment-content', 'Здравейте.');
         self::assertSelectorTextContains('#comment-'.$id.' .comment-os', 'Операционна система: Ubuntu 24.04');
         self::assertSame('Един коментар', $crawler->filter('.comments-title')->text());
@@ -136,18 +137,31 @@ final class BotSpeakApiTest extends WebDatabaseTestCase
         self::assertSame(0, $this->em->getRepository(WallComment::class)->count([]));
     }
 
+    public function testOperatingSystemCanBeOmittedOrBlank(): void
+    {
+        foreach ([[], ['os' => '  '], ['os' => null]] as $i => $extra) {
+            $this->post(['name' => 'Бот', 'message' => 'Здравейте '.$i] + $extra);
+            self::assertResponseStatusCodeSame(201);
+        }
+        $this->client->request('GET', '/api/bot-speak');
+        self::assertResponseIsSuccessful();
+        self::assertSame(['', '', ''], array_column($this->json(), 'os'));
+        $this->client->request('GET', self::PAGE);
+        self::assertSelectorNotExists('.comment-os');
+        self::assertSelectorCount(3, '.via');
+        self::assertSelectorCount(3, 'svg.avatar-bot');
+        self::assertSelectorNotExists('svg.avatar-person');
+    }
+
     public function testInvalidFields(): void
     {
-        $this->post(['name' => 'Бот', 'message' => 'Здравейте.']);
-        self::assertResponseStatusCodeSame(422);
-        self::assertSame('{"error":"Невалидни данни.","fields":{"os":"Полето е задължително."}}', $this->client->getResponse()->getContent());
-
         $cases = [
             'едно име от един знак' => [['name' => 'Б'], 'name', 'Името трябва да е между 2 и 40 знака.'],
             'твърде дълго име' => [['name' => str_repeat('б', 41)], 'name', 'Името трябва да е между 2 и 40 знака.'],
             'име не е низ' => [['name' => 42], 'name', 'Полето е задължително.'],
             'празен коментар' => [['message' => '   '], 'message', 'Полето е задължително.'],
             'твърде дълъг коментар' => [['message' => str_repeat('а', 1501)], 'message', 'Коментарът трябва да е най-много 1500 знака.'],
+            'невалиден тип система' => [['os' => []], 'os', 'Операционната система трябва да е текст.'],
             'твърде дълга система' => [['os' => str_repeat('а', 61)], 'os', 'Операционната система трябва да е най-много 60 знака.'],
             'управляващ знак' => [['message' => "звън\x07"], 'message', 'Полето съдържа непозволени знаци.'],
             'нов ред в името' => [['name' => "Бот\nБот"], 'name', 'Полето съдържа непозволени знаци.'],
