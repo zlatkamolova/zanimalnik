@@ -7,9 +7,11 @@ from counter import configure
 
 root = Path(__file__).parent / 'www'
 site = 'https://grad.zanimalnik.com/'
-endpoint = 'https://town-test.goatcounter.com/count'
+endpoint = 'https://grad.goatcounter.com/count'
 source = (root / 'stats.js').read_text()
-assert configure(source, '') == source
+assert configure(source, 'off') == source
+assert endpoint in configure(source, '')
+assert 'https://town-test.goatcounter.com/count' in configure(source, 'town-test')
 try:
     configure(source, 'other.example/path')
     raise AssertionError('Invalid counter accepted')
@@ -27,7 +29,7 @@ def local(route):
     if path.is_dir():
         path /= 'index.html'
     if path.name == 'stats.js':
-        script = configure(path.read_text(), 'town-test')
+        script = configure(path.read_text(), '')
         return route.fulfill(body=script, content_type='application/javascript')
     route.fulfill(path=path)
 

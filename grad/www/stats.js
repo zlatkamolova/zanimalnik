@@ -1,6 +1,6 @@
 'use strict';
 // GoatCounter's /count pixel, with only the fields needed for totals.
-// Empty until the town's own public counter is configured.
+// The deploy step inserts the public endpoint. Local copies stay disabled.
 (() => {
   const endpoint = '';
   if (!endpoint || location.origin !== 'https://grad.zanimalnik.com' ||

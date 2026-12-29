@@ -5,8 +5,9 @@ import re
 
 
 def configure(source, code):
-    if not code:
+    if code == 'off':
         return source
+    code = code or 'grad'
     if not re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?', code):
         raise ValueError("Expected the public GoatCounter site code, without a domain or URL")
     marker = "const endpoint = '';"
