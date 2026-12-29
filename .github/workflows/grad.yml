@@ -30,10 +30,14 @@ jobs:
         with:
           python-version: '3.12'
       - run: |
+          python grad/sitemap.py
+          python grad/test_sitemap.py
+          node --check grad/www/stats.js
           node --check grad/www/town.js
           node --check grad/www/magazin/shop.js
           node grad/test_market.js
           python -m pip install playwright==1.56.0
+          python grad/test_stats.py
           python grad/test_grad.py
 
   deploy:
@@ -46,6 +50,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Prepare the town sitemap and optional analytics
+        env:
+          GRAD_GOATCOUNTER_CODE: ${{ vars.GRAD_GOATCOUNTER_CODE }}
+        run: |
+          python3 grad/sitemap.py
+          python3 grad/counter.py
       - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}

@@ -45,11 +45,13 @@ cat.addEventListener('pointermove', e => {
   if (!stroke.moved) {
     if (Math.hypot(e.clientX-stroke.x, e.clientY-stroke.y) < 7) return;
     stroke.moved = true;
+    window.gradStats?.pet();
     say('Мррррр… Назначавам те за главен по чесането!');
   }
   purr();
 });
 function greet() {
+  window.gradStats?.pet();
   say(remarks[taps++ % remarks.length]);
   purr();
 }
@@ -110,12 +112,16 @@ function finish(won) {
   hideSeek.textContent = won ? 'Още една игра!' : invitation;
   $('header p').textContent = welcome;
   say(won ? 'Три от три! Другия път ще си прибера и ушите.' : 'Ето ме! Хайде да разгледаме къщичките.');
-  if (won) purr();
+  if (won) {
+    window.gradStats?.finish();
+    purr();
+  }
   cat.focus({preventScroll:true});
 }
 
 hideSeek.onclick = () => {
   if (hidingPlace) return finish(false);
+  window.gradStats?.select('krienitsa', 'Криеница');
   const choices = doors.slice();
   remaining = [];
   while (remaining.length < 3) {

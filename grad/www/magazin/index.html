@@ -3,14 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Магазинът на г-н Мошеников · Градчето</title>
-<meta name="description" content="Шест приключения със смятане до 10 и до 20 за деца. Купувай, продавай и проверявай рестото. Играй онлайн или разпечатай на A4.">
+<title>Смятане до 10 и 20 – игри по математика за деца | Градчето</title>
+<meta name="description" content="Пробвай шест щанда в магазина на г-н Мошеников. Събирай, изваждай и проверявай рестото. Задачи за първи клас с числа до 10 и до 20, онлайн и за печат.">
 <link rel="canonical" href="https://grad.zanimalnik.com/magazin/">
 <link rel="preload" as="image" href="../assets/marcho.svg">
 <link rel="icon" href="../assets/marcho.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../house.css?v=4">
 <link rel="stylesheet" href="../print.css?v=4">
 <link rel="stylesheet" href="shop.css">
+<link rel="stylesheet" href="../parents.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": [
+    "Game",
+    "LearningResource"
+  ],
+  "name": "Смятане до 10 и 20 – игри по математика за деца",
+  "url": "https://grad.zanimalnik.com/magazin/",
+  "inLanguage": "bg",
+  "description": "Пробвай шест щанда в магазина на г-н Мошеников. Събирай, изваждай и проверявай рестото. Задачи за първи клас с числа до 10 и до 20, онлайн и за печат.",
+  "isAccessibleForFree": true,
+  "typicalAgeRange": "6-9",
+  "learningResourceType": "Образователна игра",
+  "teaches": "Събиране и изваждане до 10 и до 20",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Градчето",
+    "url": "https://grad.zanimalnik.com/"
+  }
+}
+</script>
 </head>
 <body data-place="store">
 <main>
@@ -28,6 +51,14 @@
 <section id="game"></section>
 </article>
 </main>
+<details class="parents">
+<summary>За родители · Поверителност</summary>
+<p>Магазинът упражнява събиране и изваждане с покупки и ресто. От „Избери щанд“ посочете числа до 10 или до 20. „Нови сметки“ сменя задачите на същия щанд.</p>
+<p>Игрите са за деца от 6 до 9 години. Безплатни са и не изискват регистрация. Листовете за печат са във формат А4.</p>
+<p><strong>Поверителност.</strong> Отговорите и рисунките остават на устройството. Когато статистиката е включена, GoatCounter брои отварянията на страници, започнатите и завършените игри, натисканията на „Печат“ и погалванията на Мърчо.</p>
+<p>Броячът получава IP адрес и данни за браузъра. Не използва бисквитки. Зачитаме настройките „Без проследяване“ и Global Privacy Control.</p>
+<a href="https://www.goatcounter.com/help/privacy" rel="noreferrer">Как GoatCounter обработва данните (на английски)</a>
+</details>
 <div id="worksheet" hidden></div>
 <dialog id="stalls" aria-labelledby="market-title">
 <div class="market-head"><h2 id="market-title">Избери щанд</h2><button id="close" aria-label="Затвори">×</button></div>
@@ -39,8 +70,9 @@
 <div id="choices"></div>
 <button id="surprise" class="go">Изненадай ме!</button>
 </dialog>
+<script src="../stats.js"></script>
 <script src="market.js"></script>
-<script src="shop.js"></script>
-<script src="../town.js?v=6"></script>
-<script src="../print.js?v=6"></script>
+<script src="shop.js?v=2"></script>
+<script src="../town.js?v=7"></script>
+<script src="../print.js?v=7"></script>
 </body></html>

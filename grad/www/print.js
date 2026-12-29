@@ -81,7 +81,10 @@
     history.replaceState(null, '', location.pathname + location.search);
     preview();
   };
-  controls.lastChild.onclick = () => window.print();
+  controls.lastChild.onclick = () => {
+    window.gradStats?.print();
+    window.print();
+  };
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !page.hidden) controls.firstChild.click();
   });
