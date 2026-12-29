@@ -7,9 +7,11 @@ use App\Entity\Wall;
 use App\Entity\WallComment;
 use App\Tests\Support\WebDatabaseTestCase;
 use App\Wall\FormStamp;
+use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
 use Symfony\Component\DomCrawler\Crawler;
 
 /** The wall of public comments: a page that looks like a blog post, its form and the admin's buttons. */
+#[WithEnvironmentVariable('BLOG_ENABLED', '1')]
 final class WallTest extends WebDatabaseTestCase
 {
     private const PAGE = '/blog/2026/11/27/sabirame-idei/';

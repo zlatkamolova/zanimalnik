@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\Wall;
 use App\Repository\WallCommentRepository;
+use App\Wall\BlogVisibility;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
@@ -16,7 +17,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 
 /**
- * Posts of the blog ("Блог" in the footer of the site). A new post is on the site at once.
+ * Posts appear immediately when the public blog is enabled.
  * Its address is made of the day it was created and the slug, so both are fixed afterwards.
  * A post that already has comments cannot be deleted, only closed for new ones.
  *
@@ -24,7 +25,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
  */
 final class WallCrudController extends AbstractCrudController
 {
-    public function __construct(private readonly WallCommentRepository $comments)
+    private const HIDDEN = 'Блогът е скрит. Публикациите и коментарите са достъпни само в администрацията.';
+
+    public function __construct(private readonly WallCommentRepository $comments, private readonly BlogVisibility $blog)
     {
     }
 
@@ -42,13 +45,14 @@ final class WallCrudController extends AbstractCrudController
             ->setPageTitle(Crud::PAGE_EDIT, fn (Wall $wall) => $wall->getTitle())
             ->setDefaultSort(['publishedAt' => 'DESC'])
             ->setSearchFields(['title', 'slug', 'body'])
-            ->setHelp(Crud::PAGE_INDEX, 'Затвори темата, за да спреш новите коментари навсякъде. С „API за ботове“ избираш кои теми могат да се четат и коментират през API. Старите коментари остават на сайта.')
-            ->setHelp(Crud::PAGE_NEW, 'Публикацията се появява на сайта веднага след записа.');
+            ->setHelp(Crud::PAGE_INDEX, !$this->blog->enabled ? self::HIDDEN : 'Затвори темата, за да спреш новите коментари навсякъде. С „API за ботове“ избираш кои теми могат да се четат и коментират през API. Старите коментари остават на сайта.')
+            ->setHelp(Crud::PAGE_NEW, !$this->blog->enabled ? self::HIDDEN : 'Публикацията се появява на сайта веднага след записа.');
     }
 
     public function configureActions(Actions $actions): Actions
     {
         $view = Action::new('viewOnSite', 'Виж на сайта', 'fa fa-arrow-up-right-from-square')
+            ->displayIf(fn () => $this->blog->enabled)
             ->linkToUrl(fn (Wall $wall) => $this->generateUrl('app_wall', $wall->getRouteParams()))
             ->setHtmlAttributes(['target' => '_blank', 'rel' => 'noopener']);
 
@@ -87,7 +91,7 @@ final class WallCrudController extends AbstractCrudController
             ->setHelp('При затваряне темата остава за четене. Можеш да я отвориш отново.')
             ->renderAsSwitch(Crud::PAGE_INDEX === $pageName);
         yield BooleanField::new('apiEnabled', 'API за ботове')
-            ->setHelp('Позволява четене през /api/bot-speak и писане, докато темата е отворена. Указанията се добавят автоматично.')
+            ->setHelp($this->blog->enabled ? 'Позволява четене през /api/bot-speak и писане, докато темата е отворена. Указанията се добавят автоматично.' : self::HIDDEN)
             ->renderAsSwitch(Crud::PAGE_INDEX === $pageName);
     }
 

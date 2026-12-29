@@ -9,6 +9,7 @@ use App\Entity\Wall;
 use App\Search\IndexNow;
 use App\Search\IndexNowPages;
 use App\Tests\Support\WebDatabaseTestCase;
+use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -86,6 +87,7 @@ final class IndexNowTest extends WebDatabaseTestCase
         self::assertStringNotContainsString('Редактирани', file_get_contents($this->file));
     }
 
+    #[WithEnvironmentVariable('BLOG_ENABLED', '1')]
     public function testTranslationArchiveAndPostChanges(): void
     {
         $before = $this->pages->snapshot();
