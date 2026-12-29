@@ -6,6 +6,7 @@ use App\Catalog\QuestSheets;
 use App\Repository\JokeRepository;
 use App\Repository\QuestRepository;
 use App\Repository\WallRepository;
+use App\Wall\BlogVisibility;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Translation\TranslatorBagInterface;
@@ -18,6 +19,7 @@ final readonly class IndexNowPages
         private QuestRepository $quests,
         private QuestSheets $sheets,
         private JokeRepository $jokes,
+        private BlogVisibility $blog,
         private WallRepository $walls,
         private TranslatorBagInterface $translations,
         private Connection $db,
@@ -33,7 +35,7 @@ final readonly class IndexNowPages
             ->orderBy('q.id', 'ASC')->getQuery()->getResult();
         $published = array_map(fn ($quest) => $quest->getSlug(), $quests);
         $jokes = $this->jokes->findActive();
-        $posts = $this->walls->findNewestFirst();
+        $posts = $this->blog->enabled ? $this->walls->findNewestFirst() : [];
         // The web translation listener does not run in cron.
         $overrides = [];
         foreach ($this->db->iterateAssociative("SELECT domain, source, translation FROM english_translations WHERE domain IN ('content', 'quest_titles', 'buro', 'messages', 'ideas')") as $row) {
@@ -86,6 +88,10 @@ final readonly class IndexNowPages
             $pages[$path('app_jokes')] = self::digest(array_map(fn ($j) => [
                 $j->getType(), $translate($j->getText()), $j->getImagePath(), $translate($j->getImageAlt()),
             ], $jokes));
+
+            if (!$this->blog->enabled) {
+                continue;
+            }
 
             $list = [];
             foreach ($posts as $post) {

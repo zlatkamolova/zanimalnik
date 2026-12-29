@@ -11,6 +11,7 @@ use App\Tests\Support\WebDatabaseTestCase;
 use App\Errand\ErrandPocket;
 use App\Wall\FormStamp;
 use App\Wall\WallCommentService;
+use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DomCrawler\Crawler;
@@ -421,6 +422,7 @@ final class ErrandTest extends WebDatabaseTestCase
         self::assertCount(1, $this->answers());
     }
 
+    #[WithEnvironmentVariable('BLOG_ENABLED', '1')]
     public function testLlmsTxtAsksProgramsToCarryTheErrandNotToRetellTheSite(): void
     {
         $this->loadFixtures(); // Include a post which accepts API comments.

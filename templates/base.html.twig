@@ -77,9 +77,10 @@
                     <a href="{{ path('app_printables') }}">{{ 'Игри за разпечатване'|trans }}</a> ·
                     <a href="{{ path('app_joke') }}" class="whitespace-nowrap" data-turbo-prefetch="false">{{ 'Шега на деня'|trans }}</a> ·
                     <a href="{{ path('app_about') }}">{{ 'За сайта'|trans }}</a> ·
-                    <a href="{{ path('app_privacy') }}">{{ 'Поверителност'|trans }}</a> ·
-                    {# a page with a layout of its own (templates/wall/), so Turbo must load it in full #}
-                    <a href="{{ path('app_blog') }}" data-turbo="false">{{ 'Блог'|trans }}</a>
+                    <a href="{{ path('app_privacy') }}">{{ 'Поверителност'|trans }}</a>
+                    {% if blog_visibility.enabled %}
+                        · <a href="{{ path('app_blog') }}" data-turbo="false">{{ 'Блог'|trans }}</a>
+                    {% endif %}
                 </p>
             </div>
         </footer>

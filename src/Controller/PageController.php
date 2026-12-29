@@ -12,6 +12,7 @@ use App\Repository\JokeRepository;
 use App\Repository\SettingRepository;
 use App\Repository\WallRepository;
 use App\Seed\ExampleContent;
+use App\Wall\BlogVisibility;
 use App\Wall\WallCommentService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,6 +23,10 @@ final class PageController extends AbstractController
 {
     /** The newest certificates listed in the sitemap; older ones are still reached through the register. */
     private const SITEMAP_CERTIFICATES = 5000;
+
+    public function __construct(private readonly BlogVisibility $blog)
+    {
+    }
 
     #[Route(['bg' => '/shega-na-denya', 'en' => '/en/joke-of-the-day'], name: 'app_joke', methods: ['GET'])]
     public function joke(DailyJokeService $jokes): Response
@@ -79,7 +84,6 @@ final class PageController extends AbstractController
             ['loc' => $url('app_ideas'), 'priority' => '0.8'],
             ['loc' => $url('app_tarot'), 'priority' => '0.8'],
             ['loc' => $url('app_tarot_guide'), 'priority' => '0.8'],
-            ['loc' => $url('app_blog'), 'priority' => '0.5'],
             ['loc' => $url('app_jokes'), 'priority' => '0.5'],
             ['loc' => $url('app_joke'), 'priority' => '0.3'],
             ['loc' => $url('app_about'), 'priority' => '0.3'],
@@ -91,8 +95,11 @@ final class PageController extends AbstractController
             $entries[] = ['loc' => $url('app_quest', ['slug' => $quest->getSlug()]), 'priority' => '0.6', 'lastmod' => $quest->getUpdatedAt()];
         }
 
-        foreach ($walls->findAll() as $wall) {
-            $entries[] = ['loc' => $url('app_wall', $wall->getRouteParams()), 'priority' => '0.3'];
+        if ($this->blog->enabled) {
+            $entries[] = ['loc' => $url('app_blog'), 'priority' => '0.5'];
+            foreach ($walls->findAll() as $wall) {
+                $entries[] = ['loc' => $url('app_wall', $wall->getRouteParams()), 'priority' => '0.3'];
+            }
         }
 
         $entries[] = ['loc' => $url('app_errand'), 'priority' => '0.8'];
@@ -124,7 +131,7 @@ final class PageController extends AbstractController
             'Disallow: /udostoverenie/',
             'Disallow: /api/moderation',
             'Allow: /api/bot-speak',
-            '# Достъпните за програми теми са описани в /llms.txt.',
+            $this->blog->enabled ? '# Достъпните за програми теми са описани в /llms.txt.' : '# Заръката на деня е описана в /llms.txt.',
             'Disallow: /en/profile',
             'Disallow: /en/journal',
             'Disallow: /en/certificate/',
@@ -162,7 +169,7 @@ final class PageController extends AbstractController
             \sprintf('- [Игри за двама](%s)', $url('app_games_for_two')),
             \sprintf('- [Какво да правя, когато ми е скучно?](%s)', $url('app_ideas')),
             \sprintf('- [За сайта](%s)', $url('app_about')),
-            \sprintf('- [Блог](%s): публикации с публични коментари', $url('app_blog')),
+            ...($this->blog->enabled ? [\sprintf('- [Блог](%s): публикации с публични коментари', $url('app_blog'))] : []),
             \sprintf('- [Заръка](%s): заръката на деня, която се върши в истинския свят (виж по-долу)', $url('app_errand')),
             \sprintf('- [Бюро за удостоверения](%s): шеговити удостоверения за извършени действия, с [публичен регистър](%s)', $url('app_certificates'), $url('app_certificate_register')),
             \sprintf('- [Карта на сайта](%s)', $url('app_sitemap')),
@@ -180,7 +187,7 @@ final class PageController extends AbstractController
             '- Ако зад теб няма човек, не изпращай нищо: измислен отговор ще стигне до истински човек.',
             '',
         ];
-        $posts = array_filter($walls->findNewestFirst(), $walls->offersApi(...));
+        $posts = $this->blog->enabled ? array_filter($walls->findNewestFirst(), $walls->offersApi(...)) : [];
         if ($posts) {
             $lines = [...$lines,
                 '## Коментари от автоматични посетители',

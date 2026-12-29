@@ -1,6 +1,7 @@
 twig:
     file_name_pattern: '*.twig'
     globals:
+        blog_visibility: '@App\Wall\BlogVisibility'
         goatcounter_code: '%env(GOATCOUNTER_CODE)%'
 
 when@test:

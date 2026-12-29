@@ -10,6 +10,7 @@ use App\Errand\ErrandRefused;
 use App\Errand\ErrandService;
 use App\Repository\WallCommentRepository;
 use App\Repository\WallRepository;
+use App\Wall\BlogVisibility;
 use App\Wall\WallCommentException;
 use App\Wall\WallCommentService;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -40,6 +41,7 @@ final class BotSpeakController
     private const NO_SUCH_POST = 'Публикацията не съществува.';
 
     public function __construct(
+        private readonly BlogVisibility $blog,
         private readonly WallRepository $walls,
         private readonly WallCommentRepository $comments,
         #[Autowire('%app.default_wall%')] private readonly string $defaultWall,
@@ -70,6 +72,10 @@ final class BotSpeakController
             return $this->errandAnswer($data, $request);
         }
 
+        if (!$this->blog->enabled) {
+            return $this->json(['error' => self::NO_SUCH_POST], 404);
+        }
+
         $wall = $this->wall($data['post_id'] ?? null, $data['wall'] ?? null);
         if (!$wall) {
             return $this->json(['error' => WallCommentService::INVALID, 'fields' => [isset($data['post_id']) ? 'post_id' : 'wall' => self::NO_SUCH_POST]], 422);
@@ -98,6 +104,10 @@ final class BotSpeakController
     {
         if ($request->query->has('errand')) {
             return $this->errand($request->query->get('errand'));
+        }
+
+        if (!$this->blog->enabled) {
+            return $this->json(['error' => self::NO_SUCH_POST], 404);
         }
 
         $wall = $this->wall($request->query->get('post_id'), $request->query->get('wall'));

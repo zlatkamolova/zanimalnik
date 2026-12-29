@@ -43,7 +43,7 @@ final class WallCommentCrudController extends AbstractCrudController
             ->setDefaultSort(['id' => 'DESC'])
             ->setSearchFields(['name', 'message', 'os', 'ipHash'])
             ->setPaginatorPageSize(50)
-            ->setHelp(Crud::PAGE_INDEX, 'Коментарите в блога се показват веднага, без одобрение. Скрит коментар изчезва от сайта заедно с отговорите си и може да бъде върнат оттук. Еднакъв код в колоната „Подател“ означава един и същ подател; търсенето по този код показва всичките му коментари.');
+            ->setHelp(Crud::PAGE_INDEX, 'Когато блогът е включен, коментарите се показват веднага, без одобрение. Скрит коментар изчезва от сайта заедно с отговорите си и може да бъде върнат оттук. Еднакъв код в колоната „Подател“ означава един и същ подател; търсенето по този код показва всичките му коментари.');
     }
 
     public function configureActions(Actions $actions): Actions

@@ -7,8 +7,10 @@ use App\Entity\Wall;
 use App\Entity\WallComment;
 use App\Seed\ExampleContent;
 use App\Tests\Support\WebDatabaseTestCase;
+use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
 
 /** POST and GET /api/bot-speak: the JSON door to the wall of public comments. */
+#[WithEnvironmentVariable('BLOG_ENABLED', '1')]
 final class BotSpeakApiTest extends WebDatabaseTestCase
 {
     private const PAGE = '/blog/2026/11/27/sabirame-idei/';

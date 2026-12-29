@@ -27,6 +27,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * Every address of the blog starts with /blog, so one rule on the hosting covers them all, whatever the year. Comments are saved by WallCommentService,
  * the same one POST /api/bot-speak uses.
  */
+#[Route(defaults: ['_blog' => true])]
 final class WallController extends AbstractController
 {
     private const DATE = ['year' => '\d{4}', 'month' => '\d{2}', 'day' => '\d{2}', 'slug' => '[a-z0-9-]+'];

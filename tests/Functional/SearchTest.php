@@ -6,6 +6,7 @@ use App\Entity\Quest;
 use App\Entity\User;
 use App\Entity\Wall;
 use App\Tests\Support\WebDatabaseTestCase;
+use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
 use Symfony\Component\DomCrawler\Crawler;
 
 final class SearchTest extends WebDatabaseTestCase
@@ -135,6 +136,7 @@ final class SearchTest extends WebDatabaseTestCase
         self::assertSelectorNotExists(self::JSON);
     }
 
+    #[WithEnvironmentVariable('BLOG_ENABLED', '1')]
     public function testEditorTextIsEscapedExactlyOnceInHtmlAndCannotCloseJsonScript(): void
     {
         $title = 'Слънце & луна "</script><em id="boom">"';

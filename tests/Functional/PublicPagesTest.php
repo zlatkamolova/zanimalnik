@@ -462,9 +462,9 @@ final class PublicPagesTest extends WebDatabaseTestCase
         self::assertContains('http://localhost/shega-na-denya', $locs);
         self::assertContains('http://localhost/shegi', $locs);
         self::assertContains('http://localhost/virtualna-vrachka', $locs);
-        self::assertContains('http://localhost/blog', $locs);
+        self::assertNotContains('http://localhost/blog', $locs);
         self::assertNotContains('http://localhost/karta-na-denya/vapros', $locs);
-        self::assertCount(2 * (11 + 4 + 8 + 1 + 2 + 1), $locs, 'home, quests, printables, games for two, ideas, about, tarot, guide, blog, joke, archive + 4 paths + 8 published quests + the wall of comments + the bureau of certificates and its register + the errand');
+        self::assertCount(2 * (10 + 4 + 8 + 2 + 1), $locs, 'home, quests, printables, games for two, ideas, about, tarot, guide, joke, archive + 4 paths + 8 published quests + the bureau of certificates and its register + the errand');
         self::assertContains('http://localhost/kuest/mnogolikata-duma', $locs);
 
         $this->client->request('GET', '/robots.txt');
