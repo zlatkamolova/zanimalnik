@@ -7,6 +7,7 @@ import CostController from './admin/cost_controller.js';
 // (login or registration on the site) has every admin form refused as "Невалиден CSRF токен".
 import './controllers/csrf_protection_controller.js';
 import './admin/admin.css';
+import './admin/brand.css';
 import './admin/statistics.css';
 
 const application = Application.start();

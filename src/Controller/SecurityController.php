@@ -25,7 +25,7 @@ final class SecurityController extends AbstractController
             'error' => $authenticationUtils->getLastAuthenticationError(),
             'last_username' => $authenticationUtils->getLastUsername(),
             'translation_domain' => 'admin',
-            'page_title' => 'Занималник · вход',
+            'page_title' => 'Админ · Занималник · Вход',
             'csrf_token_intention' => 'authenticate',
             'target_path' => $this->generateUrl('admin'),
             'username_label' => 'Имейл',

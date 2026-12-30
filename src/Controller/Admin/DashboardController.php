@@ -39,6 +39,7 @@ final class DashboardController extends AbstractDashboardController
     {
         return Dashboard::new()
             ->setTitle('Занималник')
+            ->setFaviconPath('/zanimalnik-admin.svg')
             ->setTranslationDomain('admin');
     }
 

@@ -1,0 +1,16 @@
+{% extends '@!EasyAdmin/layout.html.twig' %}
+
+{% block page_title %}Админ · Занималник · {{ parent() }}{% endblock %}
+
+{% block header_logo %}
+    <a class="logo" href="{{ path(ea.dashboardRouteName) }}" aria-label="Занималник · Админ панел">
+        <span class="logo-custom">{% include 'admin/_brand.html.twig' %}</span>
+        <span class="logo-compact"><img src="/zanimalnik-admin.svg" width="30" height="30" alt=""></span>
+    </a>
+{% endblock %}
+
+{% block responsive_header_logo %}
+    <a class="responsive-logo" href="{{ path(ea.dashboardRouteName) }}">
+        {% include 'admin/_brand.html.twig' %}
+    </a>
+{% endblock %}

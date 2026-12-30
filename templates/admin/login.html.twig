@@ -13,3 +13,16 @@
         <a href="{{ path('app_forgot_password') }}">Забравена парола?</a>
     </p>
 {% endblock %}
+
+{% block head_favicon %}
+    <link rel="icon" href="/zanimalnik-admin.svg" type="image/svg+xml">
+{% endblock %}
+
+{% block head_stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('admin/brand.css') }}">
+{% endblock %}
+
+{% block header_logo %}
+    {% include 'admin/_brand.html.twig' %}
+{% endblock %}
