@@ -1,23 +1,28 @@
+@font-face {
+    font-family: "Cormorant Garamond";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 300 700;
+    src: url("../fonts/cormorant-garamond-cyrillic-wght-normal.woff2") format("woff2-variations");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
 .admin-brand {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     vertical-align: middle;
     text-align: left;
-    font: bold 19px/1.1 Georgia, serif;
+    font: 700 22px/1.1 "Cormorant Garamond", Georgia, serif;
     color: var(--body-color, inherit);
 }
 .admin-brand small {
-    display: table;
+    display: block;
     margin-top: 3px;
-    padding: 2px 8px;
-    border-radius: 9px 4px 10px 5px;
-    background: #ffdf85;
-    color: #422779;
-    font: 800 10px/1.2 system-ui, sans-serif;
-    letter-spacing: .08em;
+    color: #553379;
+    font: 700 10px/1.2 system-ui, sans-serif;
+    letter-spacing: .18em;
     text-transform: uppercase;
-    transform: rotate(-2deg);
 }
-.responsive-logo .admin-brand { font-size: 16px; }
-.responsive-logo .admin-brand img { width: 30px; height: 30px; }
+[data-bs-theme="dark"] .admin-brand small { color: #d7bcff; }
+.responsive-logo .admin-brand { font-size: 18px; }
+.responsive-logo .admin-brand img { width: 32px; height: 32px; }
